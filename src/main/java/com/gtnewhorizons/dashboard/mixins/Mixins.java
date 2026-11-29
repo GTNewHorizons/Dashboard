@@ -27,6 +27,9 @@ public enum Mixins implements IMixins {
     PICKUP_FEED(
         new MixinBuilder("Show picked up items in the pickup feed").addClientMixins("MixinNetHandlerPlayClient_Pickup")
             .setPhase(Phase.EARLY)),
+    STATUS_EFFECTS(new MixinBuilder("Spot status effects kept up by equipment or food")
+        .addClientMixins("MixinNetHandlerPlayClient_StatusEffects")
+        .setPhase(Phase.EARLY)),
     SCREEN_OVERLAYS(new MixinBuilder("Change the screen overlays")
         .addClientMixins(
             "MixinGuiIngame_Overlays",

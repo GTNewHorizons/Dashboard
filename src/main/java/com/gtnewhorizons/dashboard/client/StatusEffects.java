@@ -5,7 +5,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -70,6 +72,12 @@ public final class StatusEffects {
         "minecraft:status_effects",
         "dashboard.element.minecraft.status_effects",
         StatusEffects::getBounds).setModId(Dashboard.MODID);
+
+    private static final int KEPT_UP_MAX_TICKS = 40 * 20;
+    private static final int KEPT_UP_RENEWALS = 2;
+
+    // By potion id
+    private static final Map<Integer, Integer> RENEWALS = new HashMap<>();
 
     private static long widthKey = Long.MIN_VALUE;
     private static int measuredWidth;
@@ -191,9 +199,22 @@ public final class StatusEffects {
         return shown;
     }
 
-    /** Infinite, or kept up by a beacon. */
+    /** Infinite, or kept up by a beacon, equipment or food. */
     private static boolean isPermanent(PotionEffect effect) {
-        return effect.getIsPotionDurationMax() || effect.getIsAmbient();
+        return effect.getIsPotionDurationMax() || effect.getIsAmbient()
+            || RENEWALS.getOrDefault(effect.getPotionID(), 0) >= KEPT_UP_RENEWALS;
+    }
+
+    /** Called by the mixin before the server's effect is added. Counts how often a short effect gets topped up. */
+    public static void onEffectReceived(EntityPlayer player, PotionEffect effect) {
+        int id = effect.getPotionID();
+        Potion potion = id < Potion.potionTypes.length ? Potion.potionTypes[id] : null;
+        PotionEffect current = potion == null ? null : player.getActivePotionEffect(potion);
+        if (current == null) {
+            RENEWALS.remove(id);
+        } else if (effect.getDuration() > current.getDuration() && effect.getDuration() <= KEPT_UP_MAX_TICKS) {
+            RENEWALS.merge(id, 1, Integer::sum);
+        }
     }
 
     /** Measured again only when an effect, its time in seconds or a shown part changes. */
