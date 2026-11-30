@@ -1,5 +1,5 @@
 dependencies {
-    implementation("com.github.GTNewHorizons:GTNHLib:0.11.52:dev")
+    implementation("com.github.GTNewHorizons:GTNHLib:0.12.13:dev")
 
     compileOnly("com.github.GTNewHorizons:AppleCore:3.3.13:dev")
     // compileOnly(rfg.deobf("maven.modrinth:journeymap:5.2.20")) // TODO: bump version with MiniMapRenderEvent

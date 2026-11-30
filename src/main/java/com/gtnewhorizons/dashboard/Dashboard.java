@@ -15,7 +15,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     name = "Dashboard",
     acceptedMinecraftVersions = "[1.7.10]",
     guiFactory = "com.gtnewhorizons.dashboard.client.DashboardGuiFactory",
-    dependencies = "required-after:gtnhlib@[0.11.52,)")
+    dependencies = "required-after:gtnhlib@[0.12.13,)")
 public class Dashboard {
 
     public static final String MODID = "dashboard";
