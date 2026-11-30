@@ -473,6 +473,7 @@ dashboard.status_effects.group=Good First
 dashboard.status_effects.sort=Sort
 dashboard.status_effects.sort.added=Added
 dashboard.status_effects.sort.time=Time Left
+dashboard.status_effects.sort.level=Level
 dashboard.status_effects.pulse.seconds=%ss left
 dashboard.status_effects.level=Level
 dashboard.status_effects.level.name=In Name
@@ -587,6 +588,8 @@ dashboard.config.editor.night_vision_flicker=Night Vision Flicker
 dashboard.config.editor.night_vision_flicker.tooltip=Flash the screen while night vision runs out
 dashboard.config.editor.status_effect_sort_by_time=Sort Status Effects by Time
 dashboard.config.editor.status_effect_sort_by_time.tooltip=Sort status effects by time left instead of the order they were added
+dashboard.config.editor.status_effect_sort_by_level=Sort Status Effects by Level
+dashboard.config.editor.status_effect_sort_by_level.tooltip=Sort status effects by level, strongest first, instead of the order they were added. Wins over sorting by time
 dashboard.config.editor.status_effect_pulse_seconds.tooltip=Pulse status effects with this many seconds left, in steps of 5, 0 to never pulse
 
 dashboard.config.other=Other

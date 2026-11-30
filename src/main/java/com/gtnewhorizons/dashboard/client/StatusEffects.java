@@ -80,6 +80,9 @@ public final class StatusEffects {
     private static final Comparator<PotionEffect> BY_GROUP = Comparator.comparing(StatusEffects::isBad);
     private static final Comparator<PotionEffect> BY_TIME = Comparator.comparingInt(StatusEffects::getTicksLeft);
     private static final Comparator<PotionEffect> BY_GROUP_THEN_TIME = BY_GROUP.thenComparing(BY_TIME);
+    // Strongest first, the same level keeps the order they were added
+    private static final Comparator<PotionEffect> BY_LEVEL = Comparator.comparingInt(effect -> -effect.getAmplifier());
+    private static final Comparator<PotionEffect> BY_GROUP_THEN_LEVEL = BY_GROUP.thenComparing(BY_LEVEL);
 
     public static final HudElement ELEMENT = new HudElement(
         "minecraft:status_effects",
@@ -163,7 +166,7 @@ public final class StatusEffects {
         return 0.625f + 0.375f * MathHelper.cos(ticks * (float) Math.PI / 5f);
     }
 
-    /** Good effects first with the group setting, then by time left with the sort setting. */
+    /** Good effects first with the group setting, then by level or time left with the sort settings. */
     private static Collection<PotionEffect> order(Collection<PotionEffect> effects) {
         Comparator<PotionEffect> comparator = getOrder();
         if (comparator == null) {
@@ -175,12 +178,14 @@ public final class StatusEffects {
         return ordered;
     }
 
-    /** Null when the effects stay in the order they were added. */
+    /** Null when the effects stay in the order they were added. Level wins over time left if both are set. */
     private static Comparator<PotionEffect> getOrder() {
-        if (DashboardConfig.statusEffectGroup) {
-            return DashboardConfig.statusEffectSortByTime ? BY_GROUP_THEN_TIME : BY_GROUP;
+        Comparator<PotionEffect> sort = DashboardConfig.statusEffectSortByLevel ? BY_LEVEL
+            : DashboardConfig.statusEffectSortByTime ? BY_TIME : null;
+        if (!DashboardConfig.statusEffectGroup) {
+            return sort;
         }
-        return DashboardConfig.statusEffectSortByTime ? BY_TIME : null;
+        return sort == BY_LEVEL ? BY_GROUP_THEN_LEVEL : sort == BY_TIME ? BY_GROUP_THEN_TIME : BY_GROUP;
     }
 
     private static boolean isBad(PotionEffect effect) {

@@ -32,6 +32,9 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     private static final int BUTTON_LEVEL_ONE = 116;
     private static final int BUTTON_LEVEL_OUTLINE = 117;
     private static final String[] LEVEL_NAMES = { "name", "icon", "hidden" };
+    private static final int SORT_TIME = 1;
+    private static final int SORT_LEVEL = 2;
+    private static final String[] SORT_NAMES = { "added", "time", "level" };
     private static final String[] CORNER_NAMES = { "top_left", "top_right", "bottom_left", "bottom_right", "middle" };
 
     private final GuiButton[][] rows;
@@ -126,7 +129,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             button.displayString = getName(button.id) + ": "
                 + StatCollector.translateToLocal("dashboard.status_effects.permanent." + permanent);
         } else if (button.id == BUTTON_SORT) {
-            String sort = DashboardConfig.statusEffectSortByTime ? "time" : "added";
+            String sort = SORT_NAMES[getSortIndex()];
             button.displayString = getName(button.id) + ": "
                 + StatCollector.translateToLocal("dashboard.status_effects.sort." + sort);
         } else if (button.id == BUTTON_LEVEL) {
@@ -158,6 +161,12 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             button.displayString = getName(button.id) + ": " + GuiHelpers.getOnOff(isOn(button.id));
             button.enabled = !isLastShownPart(button.id);
         }
+    }
+
+    /** Two settings, so players who sorted by time before keep it. Level wins, like in the sorting. */
+    private static int getSortIndex() {
+        return DashboardConfig.statusEffectSortByLevel ? SORT_LEVEL
+            : DashboardConfig.statusEffectSortByTime ? SORT_TIME : 0;
     }
 
     private static String getName(int buttonId) {
@@ -214,6 +223,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             && DashboardConfig.statusEffectPulseSeconds == StatusEffects.DEFAULT_PULSE_SECONDS
             && DashboardConfig.statusEffectGroup
             && !DashboardConfig.statusEffectSortByTime
+            && !DashboardConfig.statusEffectSortByLevel
             && DashboardConfig.statusEffectPermanent
             && DashboardConfig.statusEffectLevel == StatusEffects.LEVEL_IN_NAME
             && DashboardConfig.statusEffectRomanLevel
@@ -232,7 +242,11 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             case BUTTON_TIME -> DashboardConfig.statusEffectTime = !DashboardConfig.statusEffectTime;
             case BUTTON_STACK -> DashboardConfig.statusEffectHorizontal = !DashboardConfig.statusEffectHorizontal;
             case BUTTON_GROUP -> DashboardConfig.statusEffectGroup = !DashboardConfig.statusEffectGroup;
-            case BUTTON_SORT -> DashboardConfig.statusEffectSortByTime = !DashboardConfig.statusEffectSortByTime;
+            case BUTTON_SORT -> {
+                int sort = GuiHelpers.wrap(getSortIndex() + GuiHelpers.getClickStep(), SORT_NAMES.length);
+                DashboardConfig.statusEffectSortByTime = sort == SORT_TIME;
+                DashboardConfig.statusEffectSortByLevel = sort == SORT_LEVEL;
+            }
             case BUTTON_PERMANENT -> DashboardConfig.statusEffectPermanent = !DashboardConfig.statusEffectPermanent;
             case BUTTON_LEVEL -> DashboardConfig.statusEffectLevel = GuiHelpers
                 .wrap(DashboardConfig.statusEffectLevel + GuiHelpers.getClickStep(), StatusEffects.LEVEL_MODES);
@@ -251,6 +265,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
                 DashboardConfig.statusEffectHorizontal = false;
                 DashboardConfig.statusEffectGroup = true;
                 DashboardConfig.statusEffectSortByTime = false;
+                DashboardConfig.statusEffectSortByLevel = false;
                 DashboardConfig.statusEffectPermanent = true;
                 DashboardConfig.statusEffectLevel = StatusEffects.LEVEL_IN_NAME;
                 DashboardConfig.statusEffectRomanLevel = true;
