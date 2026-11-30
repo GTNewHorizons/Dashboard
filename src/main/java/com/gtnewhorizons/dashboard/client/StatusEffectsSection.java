@@ -1,5 +1,8 @@
 package com.gtnewhorizons.dashboard.client;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.util.StatCollector;
 
@@ -37,7 +40,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     private static final String[] SORT_NAMES = { "added", "time", "level" };
     private static final String[] CORNER_NAMES = { "top_left", "top_right", "bottom_left", "bottom_right", "middle" };
 
-    private final GuiButton[][] rows;
+    private final Map<String, GuiButton[][]> groups = new LinkedHashMap<>();
     private final GuiSlider spacingSlider;
     private final GuiSlider pulseSlider;
 
@@ -64,54 +67,40 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             DashboardConfig.statusEffectPulseSeconds / StatusEffects.PULSE_STEP_SECONDS,
             this);
         pulseSlider.displayString = getPulseLabel();
-        GuiButton[] leftColumn = buttons(
-            leftX,
-            buttonWidth,
-            BUTTON_BACKGROUND,
-            BUTTON_ICON,
-            BUTTON_NAME,
-            BUTTON_TIME,
-            BUTTON_PERMANENT,
-            BUTTON_LEVEL,
-            BUTTON_LEVEL_CORNER,
-            BUTTON_LEVEL_ONE);
-        GuiButton[] rightColumn = { GuiHelpers.button(BUTTON_STACK, rightX, buttonWidth),
-            GuiHelpers.button(BUTTON_GROUP, rightX, buttonWidth), GuiHelpers.button(BUTTON_SORT, rightX, buttonWidth),
-            spacingSlider, pulseSlider, GuiHelpers.button(BUTTON_LEVEL_STYLE, rightX, buttonWidth),
-            GuiHelpers.button(BUTTON_LEVEL_SIZE, rightX, buttonWidth),
-            GuiHelpers.button(BUTTON_LEVEL_OUTLINE, rightX, buttonWidth) };
-        rows = new GuiButton[Math.max(leftColumn.length, rightColumn.length)][];
-        for (int row = 0; row < rows.length; row++) {
-            if (row >= rightColumn.length) {
-                rows[row] = new GuiButton[] { leftColumn[row] };
-            } else if (row >= leftColumn.length) {
-                rows[row] = new GuiButton[] { rightColumn[row] };
-            } else {
-                rows[row] = new GuiButton[] { leftColumn[row], rightColumn[row] };
-            }
-        }
+        groups.put(
+            "dashboard.status_effects.title.shown",
+            new GuiButton[][] { pair(BUTTON_BACKGROUND, BUTTON_ICON, leftX, rightX, buttonWidth),
+                pair(BUTTON_NAME, BUTTON_TIME, leftX, rightX, buttonWidth),
+                { GuiHelpers.button(BUTTON_PERMANENT, leftX, buttonWidth), pulseSlider } });
+        groups.put(
+            "dashboard.status_effects.title.layout",
+            new GuiButton[][] { { GuiHelpers.button(BUTTON_STACK, leftX, buttonWidth), spacingSlider },
+                pair(BUTTON_GROUP, BUTTON_SORT, leftX, rightX, buttonWidth) });
+        groups.put(
+            "dashboard.status_effects.title.level",
+            new GuiButton[][] { pair(BUTTON_LEVEL, BUTTON_LEVEL_STYLE, leftX, rightX, buttonWidth),
+                pair(BUTTON_LEVEL_ONE, BUTTON_LEVEL_CORNER, leftX, rightX, buttonWidth),
+                pair(BUTTON_LEVEL_SIZE, BUTTON_LEVEL_OUTLINE, leftX, rightX, buttonWidth) });
         updateButtons();
         // Creating the sliders counts as a change
         changed = false;
     }
 
-    private static GuiButton[] buttons(int x, int width, int... ids) {
-        GuiButton[] buttons = new GuiButton[ids.length];
-        for (int i = 0; i < ids.length; i++) {
-            buttons[i] = GuiHelpers.button(ids[i], x, width);
-        }
-        return buttons;
+    private static GuiButton[] pair(int leftId, int rightId, int leftX, int rightX, int width) {
+        return new GuiButton[] { GuiHelpers.button(leftId, leftX, width), GuiHelpers.button(rightId, rightX, width) };
     }
 
-    /** Each row holds a left and a right button, or one where a column is shorter. */
-    GuiButton[][] getRows() {
-        return rows;
+    /** The rows of each group by the lang key of its title, in order. */
+    Map<String, GuiButton[][]> getGroups() {
+        return groups;
     }
 
     private void updateButtons() {
-        for (GuiButton[] row : rows) {
-            for (GuiButton button : row) {
-                updateButton(button);
+        for (GuiButton[][] rows : groups.values()) {
+            for (GuiButton[] row : rows) {
+                for (GuiButton button : row) {
+                    updateButton(button);
+                }
             }
         }
         resetButton.enabled = !isDefault();
