@@ -29,6 +29,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     private static final int BUTTON_LEVEL_STYLE = 113;
     private static final int BUTTON_LEVEL_CORNER = 114;
     private static final int BUTTON_LEVEL_SIZE = 115;
+    private static final int BUTTON_LEVEL_ONE = 116;
     private static final String[] LEVEL_NAMES = { "name", "icon", "hidden" };
     private static final String[] CORNER_NAMES = { "top_left", "top_right", "bottom_left", "bottom_right", "middle" };
 
@@ -68,7 +69,8 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             BUTTON_TIME,
             BUTTON_PERMANENT,
             BUTTON_LEVEL,
-            BUTTON_LEVEL_CORNER);
+            BUTTON_LEVEL_CORNER,
+            BUTTON_LEVEL_ONE);
         GuiButton[] rightColumn = { GuiHelpers.button(BUTTON_STACK, rightX, buttonWidth),
             GuiHelpers.button(BUTTON_GROUP, rightX, buttonWidth), GuiHelpers.button(BUTTON_SORT, rightX, buttonWidth),
             spacingSlider, pulseSlider, GuiHelpers.button(BUTTON_LEVEL_STYLE, rightX, buttonWidth),
@@ -134,6 +136,10 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
                 + StatCollector.translateToLocal(
                     "dashboard.status_effects.level_corner." + CORNER_NAMES[DashboardConfig.statusEffectLevelCorner]);
             button.enabled = StatusEffects.isLevelOnIcon();
+        } else if (button.id == BUTTON_LEVEL_ONE) {
+            button.displayString = getName(button.id) + ": "
+                + GuiHelpers.getOnOff(DashboardConfig.statusEffectShowLevelOne);
+            button.enabled = DashboardConfig.statusEffectLevel != StatusEffects.LEVEL_HIDDEN;
         } else if (button.id == BUTTON_LEVEL_SIZE) {
             button.displayString = getName(button.id) + ": " + StatusEffects.getLevelSize() + "%";
             button.enabled = StatusEffects.isLevelOnIcon();
@@ -163,6 +169,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             case BUTTON_LEVEL_STYLE -> "level_style";
             case BUTTON_LEVEL_CORNER -> "level_corner";
             case BUTTON_LEVEL_SIZE -> "level_size";
+            case BUTTON_LEVEL_ONE -> "level_one";
             default -> "pulse";
         };
         return StatCollector.translateToLocal("dashboard.status_effects." + key);
@@ -204,7 +211,8 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             && DashboardConfig.statusEffectLevel == StatusEffects.LEVEL_IN_NAME
             && DashboardConfig.statusEffectRomanLevel
             && DashboardConfig.statusEffectLevelCorner == StatusEffects.CORNER_BOTTOM_RIGHT
-            && DashboardConfig.statusEffectLevelSize == StatusEffects.MAX_LEVEL_SIZE;
+            && DashboardConfig.statusEffectLevelSize == StatusEffects.MAX_LEVEL_SIZE
+            && !DashboardConfig.statusEffectShowLevelOne;
     }
 
     @Override
@@ -223,6 +231,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             case BUTTON_LEVEL_STYLE -> DashboardConfig.statusEffectRomanLevel = !DashboardConfig.statusEffectRomanLevel;
             case BUTTON_LEVEL_CORNER -> DashboardConfig.statusEffectLevelCorner = GuiHelpers
                 .wrap(DashboardConfig.statusEffectLevelCorner + GuiHelpers.getClickStep(), StatusEffects.CORNERS);
+            case BUTTON_LEVEL_ONE -> DashboardConfig.statusEffectShowLevelOne = !DashboardConfig.statusEffectShowLevelOne;
             case BUTTON_LEVEL_SIZE -> DashboardConfig.statusEffectLevelSize = GuiHelpers
                 .nextSize(StatusEffects.getLevelSize(), StatusEffects.MIN_LEVEL_SIZE, StatusEffects.MAX_LEVEL_SIZE);
             case BUTTON_RESET -> {
@@ -238,6 +247,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
                 DashboardConfig.statusEffectRomanLevel = true;
                 DashboardConfig.statusEffectLevelCorner = StatusEffects.CORNER_BOTTOM_RIGHT;
                 DashboardConfig.statusEffectLevelSize = StatusEffects.MAX_LEVEL_SIZE;
+                DashboardConfig.statusEffectShowLevelOne = false;
                 spacingSlider.setValue(StatusEffects.DEFAULT_SPACING);
                 spacingSlider.updateSlider();
                 pulseSlider.setValue(StatusEffects.DEFAULT_PULSE_SECONDS / StatusEffects.PULSE_STEP_SECONDS);

@@ -139,6 +139,11 @@ public class DashboardConfig {
     @Config.RangeInt(min = StatusEffects.MIN_LEVEL_SIZE, max = StatusEffects.MAX_LEVEL_SIZE)
     public static int statusEffectLevelSize;
 
+    @Config.Comment("Show level I (one) too, which vanilla leaves out")
+    @Config.LangKey("dashboard.config.editor.status_effect_show_level_one")
+    @Config.DefaultBoolean(false)
+    public static boolean statusEffectShowLevelOne;
+
     @Config.Comment("Show the time left of each status effect")
     @Config.LangKey("dashboard.config.editor.status_effect_time")
     @Config.DefaultBoolean(true)

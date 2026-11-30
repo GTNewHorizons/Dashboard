@@ -488,6 +488,7 @@ dashboard.status_effects.level_corner.bottom_left=Bottom Left
 dashboard.status_effects.level_corner.bottom_right=Bottom Right
 dashboard.status_effects.level_corner.middle=Middle
 dashboard.status_effects.level_size=Size
+dashboard.status_effects.level_one=Level I
 
 # Bar themes
 dashboard.theme.vanilla=Vanilla
@@ -548,6 +549,8 @@ dashboard.config.editor.status_effect_level_corner=Status Effect Level Position
 dashboard.config.editor.status_effect_level_corner.tooltip=Where on the icon the status effect level sits: 0 top left, 1 top right, 2 bottom left, 3 bottom right, 4 middle
 dashboard.config.editor.status_effect_level_size=Status Effect Level Size
 dashboard.config.editor.status_effect_level_size.tooltip=Size of the status effect level on the icon, in percent of normal text
+dashboard.config.editor.status_effect_show_level_one=Show Status Effect Level I (one)
+dashboard.config.editor.status_effect_show_level_one.tooltip=Show level I (one) too, which vanilla leaves out
 dashboard.config.editor.status_effect_time=Status Effect Time
 dashboard.config.editor.status_effect_time.tooltip=Show the time left of each status effect
 dashboard.config.editor.status_effect_horizontal=Status Effects in a Row

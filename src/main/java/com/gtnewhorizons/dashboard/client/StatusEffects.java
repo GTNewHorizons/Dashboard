@@ -264,7 +264,8 @@ public final class StatusEffects {
         long key = (DashboardConfig.statusEffectIcon ? 1 : 0) | (DashboardConfig.statusEffectName ? 2 : 0)
             | (DashboardConfig.statusEffectTime ? 4 : 0)
             | (isLevelInName() ? 8 : 0)
-            | (DashboardConfig.statusEffectRomanLevel ? 16 : 0);
+            | (DashboardConfig.statusEffectRomanLevel ? 16 : 0)
+            | (DashboardConfig.statusEffectShowLevelOne ? 32 : 0);
         for (PotionEffect effect : effects) {
             key = key * 31 + effect.getPotionID();
             key = key * 31 + effect.getAmplifier();
@@ -307,10 +308,10 @@ public final class StatusEffects {
         return level != null && isLevelInName() ? name + " " + level : name;
     }
 
-    /** Null for level I, which vanilla leaves out. */
+    /** Null for level I, which vanilla leaves out, unless the setting shows it. */
     private static String getLevelText(PotionEffect effect) {
         int level = effect.getAmplifier() + 1;
-        if (level <= 1) {
+        if (level < 1 || level == 1 && !DashboardConfig.statusEffectShowLevelOne) {
             return null;
         }
         return DashboardConfig.statusEffectRomanLevel ? toRoman(level) : String.valueOf(level);
