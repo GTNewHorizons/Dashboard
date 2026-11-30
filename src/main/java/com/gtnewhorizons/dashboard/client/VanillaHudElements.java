@@ -97,6 +97,7 @@ public final class VanillaHudElements {
         VanillaHudElements::getItemNameBounds);
 
     private static String shadowedActionBarText;
+    private static boolean chatSkipped;
     private static final Set<ElementType> POSTED_WHEN_SKIPPED = EnumSet.of(ElementType.EXPERIENCE, ElementType.HOTBAR);
 
     public static final HudElement ACTION_BAR = new HudElement(
@@ -572,18 +573,20 @@ public final class VanillaHudElements {
         if (event.type != ElementType.CHAT) {
             return;
         }
-        if (HudRegistry.isLayoutScreenOpen()) {
-            event.setCanceled(true);
-            return;
-        }
-        if (!isChatShowing()) {
+        chatSkipped = HudRegistry.isLayoutScreenOpen();
+        if (chatSkipped || !isChatShowing()) {
             return;
         }
         if (HudRegistry.beginRender(CHAT, event.resolution)) {
             SHIFTED.add(ElementType.CHAT);
         } else {
-            event.setCanceled(true);
+            chatSkipped = true;
         }
+    }
+
+    /** Skipped by the mixin instead of canceling the event. */
+    public static boolean isChatSkipped() {
+        return chatSkipped;
     }
 
     /** A message above the hotbar, where music disc names show, but with a shadow like other HUD text. */
