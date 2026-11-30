@@ -122,6 +122,11 @@ public class DashboardConfig {
     @Config.RangeInt(min = 0, max = StatusEffects.LEVEL_MODES - 1)
     public static int statusEffectLevel;
 
+    @Config.Comment("Write the status effect level in roman numerals (II) instead of plain numbers (2)")
+    @Config.LangKey("dashboard.config.editor.status_effect_roman_level")
+    @Config.DefaultBoolean(true)
+    public static boolean statusEffectRomanLevel;
+
     @Config.Comment("Show the time left of each status effect")
     @Config.LangKey("dashboard.config.editor.status_effect_time")
     @Config.DefaultBoolean(true)

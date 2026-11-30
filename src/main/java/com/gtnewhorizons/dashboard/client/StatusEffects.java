@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -62,6 +63,26 @@ public final class StatusEffects {
     public static final int LEVEL_ON_ICON = 1;
     public static final int LEVEL_HIDDEN = 2;
     public static final int LEVEL_MODES = 3;
+    private static final TreeMap<Integer, String> ROMAN = new TreeMap<>();
+    private static final Map<Integer, String> ROMAN_CACHE = new HashMap<>();
+    private static final int MAX_ROMAN = 3999;
+
+    static {
+        ROMAN.put(1000, "M");
+        ROMAN.put(900, "CM");
+        ROMAN.put(500, "D");
+        ROMAN.put(400, "CD");
+        ROMAN.put(100, "C");
+        ROMAN.put(90, "XC");
+        ROMAN.put(50, "L");
+        ROMAN.put(40, "XL");
+        ROMAN.put(10, "X");
+        ROMAN.put(9, "IX");
+        ROMAN.put(5, "V");
+        ROMAN.put(4, "IV");
+        ROMAN.put(1, "I");
+    }
+
     private static final int RIGHT_MARGIN = 162;
     private static final int TOP_MARGIN = 5;
     private static final List<PotionEffect> SAMPLES = Arrays.asList(
@@ -234,7 +255,8 @@ public final class StatusEffects {
     private static long getWidthKey(Collection<PotionEffect> effects) {
         long key = (DashboardConfig.statusEffectIcon ? 1 : 0) | (DashboardConfig.statusEffectName ? 2 : 0)
             | (DashboardConfig.statusEffectTime ? 4 : 0)
-            | (isLevelInName() ? 8 : 0);
+            | (isLevelInName() ? 8 : 0)
+            | (DashboardConfig.statusEffectRomanLevel ? 16 : 0);
         for (PotionEffect effect : effects) {
             key = key * 31 + effect.getPotionID();
             key = key * 31 + effect.getAmplifier();
@@ -283,8 +305,25 @@ public final class StatusEffects {
         if (level <= 1) {
             return null;
         }
-        String key = "enchantment.level." + level;
-        return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : String.valueOf(level);
+        return DashboardConfig.statusEffectRomanLevel ? toRoman(level) : String.valueOf(level);
+    }
+
+    // TODO: switch to GTNHLib's RomanNumerals.toRomanLimited
+    /**
+     * Any level, since vanilla's lang only goes up to X. Plain past what roman numerals can write. Like Hodgepodge's
+     * RomanNumerals.
+     */
+    private static String toRoman(int number) {
+        if (number > MAX_ROMAN) {
+            return String.valueOf(number);
+        }
+        return ROMAN_CACHE.computeIfAbsent(number, StatusEffects::toRomanUncached);
+    }
+
+    /** The biggest numeral that fits, then the rest. */
+    private static String toRomanUncached(int number) {
+        int floor = ROMAN.floorKey(number);
+        return number == floor ? ROMAN.get(number) : ROMAN.get(floor) + toRomanUncached(number - floor);
     }
 
     /** On the icon falls back to the name while icons are hidden. */

@@ -26,6 +26,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     private static final int BUTTON_SORT = 110;
     private static final int BUTTON_PERMANENT = 111;
     private static final int BUTTON_LEVEL = 112;
+    private static final int BUTTON_LEVEL_STYLE = 113;
     private static final String[] LEVEL_NAMES = { "name", "icon", "hidden" };
 
     private final GuiButton[][] rows;
@@ -66,7 +67,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             BUTTON_LEVEL);
         GuiButton[] rightColumn = { GuiHelpers.button(BUTTON_STACK, rightX, buttonWidth),
             GuiHelpers.button(BUTTON_GROUP, rightX, buttonWidth), GuiHelpers.button(BUTTON_SORT, rightX, buttonWidth),
-            spacingSlider, pulseSlider };
+            spacingSlider, pulseSlider, GuiHelpers.button(BUTTON_LEVEL_STYLE, rightX, buttonWidth) };
         rows = new GuiButton[Math.max(leftColumn.length, rightColumn.length)][];
         for (int row = 0; row < rows.length; row++) {
             if (row >= rightColumn.length) {
@@ -123,6 +124,11 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             button.displayString = getName(button.id) + ": "
                 + StatCollector.translateToLocal(
                     "dashboard.status_effects.level." + LEVEL_NAMES[DashboardConfig.statusEffectLevel]);
+        } else if (button.id == BUTTON_LEVEL_STYLE) {
+            String style = DashboardConfig.statusEffectRomanLevel ? "roman" : "plain";
+            button.displayString = getName(button.id) + ": "
+                + StatCollector.translateToLocal("dashboard.status_effects.level_style." + style);
+            button.enabled = DashboardConfig.statusEffectLevel != StatusEffects.LEVEL_HIDDEN;
         } else if (button.id >= BUTTON_BACKGROUND && button.id <= BUTTON_TIME) {
             button.displayString = getName(button.id) + ": " + GuiHelpers.getOnOff(isOn(button.id));
             button.enabled = !isLastShownPart(button.id);
@@ -141,6 +147,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             case BUTTON_SORT -> "sort";
             case BUTTON_PERMANENT -> "permanent";
             case BUTTON_LEVEL -> "level";
+            case BUTTON_LEVEL_STYLE -> "level_style";
             default -> "pulse";
         };
         return StatCollector.translateToLocal("dashboard.status_effects." + key);
@@ -179,7 +186,8 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             && DashboardConfig.statusEffectGroup
             && !DashboardConfig.statusEffectSortByTime
             && DashboardConfig.statusEffectPermanent
-            && DashboardConfig.statusEffectLevel == StatusEffects.LEVEL_IN_NAME;
+            && DashboardConfig.statusEffectLevel == StatusEffects.LEVEL_IN_NAME
+            && DashboardConfig.statusEffectRomanLevel;
     }
 
     @Override
@@ -195,6 +203,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             case BUTTON_PERMANENT -> DashboardConfig.statusEffectPermanent = !DashboardConfig.statusEffectPermanent;
             case BUTTON_LEVEL -> DashboardConfig.statusEffectLevel = GuiHelpers
                 .wrap(DashboardConfig.statusEffectLevel + GuiHelpers.getClickStep(), StatusEffects.LEVEL_MODES);
+            case BUTTON_LEVEL_STYLE -> DashboardConfig.statusEffectRomanLevel = !DashboardConfig.statusEffectRomanLevel;
             case BUTTON_RESET -> {
                 DashboardConfig.statusEffectBackground = true;
                 DashboardConfig.statusEffectIcon = true;
@@ -205,6 +214,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
                 DashboardConfig.statusEffectSortByTime = false;
                 DashboardConfig.statusEffectPermanent = true;
                 DashboardConfig.statusEffectLevel = StatusEffects.LEVEL_IN_NAME;
+                DashboardConfig.statusEffectRomanLevel = true;
                 spacingSlider.setValue(StatusEffects.DEFAULT_SPACING);
                 spacingSlider.updateSlider();
                 pulseSlider.setValue(StatusEffects.DEFAULT_PULSE_SECONDS / StatusEffects.PULSE_STEP_SECONDS);
