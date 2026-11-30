@@ -303,11 +303,11 @@ public final class VanillaHudElements {
         if (vertical) {
             float y = screenHeight - raw / (float) factor;
             float vanillaY = defaultBounds.y + (y - bounds.y) / scale;
-            return Math.round((screenHeight - vanillaY) * factor);
+            return MathHelper.floor_float((screenHeight - vanillaY) * factor);
         }
         float x = raw / (float) factor;
         float vanillaX = defaultBounds.x + (x - bounds.x) / scale;
-        return Math.round(vanillaX * factor);
+        return MathHelper.floor_float(vanillaX * factor);
     }
 
     /** Vanilla join and achievement messages, newest at the bottom, with vanilla's line backgrounds. */
