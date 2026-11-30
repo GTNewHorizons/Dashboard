@@ -250,14 +250,19 @@ public final class VanillaHudElements {
         return width;
     }
 
-    /** Fits the chat; both open and closed, sized like GuiNewChat.drawChat. */
+    /** Fits the chat; both open and closed, sized like GuiNewChat.drawChat. Including the scrollbar. */
     private static HudBounds getChatBounds(int screenWidth, int screenHeight) {
         GameSettings settings = Minecraft.getMinecraft().gameSettings;
         float scale = settings.chatScale;
-        int width = MathHelper.ceiling_float_int(getChatLineWidth(settings) * scale);
+        int scrollbarWidth = getChatScrollbarWidth(scale);
+        int width = scrollbarWidth + MathHelper.ceiling_float_int(getChatLineWidth(settings) * scale);
         int height = MathHelper.ceiling_float_int(getChatLineCount(settings) * CHAT_LINE_HEIGHT * scale);
         int bottom = screenHeight - 28;
-        return new HudBounds(2, bottom - height, width, height);
+        return new HudBounds(2 - scrollbarWidth, bottom - height, width, height);
+    }
+
+    private static int getChatScrollbarWidth(float scale) {
+        return MathHelper.ceiling_float_int(3 * scale);
     }
 
     private static int getChatLineCount(GameSettings settings) {
@@ -327,7 +332,7 @@ public final class VanillaHudElements {
         int count = Math.min(messages.length, getChatLineCount(settings));
 
         GL11.glPushMatrix();
-        GL11.glTranslatef(bounds.x, bounds.getBottom(), 0);
+        GL11.glTranslatef(bounds.x + getChatScrollbarWidth(settings.chatScale), bounds.getBottom(), 0);
         GL11.glScalef(settings.chatScale, settings.chatScale, 1);
         for (int i = 0; i < count; i++) {
             int lineBottom = -i * CHAT_LINE_HEIGHT;
