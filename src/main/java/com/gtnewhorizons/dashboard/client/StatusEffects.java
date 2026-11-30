@@ -67,7 +67,10 @@ public final class StatusEffects {
     public static final int CORNER_TOP_RIGHT = 1;
     public static final int CORNER_BOTTOM_LEFT = 2;
     public static final int CORNER_BOTTOM_RIGHT = 3;
-    public static final int CORNERS = 4;
+    public static final int CORNER_MIDDLE = 4;
+    public static final int CORNERS = 5;
+    public static final int MIN_LEVEL_SIZE = 50;
+    public static final int MAX_LEVEL_SIZE = 100;
     private static final TreeMap<Integer, String> ROMAN = new TreeMap<>();
     private static final Map<Integer, String> ROMAN_CACHE = new HashMap<>();
     private static final int MAX_ROMAN = 3999;
@@ -341,20 +344,26 @@ public final class StatusEffects {
         return DashboardConfig.statusEffectLevel == LEVEL_ON_ICON && DashboardConfig.statusEffectIcon;
     }
 
-    /** In the chosen corner of the icon, always with a shadow so it reads over any icon. */
+    /** In the chosen corner or the middle of the icon, always with a shadow so it reads over any icon. */
     private static void drawIconLevel(FontRenderer font, PotionEffect effect, int x, int y, int color) {
         String level = getLevelText(effect);
         if (level == null) {
             return;
         }
-        int corner = DashboardConfig.statusEffectLevelCorner;
-        int left = x + ICON_X;
-        int top = y + ICON_Y;
-        int textX = corner == CORNER_TOP_LEFT || corner == CORNER_BOTTOM_LEFT ? left
-            : left + ICON_SIZE - font.getStringWidth(level);
-        int textY = corner == CORNER_TOP_LEFT || corner == CORNER_TOP_RIGHT ? top
-            : top + ICON_SIZE - font.FONT_HEIGHT + 1;
-        font.drawStringWithShadow(level, textX, textY, color);
+        int position = DashboardConfig.statusEffectLevelCorner;
+        float scale = getLevelSize() / 100f;
+        // How far into the free space around the text: 0 left or top, 0.5 middle, 1 right or bottom
+        float alignX = position == CORNER_MIDDLE ? 0.5f
+            : position == CORNER_TOP_RIGHT || position == CORNER_BOTTOM_RIGHT ? 1 : 0;
+        float alignY = position == CORNER_MIDDLE ? 0.5f
+            : position == CORNER_BOTTOM_LEFT || position == CORNER_BOTTOM_RIGHT ? 1 : 0;
+        float textX = x + ICON_X + (ICON_SIZE - font.getStringWidth(level) * scale) * alignX;
+        float textY = y + ICON_Y + (ICON_SIZE - (font.FONT_HEIGHT - 1) * scale) * alignY;
+        PreviewDrawing.drawScaledString(level, textX, textY, scale, color);
+    }
+
+    public static int getLevelSize() {
+        return MathHelper.clamp_int(DashboardConfig.statusEffectLevelSize, MIN_LEVEL_SIZE, MAX_LEVEL_SIZE);
     }
 
     /** "Infinite" instead of vanilla's **:** */

@@ -25,6 +25,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class GuiHelpers {
 
     static final int BUTTON_HEIGHT = 20;
+    private static final int SIZE_STEP = 25;
     private static final String ELLIPSIS = "...";
     static final String BULLET = " - ";
     private static final String BULLET_INDENT = "   ";
@@ -60,6 +61,13 @@ final class GuiHelpers {
     /** Wraps around, also below zero, where Java's % would stay negative. */
     static int wrap(int value, int count) {
         return (value % count + count) % count;
+    }
+
+    /** The next size in percent, in steps of 25 between min and max, wrapping around. Back with Shift. */
+    static int nextSize(int size, int min, int max) {
+        int sizes = (max - min) / SIZE_STEP + 1;
+        int index = (size - min) / SIZE_STEP;
+        return min + wrap(index + getClickStep(), sizes) * SIZE_STEP;
     }
 
     /** Text centered in a line, like on a button. */

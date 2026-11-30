@@ -127,11 +127,17 @@ public class DashboardConfig {
     @Config.DefaultBoolean(true)
     public static boolean statusEffectRomanLevel;
 
-    @Config.Comment("Which corner of the icon the status effect level sits in: 0 top left, 1 top right, 2 bottom left, 3 bottom right")
+    @Config.Comment("Where on the icon the status effect level sits: 0 top left, 1 top right, 2 bottom left, 3 bottom right, 4 middle")
     @Config.LangKey("dashboard.config.editor.status_effect_level_corner")
     @Config.DefaultInt(StatusEffects.CORNER_BOTTOM_RIGHT)
     @Config.RangeInt(min = 0, max = StatusEffects.CORNERS - 1)
     public static int statusEffectLevelCorner;
+
+    @Config.Comment("Size of the status effect level on the icon, in percent of normal text")
+    @Config.LangKey("dashboard.config.editor.status_effect_level_size")
+    @Config.DefaultInt(StatusEffects.MAX_LEVEL_SIZE)
+    @Config.RangeInt(min = StatusEffects.MIN_LEVEL_SIZE, max = StatusEffects.MAX_LEVEL_SIZE)
+    public static int statusEffectLevelSize;
 
     @Config.Comment("Show the time left of each status effect")
     @Config.LangKey("dashboard.config.editor.status_effect_time")
