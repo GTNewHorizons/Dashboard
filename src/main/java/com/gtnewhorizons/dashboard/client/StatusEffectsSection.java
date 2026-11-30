@@ -34,6 +34,9 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     private static final int BUTTON_LEVEL_SIZE = 115;
     private static final int BUTTON_LEVEL_ONE = 116;
     private static final int BUTTON_LEVEL_OUTLINE = 117;
+    private static final int BUTTON_TEXT_GAP = 118;
+    private static final int BUTTON_TEXT_OUTLINE = 119;
+    private static final int BUTTON_TEXT_SIZE = 120;
     private static final String[] LEVEL_NAMES = { "name", "icon", "hidden" };
     private static final int SORT_TIME = 1;
     private static final int SORT_LEVEL = 2;
@@ -43,6 +46,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     private final Map<String, GuiButton[][]> groups = new LinkedHashMap<>();
     private final GuiSlider spacingSlider;
     private final GuiSlider pulseSlider;
+    private final GuiSlider textGapSlider;
 
     StatusEffectsSection(int leftX, int rightX, int buttonWidth, int resetWidth) {
         super(BUTTON_RESET, resetWidth);
@@ -67,6 +71,16 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             DashboardConfig.statusEffectPulseSeconds / StatusEffects.PULSE_STEP_SECONDS,
             this);
         pulseSlider.displayString = getPulseLabel();
+        textGapSlider = addSlider(
+            BUTTON_TEXT_GAP,
+            leftX,
+            buttonWidth,
+            getName(BUTTON_TEXT_GAP) + ": ",
+            " px",
+            StatusEffects.MIN_TEXT_GAP,
+            StatusEffects.MAX_TEXT_GAP,
+            StatusEffects.getTextGap(),
+            this);
         groups.put(
             "dashboard.status_effects.title.shown",
             new GuiButton[][] { pair(BUTTON_BACKGROUND, BUTTON_ICON, leftX, rightX, buttonWidth),
@@ -75,7 +89,9 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
         groups.put(
             "dashboard.status_effects.title.layout",
             new GuiButton[][] { { GuiHelpers.button(BUTTON_STACK, leftX, buttonWidth), spacingSlider },
-                pair(BUTTON_GROUP, BUTTON_SORT, leftX, rightX, buttonWidth) });
+                pair(BUTTON_GROUP, BUTTON_SORT, leftX, rightX, buttonWidth),
+                { textGapSlider, GuiHelpers.button(BUTTON_TEXT_OUTLINE, rightX, buttonWidth) },
+                { GuiHelpers.button(BUTTON_TEXT_SIZE, leftX, buttonWidth) } });
         groups.put(
             "dashboard.status_effects.title.level",
             new GuiButton[][] { pair(BUTTON_LEVEL, BUTTON_LEVEL_STYLE, leftX, rightX, buttonWidth),
@@ -107,7 +123,16 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     }
 
     private static void updateButton(GuiButton button) {
-        if (button.id == BUTTON_STACK) {
+        if (button.id == BUTTON_TEXT_GAP) {
+            button.enabled = DashboardConfig.statusEffectIcon;
+        } else if (button.id == BUTTON_TEXT_OUTLINE) {
+            button.displayString = getName(button.id) + ": "
+                + GuiHelpers.getOnOff(DashboardConfig.statusEffectTextOutline);
+            button.enabled = DashboardConfig.statusEffectName || DashboardConfig.statusEffectTime;
+        } else if (button.id == BUTTON_TEXT_SIZE) {
+            button.displayString = getName(button.id) + ": " + StatusEffects.getTextSize() + "%";
+            button.enabled = DashboardConfig.statusEffectName || DashboardConfig.statusEffectTime;
+        } else if (button.id == BUTTON_STACK) {
             String stack = DashboardConfig.statusEffectHorizontal ? "horizontal" : "vertical";
             button.displayString = getName(button.id) + ": "
                 + StatCollector.translateToLocal("dashboard.status_effects.stack." + stack);
@@ -175,6 +200,9 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             case BUTTON_LEVEL_SIZE -> "level_size";
             case BUTTON_LEVEL_ONE -> "level_one";
             case BUTTON_LEVEL_OUTLINE -> "level_outline";
+            case BUTTON_TEXT_GAP -> "text_gap";
+            case BUTTON_TEXT_OUTLINE -> "text_outline";
+            case BUTTON_TEXT_SIZE -> "text_size";
             default -> "pulse";
         };
         return StatCollector.translateToLocal("dashboard.status_effects." + key);
@@ -217,9 +245,12 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             && DashboardConfig.statusEffectLevel == StatusEffects.LEVEL_IN_NAME
             && DashboardConfig.statusEffectRomanLevel
             && DashboardConfig.statusEffectLevelCorner == StatusEffects.CORNER_BOTTOM_RIGHT
-            && DashboardConfig.statusEffectLevelSize == StatusEffects.MAX_LEVEL_SIZE
+            && DashboardConfig.statusEffectLevelSize == StatusEffects.MAX_SIZE
             && !DashboardConfig.statusEffectShowLevelOne
-            && !DashboardConfig.statusEffectLevelOutline;
+            && !DashboardConfig.statusEffectLevelOutline
+            && DashboardConfig.statusEffectTextGap == StatusEffects.DEFAULT_TEXT_GAP
+            && !DashboardConfig.statusEffectTextOutline
+            && DashboardConfig.statusEffectTextSize == StatusEffects.MAX_SIZE;
     }
 
     @Override
@@ -244,8 +275,11 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
                 .wrap(DashboardConfig.statusEffectLevelCorner + GuiHelpers.getClickStep(), StatusEffects.CORNERS);
             case BUTTON_LEVEL_ONE -> DashboardConfig.statusEffectShowLevelOne = !DashboardConfig.statusEffectShowLevelOne;
             case BUTTON_LEVEL_OUTLINE -> DashboardConfig.statusEffectLevelOutline = !DashboardConfig.statusEffectLevelOutline;
+            case BUTTON_TEXT_OUTLINE -> DashboardConfig.statusEffectTextOutline = !DashboardConfig.statusEffectTextOutline;
             case BUTTON_LEVEL_SIZE -> DashboardConfig.statusEffectLevelSize = GuiHelpers
-                .nextSize(StatusEffects.getLevelSize(), StatusEffects.MIN_LEVEL_SIZE, StatusEffects.MAX_LEVEL_SIZE);
+                .nextSize(StatusEffects.getLevelSize(), StatusEffects.MIN_SIZE, StatusEffects.MAX_SIZE);
+            case BUTTON_TEXT_SIZE -> DashboardConfig.statusEffectTextSize = GuiHelpers
+                .nextSize(StatusEffects.getTextSize(), StatusEffects.MIN_SIZE, StatusEffects.MAX_SIZE);
             case BUTTON_RESET -> {
                 DashboardConfig.statusEffectBackground = true;
                 DashboardConfig.statusEffectIcon = true;
@@ -259,15 +293,19 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
                 DashboardConfig.statusEffectLevel = StatusEffects.LEVEL_IN_NAME;
                 DashboardConfig.statusEffectRomanLevel = true;
                 DashboardConfig.statusEffectLevelCorner = StatusEffects.CORNER_BOTTOM_RIGHT;
-                DashboardConfig.statusEffectLevelSize = StatusEffects.MAX_LEVEL_SIZE;
+                DashboardConfig.statusEffectLevelSize = StatusEffects.MAX_SIZE;
                 DashboardConfig.statusEffectShowLevelOne = false;
                 DashboardConfig.statusEffectLevelOutline = false;
+                DashboardConfig.statusEffectTextOutline = false;
+                DashboardConfig.statusEffectTextSize = StatusEffects.MAX_SIZE;
                 spacingSlider.setValue(StatusEffects.DEFAULT_SPACING);
                 spacingSlider.updateSlider();
                 pulseSlider.setValue(StatusEffects.DEFAULT_PULSE_SECONDS / StatusEffects.PULSE_STEP_SECONDS);
                 pulseSlider.updateSlider();
+                textGapSlider.setValue(StatusEffects.DEFAULT_TEXT_GAP);
+                textGapSlider.updateSlider();
             }
-            case BUTTON_SPACING, BUTTON_PULSE -> {
+            case BUTTON_SPACING, BUTTON_PULSE, BUTTON_TEXT_GAP -> {
                 return true;
             }
             default -> {
@@ -283,6 +321,8 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     public void onChangeSliderValue(GuiSlider slider) {
         if (slider.id == BUTTON_SPACING) {
             DashboardConfig.statusEffectSpacing = slider.getValueInt();
+        } else if (slider.id == BUTTON_TEXT_GAP) {
+            DashboardConfig.statusEffectTextGap = slider.getValueInt();
         } else {
             DashboardConfig.statusEffectPulseSeconds = slider.getValueInt() * StatusEffects.PULSE_STEP_SECONDS;
             slider.displayString = getPulseLabel();

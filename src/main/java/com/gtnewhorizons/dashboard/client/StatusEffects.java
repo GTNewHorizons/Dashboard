@@ -53,6 +53,10 @@ public final class StatusEffects {
     private static final int BOX_MIDDLE_U = 40;
     private static final int BOX_MIDDLE_WIDTH = 60;
     private static final int BOX_HEIGHT = 32;
+    public static final int DEFAULT_TEXT_GAP = TEXT_X - ICON_X - ICON_SIZE;
+    // Down to the icon's left edge, so the text can sit on the icon
+    public static final int MIN_TEXT_GAP = -ICON_SIZE;
+    public static final int MAX_TEXT_GAP = 16;
     public static final int DEFAULT_SPACING = 1;
     public static final int MIN_SPACING = -15;
     public static final int MAX_SPACING = 20;
@@ -69,8 +73,8 @@ public final class StatusEffects {
     public static final int CORNER_BOTTOM_RIGHT = 3;
     public static final int CORNER_MIDDLE = 4;
     public static final int CORNERS = 5;
-    public static final int MIN_LEVEL_SIZE = 50;
-    public static final int MAX_LEVEL_SIZE = 100;
+    public static final int MIN_SIZE = 50;
+    public static final int MAX_SIZE = 100;
     private static final int RIGHT_MARGIN = 162;
     private static final int TOP_MARGIN = 5;
     private static final List<PotionEffect> SAMPLES = Arrays.asList(
@@ -251,6 +255,7 @@ public final class StatusEffects {
             | (isLevelInName() ? 8 : 0)
             | (DashboardConfig.statusEffectRomanLevel ? 16 : 0)
             | (DashboardConfig.statusEffectShowLevelOne ? 32 : 0);
+        key = (key * 31 + getTextGap()) * 31 + getTextSize();
         for (PotionEffect effect : effects) {
             key = key * 31 + effect.getPotionID();
             key = key * 31 + effect.getAmplifier();
@@ -275,7 +280,8 @@ public final class StatusEffects {
                 textWidth = Math.max(textWidth, font.getStringWidth(getTime(effect)));
             }
         }
-        int width = textWidth > 0 ? getTextX() + textWidth + TEXT_RIGHT_PADDING : ICON_X + ICON_SIZE + ICON_X;
+        int scaledWidth = MathHelper.ceiling_float_int(textWidth * getTextSize() / 100f);
+        int width = textWidth > 0 ? getTextX() + scaledWidth + TEXT_RIGHT_PADDING : ICON_X + ICON_SIZE + ICON_X;
         if (DashboardConfig.statusEffectName && DashboardConfig.statusEffectTime) {
             return Math.max(BOX_TEXTURE_WIDTH - (TEXT_X - getTextX()), width);
         }
@@ -283,7 +289,11 @@ public final class StatusEffects {
     }
 
     private static int getTextX() {
-        return DashboardConfig.statusEffectIcon ? TEXT_X : ICON_X;
+        return DashboardConfig.statusEffectIcon ? ICON_X + ICON_SIZE + getTextGap() : ICON_X;
+    }
+
+    public static int getTextGap() {
+        return MathHelper.clamp_int(DashboardConfig.statusEffectTextGap, MIN_TEXT_GAP, MAX_TEXT_GAP);
     }
 
     /** Like the inventory, with the level unless it shows elsewhere. */
@@ -337,7 +347,26 @@ public final class StatusEffects {
     }
 
     public static int getLevelSize() {
-        return MathHelper.clamp_int(DashboardConfig.statusEffectLevelSize, MIN_LEVEL_SIZE, MAX_LEVEL_SIZE);
+        return MathHelper.clamp_int(DashboardConfig.statusEffectLevelSize, MIN_SIZE, MAX_SIZE);
+    }
+
+    public static int getTextSize() {
+        return MathHelper.clamp_int(DashboardConfig.statusEffectTextSize, MIN_SIZE, MAX_SIZE);
+    }
+
+    /**
+     * The name or time at the text size, smaller around the middle of its line. With a shadow or the outline setting's
+     * XP-style outline.
+     */
+    private static void drawText(String text, int x, int y, int color) {
+        float scale = getTextSize() / 100f;
+        float lineHeight = Minecraft.getMinecraft().fontRenderer.FONT_HEIGHT - 1;
+        float textY = y + lineHeight * (1 - scale) / 2;
+        if (DashboardConfig.statusEffectTextOutline) {
+            PreviewDrawing.drawOutlinedString(text, x, textY, scale, color);
+        } else {
+            PreviewDrawing.drawScaledString(text, x, textY, scale, color);
+        }
     }
 
     /** "Infinite" instead of vanilla's **:** */
@@ -408,11 +437,10 @@ public final class StatusEffects {
             boolean time = text && DashboardConfig.statusEffectTime;
             int centeredY = y + (BOX_HEIGHT - font.FONT_HEIGHT) / 2 + 1;
             if (name) {
-                font.drawStringWithShadow(getName(effect, potion), textX, time ? y + NAME_Y : centeredY, textColor);
+                drawText(getName(effect, potion), textX, time ? y + NAME_Y : centeredY, textColor);
             }
             if (time) {
-                String duration = getTime(effect);
-                font.drawStringWithShadow(duration, textX, name ? y + TIME_Y : centeredY, textColor);
+                drawText(getTime(effect), textX, name ? y + TIME_Y : centeredY, textColor);
             }
             if (DashboardConfig.statusEffectHorizontal) {
                 x += boxWidth + getSpacing();
