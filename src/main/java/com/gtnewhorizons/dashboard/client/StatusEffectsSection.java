@@ -25,6 +25,8 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     private static final int BUTTON_GROUP = 109;
     private static final int BUTTON_SORT = 110;
     private static final int BUTTON_PERMANENT = 111;
+    private static final int BUTTON_LEVEL = 112;
+    private static final String[] LEVEL_NAMES = { "name", "icon", "hidden" };
 
     private final GuiButton[][] rows;
     private final GuiSlider spacingSlider;
@@ -53,21 +55,42 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             DashboardConfig.statusEffectPulseSeconds / StatusEffects.PULSE_STEP_SECONDS,
             this);
         pulseSlider.displayString = getPulseLabel();
-        int[] leftColumn = { BUTTON_BACKGROUND, BUTTON_ICON, BUTTON_NAME, BUTTON_TIME, BUTTON_PERMANENT };
-        int[] rightColumn = { BUTTON_STACK, BUTTON_GROUP, BUTTON_SORT };
-        rows = new GuiButton[leftColumn.length][];
-        for (int row = 0; row < leftColumn.length; row++) {
-            GuiButton left = GuiHelpers.button(leftColumn[row], leftX, buttonWidth);
-            GuiButton right = row < rightColumn.length ? GuiHelpers.button(rightColumn[row], rightX, buttonWidth)
-                : row == rightColumn.length ? spacingSlider : pulseSlider;
-            rows[row] = new GuiButton[] { left, right };
+        GuiButton[] leftColumn = buttons(
+            leftX,
+            buttonWidth,
+            BUTTON_BACKGROUND,
+            BUTTON_ICON,
+            BUTTON_NAME,
+            BUTTON_TIME,
+            BUTTON_PERMANENT,
+            BUTTON_LEVEL);
+        GuiButton[] rightColumn = { GuiHelpers.button(BUTTON_STACK, rightX, buttonWidth),
+            GuiHelpers.button(BUTTON_GROUP, rightX, buttonWidth), GuiHelpers.button(BUTTON_SORT, rightX, buttonWidth),
+            spacingSlider, pulseSlider };
+        rows = new GuiButton[Math.max(leftColumn.length, rightColumn.length)][];
+        for (int row = 0; row < rows.length; row++) {
+            if (row >= rightColumn.length) {
+                rows[row] = new GuiButton[] { leftColumn[row] };
+            } else if (row >= leftColumn.length) {
+                rows[row] = new GuiButton[] { rightColumn[row] };
+            } else {
+                rows[row] = new GuiButton[] { leftColumn[row], rightColumn[row] };
+            }
         }
         updateButtons();
         // Creating the sliders counts as a change
         changed = false;
     }
 
-    /** Each row holds a left and a right button. */
+    private static GuiButton[] buttons(int x, int width, int... ids) {
+        GuiButton[] buttons = new GuiButton[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            buttons[i] = GuiHelpers.button(ids[i], x, width);
+        }
+        return buttons;
+    }
+
+    /** Each row holds a left and a right button, or one where a column is shorter. */
     GuiButton[][] getRows() {
         return rows;
     }
@@ -96,6 +119,10 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             String sort = DashboardConfig.statusEffectSortByTime ? "time" : "added";
             button.displayString = getName(button.id) + ": "
                 + StatCollector.translateToLocal("dashboard.status_effects.sort." + sort);
+        } else if (button.id == BUTTON_LEVEL) {
+            button.displayString = getName(button.id) + ": "
+                + StatCollector.translateToLocal(
+                    "dashboard.status_effects.level." + LEVEL_NAMES[DashboardConfig.statusEffectLevel]);
         } else if (button.id >= BUTTON_BACKGROUND && button.id <= BUTTON_TIME) {
             button.displayString = getName(button.id) + ": " + GuiHelpers.getOnOff(isOn(button.id));
             button.enabled = !isLastShownPart(button.id);
@@ -113,6 +140,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             case BUTTON_GROUP -> "group";
             case BUTTON_SORT -> "sort";
             case BUTTON_PERMANENT -> "permanent";
+            case BUTTON_LEVEL -> "level";
             default -> "pulse";
         };
         return StatCollector.translateToLocal("dashboard.status_effects." + key);
@@ -150,7 +178,8 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             && DashboardConfig.statusEffectPulseSeconds == StatusEffects.DEFAULT_PULSE_SECONDS
             && DashboardConfig.statusEffectGroup
             && !DashboardConfig.statusEffectSortByTime
-            && DashboardConfig.statusEffectPermanent;
+            && DashboardConfig.statusEffectPermanent
+            && DashboardConfig.statusEffectLevel == StatusEffects.LEVEL_IN_NAME;
     }
 
     @Override
@@ -164,6 +193,8 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             case BUTTON_GROUP -> DashboardConfig.statusEffectGroup = !DashboardConfig.statusEffectGroup;
             case BUTTON_SORT -> DashboardConfig.statusEffectSortByTime = !DashboardConfig.statusEffectSortByTime;
             case BUTTON_PERMANENT -> DashboardConfig.statusEffectPermanent = !DashboardConfig.statusEffectPermanent;
+            case BUTTON_LEVEL -> DashboardConfig.statusEffectLevel = GuiHelpers
+                .wrap(DashboardConfig.statusEffectLevel + GuiHelpers.getClickStep(), StatusEffects.LEVEL_MODES);
             case BUTTON_RESET -> {
                 DashboardConfig.statusEffectBackground = true;
                 DashboardConfig.statusEffectIcon = true;
@@ -173,6 +204,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
                 DashboardConfig.statusEffectGroup = true;
                 DashboardConfig.statusEffectSortByTime = false;
                 DashboardConfig.statusEffectPermanent = true;
+                DashboardConfig.statusEffectLevel = StatusEffects.LEVEL_IN_NAME;
                 spacingSlider.setValue(StatusEffects.DEFAULT_SPACING);
                 spacingSlider.updateSlider();
                 pulseSlider.setValue(StatusEffects.DEFAULT_PULSE_SECONDS / StatusEffects.PULSE_STEP_SECONDS);

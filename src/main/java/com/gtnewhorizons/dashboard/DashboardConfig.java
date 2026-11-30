@@ -111,10 +111,16 @@ public class DashboardConfig {
     @Config.DefaultBoolean(true)
     public static boolean statusEffectIcon;
 
-    @Config.Comment("Show the name and level of each status effect")
+    @Config.Comment("Show the name of each status effect")
     @Config.LangKey("dashboard.config.editor.status_effect_name")
     @Config.DefaultBoolean(true)
     public static boolean statusEffectName;
+
+    @Config.Comment("Where the status effect level shows: 0 in the name, 1 on the icon, 2 hidden")
+    @Config.LangKey("dashboard.config.editor.status_effect_level")
+    @Config.DefaultInt(StatusEffects.LEVEL_IN_NAME)
+    @Config.RangeInt(min = 0, max = StatusEffects.LEVEL_MODES - 1)
+    public static int statusEffectLevel;
 
     @Config.Comment("Show the time left of each status effect")
     @Config.LangKey("dashboard.config.editor.status_effect_time")

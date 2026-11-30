@@ -474,6 +474,10 @@ dashboard.status_effects.sort=Sort
 dashboard.status_effects.sort.added=Added
 dashboard.status_effects.sort.time=Time Left
 dashboard.status_effects.pulse.seconds=%ss left
+dashboard.status_effects.level=Level
+dashboard.status_effects.level.name=In Name
+dashboard.status_effects.level.icon=On Icon
+dashboard.status_effects.level.hidden=Hidden
 
 # Bar themes
 dashboard.theme.vanilla=Vanilla
@@ -525,7 +529,9 @@ dashboard.config.editor.status_effect_background.tooltip=Show the background beh
 dashboard.config.editor.status_effect_icon=Status Effect Icon
 dashboard.config.editor.status_effect_icon.tooltip=Show the icon of each status effect
 dashboard.config.editor.status_effect_name=Status Effect Name
-dashboard.config.editor.status_effect_name.tooltip=Show the name and level of each status effect
+dashboard.config.editor.status_effect_name.tooltip=Show the name of each status effect
+dashboard.config.editor.status_effect_level=Status Effect Level
+dashboard.config.editor.status_effect_level.tooltip=Where the status effect level shows: 0 in the name, 1 on the icon, 2 hidden
 dashboard.config.editor.status_effect_time=Status Effect Time
 dashboard.config.editor.status_effect_time.tooltip=Show the time left of each status effect
 dashboard.config.editor.status_effect_horizontal=Status Effects in a Row

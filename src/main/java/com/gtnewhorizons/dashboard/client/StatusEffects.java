@@ -58,6 +58,10 @@ public final class StatusEffects {
     public static final int DEFAULT_PULSE_SECONDS = 20;
     public static final int MAX_PULSE_SECONDS = 120;
     static final int PULSE_STEP_SECONDS = 5;
+    public static final int LEVEL_IN_NAME = 0;
+    public static final int LEVEL_ON_ICON = 1;
+    public static final int LEVEL_HIDDEN = 2;
+    public static final int LEVEL_MODES = 3;
     private static final int RIGHT_MARGIN = 162;
     private static final int TOP_MARGIN = 5;
     private static final List<PotionEffect> SAMPLES = Arrays.asList(
@@ -229,7 +233,8 @@ public final class StatusEffects {
 
     private static long getWidthKey(Collection<PotionEffect> effects) {
         long key = (DashboardConfig.statusEffectIcon ? 1 : 0) | (DashboardConfig.statusEffectName ? 2 : 0)
-            | (DashboardConfig.statusEffectTime ? 4 : 0);
+            | (DashboardConfig.statusEffectTime ? 4 : 0)
+            | (isLevelInName() ? 8 : 0);
         for (PotionEffect effect : effects) {
             key = key * 31 + effect.getPotionID();
             key = key * 31 + effect.getAmplifier();
@@ -265,15 +270,42 @@ public final class StatusEffects {
         return DashboardConfig.statusEffectIcon ? TEXT_X : ICON_X;
     }
 
-    /** Like the inventory, with the level for anything above I. */
+    /** Like the inventory, with the level unless it shows elsewhere. */
     private static String getName(PotionEffect effect, Potion potion) {
         String name = StatCollector.translateToLocal(potion.getName());
+        String level = getLevelText(effect);
+        return level != null && isLevelInName() ? name + " " + level : name;
+    }
+
+    /** Null for level I, which vanilla leaves out. */
+    private static String getLevelText(PotionEffect effect) {
         int level = effect.getAmplifier() + 1;
-        if (level > 1) {
-            String key = "enchantment.level." + level;
-            name += " " + (StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : level);
+        if (level <= 1) {
+            return null;
         }
-        return name;
+        String key = "enchantment.level." + level;
+        return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : String.valueOf(level);
+    }
+
+    /** On the icon falls back to the name while icons are hidden. */
+    private static boolean isLevelInName() {
+        return DashboardConfig.statusEffectLevel == LEVEL_IN_NAME
+            || DashboardConfig.statusEffectLevel == LEVEL_ON_ICON && !DashboardConfig.statusEffectIcon;
+    }
+
+    private static boolean isLevelOnIcon() {
+        return DashboardConfig.statusEffectLevel == LEVEL_ON_ICON && DashboardConfig.statusEffectIcon;
+    }
+
+    /** In the icon's bottom right corner like an item count, always with a shadow so it reads over any icon. */
+    private static void drawIconLevel(FontRenderer font, PotionEffect effect, int x, int y, int color) {
+        String level = getLevelText(effect);
+        if (level == null) {
+            return;
+        }
+        int right = x + ICON_X + ICON_SIZE;
+        int bottom = y + ICON_Y + ICON_SIZE;
+        font.drawStringWithShadow(level, right - font.getStringWidth(level), bottom - font.FONT_HEIGHT + 1, color);
     }
 
     /** "Infinite" instead of vanilla's **:** */
@@ -335,6 +367,9 @@ public final class StatusEffects {
                 potion.renderInventoryEffect(x, y, effect, Minecraft.getMinecraft());
             }
             int textColor = Math.max(4, Math.round(alpha * 255)) << 24 | 0xFFFFFF;
+            if (isLevelOnIcon()) {
+                drawIconLevel(font, effect, x, y, textColor);
+            }
             int textX = x + getTextX();
             boolean text = potion.shouldRenderInvText(effect);
             boolean name = text && DashboardConfig.statusEffectName;
