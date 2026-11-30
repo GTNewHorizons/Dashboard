@@ -481,6 +481,11 @@ dashboard.status_effects.level.hidden=Hidden
 dashboard.status_effects.level_style=Numbers
 dashboard.status_effects.level_style.roman=Roman
 dashboard.status_effects.level_style.plain=Plain
+dashboard.status_effects.level_corner=Corner
+dashboard.status_effects.level_corner.top_left=Top Left
+dashboard.status_effects.level_corner.top_right=Top Right
+dashboard.status_effects.level_corner.bottom_left=Bottom Left
+dashboard.status_effects.level_corner.bottom_right=Bottom Right
 
 # Bar themes
 dashboard.theme.vanilla=Vanilla
@@ -537,6 +542,8 @@ dashboard.config.editor.status_effect_level=Status Effect Level
 dashboard.config.editor.status_effect_level.tooltip=Where the status effect level shows: 0 in the name, 1 on the icon, 2 hidden
 dashboard.config.editor.status_effect_roman_level=Status Effect Level in Roman
 dashboard.config.editor.status_effect_roman_level.tooltip=Write the status effect level in roman numerals (II) instead of plain numbers (2)
+dashboard.config.editor.status_effect_level_corner=Status Effect Level Corner
+dashboard.config.editor.status_effect_level_corner.tooltip=Which corner of the icon the status effect level sits in: 0 top left, 1 top right, 2 bottom left, 3 bottom right
 dashboard.config.editor.status_effect_time=Status Effect Time
 dashboard.config.editor.status_effect_time.tooltip=Show the time left of each status effect
 dashboard.config.editor.status_effect_horizontal=Status Effects in a Row

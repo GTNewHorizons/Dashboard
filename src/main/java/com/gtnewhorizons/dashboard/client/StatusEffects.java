@@ -63,6 +63,11 @@ public final class StatusEffects {
     public static final int LEVEL_ON_ICON = 1;
     public static final int LEVEL_HIDDEN = 2;
     public static final int LEVEL_MODES = 3;
+    public static final int CORNER_TOP_LEFT = 0;
+    public static final int CORNER_TOP_RIGHT = 1;
+    public static final int CORNER_BOTTOM_LEFT = 2;
+    public static final int CORNER_BOTTOM_RIGHT = 3;
+    public static final int CORNERS = 4;
     private static final TreeMap<Integer, String> ROMAN = new TreeMap<>();
     private static final Map<Integer, String> ROMAN_CACHE = new HashMap<>();
     private static final int MAX_ROMAN = 3999;
@@ -332,19 +337,24 @@ public final class StatusEffects {
             || DashboardConfig.statusEffectLevel == LEVEL_ON_ICON && !DashboardConfig.statusEffectIcon;
     }
 
-    private static boolean isLevelOnIcon() {
+    static boolean isLevelOnIcon() {
         return DashboardConfig.statusEffectLevel == LEVEL_ON_ICON && DashboardConfig.statusEffectIcon;
     }
 
-    /** In the icon's bottom right corner like an item count, always with a shadow so it reads over any icon. */
+    /** In the chosen corner of the icon, always with a shadow so it reads over any icon. */
     private static void drawIconLevel(FontRenderer font, PotionEffect effect, int x, int y, int color) {
         String level = getLevelText(effect);
         if (level == null) {
             return;
         }
-        int right = x + ICON_X + ICON_SIZE;
-        int bottom = y + ICON_Y + ICON_SIZE;
-        font.drawStringWithShadow(level, right - font.getStringWidth(level), bottom - font.FONT_HEIGHT + 1, color);
+        int corner = DashboardConfig.statusEffectLevelCorner;
+        int left = x + ICON_X;
+        int top = y + ICON_Y;
+        int textX = corner == CORNER_TOP_LEFT || corner == CORNER_BOTTOM_LEFT ? left
+            : left + ICON_SIZE - font.getStringWidth(level);
+        int textY = corner == CORNER_TOP_LEFT || corner == CORNER_TOP_RIGHT ? top
+            : top + ICON_SIZE - font.FONT_HEIGHT + 1;
+        font.drawStringWithShadow(level, textX, textY, color);
     }
 
     /** "Infinite" instead of vanilla's **:** */
