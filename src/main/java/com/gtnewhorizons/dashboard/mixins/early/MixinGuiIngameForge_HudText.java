@@ -1,6 +1,7 @@
 package com.gtnewhorizons.dashboard.mixins.early;
 
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.GuiNewChat;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraftforge.client.GuiIngameForge;
 
@@ -79,6 +80,16 @@ public class MixinGuiIngameForge_HudText {
             original.call(gui, objective, height, width, font);
         } finally {
             HudRegistry.endRender();
+        }
+    }
+
+    // Chat, skipped instead of canceling its event so Forge still ends its profiler section
+    @WrapOperation(
+        method = "renderChat",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiNewChat;drawChat(I)V", remap = true))
+    private void dashboard$skipChat(GuiNewChat chat, int updateCounter, Operation<Void> original) {
+        if (!VanillaHudElements.isChatSkipped()) {
+            original.call(chat, updateCounter);
         }
     }
 
