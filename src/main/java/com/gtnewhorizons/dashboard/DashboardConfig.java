@@ -144,6 +144,11 @@ public class DashboardConfig {
     @Config.DefaultBoolean(false)
     public static boolean statusEffectShowLevelOne;
 
+    @Config.Comment("Draw the status effect level on the icon with a black outline like the XP level, instead of a shadow")
+    @Config.LangKey("dashboard.config.editor.status_effect_level_outline")
+    @Config.DefaultBoolean(false)
+    public static boolean statusEffectLevelOutline;
+
     @Config.Comment("Show the time left of each status effect")
     @Config.LangKey("dashboard.config.editor.status_effect_time")
     @Config.DefaultBoolean(true)

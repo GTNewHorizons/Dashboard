@@ -309,7 +309,7 @@ public final class StatusEffects {
         return DashboardConfig.statusEffectLevel == LEVEL_ON_ICON && DashboardConfig.statusEffectIcon;
     }
 
-    /** In the chosen corner or the middle of the icon, always with a shadow so it reads over any icon. */
+    /** In the chosen corner or the middle of the icon, with a shadow or outline so it reads over any icon. */
     private static void drawIconLevel(FontRenderer font, PotionEffect effect, int x, int y, int color) {
         String level = getLevelText(effect);
         if (level == null) {
@@ -324,7 +324,11 @@ public final class StatusEffects {
             : position == CORNER_BOTTOM_LEFT || position == CORNER_BOTTOM_RIGHT ? 1 : 0;
         float textX = x + ICON_X + (ICON_SIZE - font.getStringWidth(level) * scale) * alignX;
         float textY = y + ICON_Y + (ICON_SIZE - (font.FONT_HEIGHT - 1) * scale) * alignY;
-        PreviewDrawing.drawScaledString(level, textX, textY, scale, color);
+        if (DashboardConfig.statusEffectLevelOutline) {
+            PreviewDrawing.drawOutlinedString(level, textX, textY, scale, color);
+        } else {
+            PreviewDrawing.drawScaledString(level, textX, textY, scale, color);
+        }
     }
 
     public static int getLevelSize() {
