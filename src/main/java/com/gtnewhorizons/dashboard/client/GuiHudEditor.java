@@ -510,17 +510,16 @@ public class GuiHudEditor extends GuiScreen {
                     HudEditorKeybind.getKeyName(HudEditorKeybind.NEXT_LAYOUT)));
             // These only show under some conditions, which is easy to miss
             boolean inGameInfo = Mods.INGAMEINFO.isModLoaded();
-            // TODO: JourneyMap release with MiniMapRenderEvent
-            // boolean journeyMap = HudRegistry.getElement("journeymap:minimap") != null;
-            if (inGameInfo /* || journeyMap */) {
+            boolean journeyMap = HudRegistry.getElement("journeymap:minimap") != null;
+            if (inGameInfo || journeyMap) {
                 lines.add("");
             }
             if (inGameInfo) {
                 lines.add(noteLine("help_tooltip.ingameinfo"));
             }
-            // if (journeyMap) {
-            // lines.add(noteLine("help_tooltip.journeymap"));
-            // }
+            if (journeyMap) {
+                lines.add(noteLine("help_tooltip.journeymap"));
+            }
         }
         for (ToggleButton button : toggleButtons) {
             if (button.mousePressed(mc, mouseX, mouseY)) {

@@ -131,9 +131,7 @@ Besides Minecraft's own HUD, Dashboard can move the HUD of these mods:
 - **GraviSuite**: status text
 - **Hunger Overhaul**: the health and hunger status text (like Hurt or Hungry)
 - **IndustrialCraft 2**: the Nano and Quantum helmet HUD (armor charge and held item info)
-<!-- TODO: bump version
-- **JourneyMap**: the minimap (needs JourneyMap {version} or newer)
--->
+- **JourneyMap**: the minimap (needs JourneyMap 5.2.24 or newer)
 - **Overloaded Armor Bar**: its armor bar moves, resizes and hides like the vanilla one
 - **Thaumcraft**: wand vis dial, warp meter, runic shielding, hover harness and research notifications
 - **Tinkers' Construct**: its crosshair setting, and its hearts move with the health bar. Dashboard also adds a
