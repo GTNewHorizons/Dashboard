@@ -124,14 +124,14 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
 
     private static void updateButton(GuiButton button) {
         if (button.id == BUTTON_TEXT_GAP) {
-            button.enabled = DashboardConfig.statusEffectIcon;
+            button.enabled = DashboardConfig.statusEffectIcon && isTextShown();
         } else if (button.id == BUTTON_TEXT_OUTLINE) {
             button.displayString = getName(button.id) + ": "
                 + GuiHelpers.getOnOff(DashboardConfig.statusEffectTextOutline);
-            button.enabled = DashboardConfig.statusEffectName || DashboardConfig.statusEffectTime;
+            button.enabled = isTextShown();
         } else if (button.id == BUTTON_TEXT_SIZE) {
             button.displayString = getName(button.id) + ": " + StatusEffects.getTextSize() + "%";
-            button.enabled = DashboardConfig.statusEffectName || DashboardConfig.statusEffectTime;
+            button.enabled = isTextShown();
         } else if (button.id == BUTTON_STACK) {
             String stack = DashboardConfig.statusEffectHorizontal ? "horizontal" : "vertical";
             button.displayString = getName(button.id) + ": "
@@ -181,6 +181,10 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     private static int getSortIndex() {
         return DashboardConfig.statusEffectSortByLevel ? SORT_LEVEL
             : DashboardConfig.statusEffectSortByTime ? SORT_TIME : 0;
+    }
+
+    private static boolean isTextShown() {
+        return DashboardConfig.statusEffectName || DashboardConfig.statusEffectTime;
     }
 
     private static String getName(int buttonId) {
