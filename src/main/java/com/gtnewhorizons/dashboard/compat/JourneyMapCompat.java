@@ -42,15 +42,19 @@ public final class JourneyMapCompat {
         HudRegistry.registerFallback(MINIMAP);
     }
 
-    /** JourneyMap measures in screen pixels, the HUD in GUI scaled pixels. */
     private static HudBounds getDefaultBounds(int screenWidth, int screenHeight) {
-        int[] bounds = MiniMapHud.getBounds();
-        int scale = HudRegistry.getResolution()
-            .getScaleFactor();
-        int left = bounds[0] / scale;
-        int top = bounds[1] / scale;
-        int right = (bounds[2] + scale - 1) / scale;
-        int bottom = (bounds[3] + scale - 1) / scale;
+        return toGuiBounds(
+            MiniMapHud.getBounds(),
+            HudRegistry.getResolution()
+                .getScaleFactor());
+    }
+
+    /** JourneyMap measures in screen pixels, the HUD in GUI scaled pixels. */
+    private static HudBounds toGuiBounds(int[] bounds, int factor) {
+        int left = bounds[0] / factor;
+        int top = bounds[1] / factor;
+        int right = (bounds[2] + factor - 1) / factor;
+        int bottom = (bounds[3] + factor - 1) / factor;
         return new HudBounds(left, top, right - left, bottom - top);
     }
 
@@ -82,10 +86,10 @@ public final class JourneyMapCompat {
             int screenWidth = resolution.getScaledWidth();
             int screenHeight = resolution.getScaledHeight();
             int factor = resolution.getScaleFactor();
-            HudBounds from = MINIMAP.getDefaultBounds(screenWidth, screenHeight);
+            int[] journeyMapBounds = MiniMapHud.getBounds();
+            HudBounds from = toGuiBounds(journeyMapBounds, factor);
             HudBounds to = HudLayout.getBounds(MINIMAP, from, screenWidth, screenHeight);
             float scale = HudLayout.getScale(MINIMAP);
-            int[] journeyMapBounds = MiniMapHud.getBounds();
             event.scale = scale;
             event.offsetX = to.x * factor - journeyMapBounds[0] - scale * (from.x * factor - journeyMapBounds[0]);
             event.offsetY = to.y * factor - journeyMapBounds[1] - scale * (from.y * factor - journeyMapBounds[1]);
