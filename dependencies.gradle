@@ -13,6 +13,7 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Backhand:1.9.0:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Battlegear2-for-Backhand:1.7.1-backhand:dev") // Needs Backhand
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Botania:1.14.2-GTNH:dev")
+    // runtimeOnlyNonPublishable(deobf("https://github.com/mist475/DynamicSurroundings/releases/download/1.0.10.0/DynamicSurroundings-1.7.10-1.0.10.0.jar"))
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:EnderIO:2.11.3:dev")
     runtimeOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.64-GTNH:dev")
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:extrautilities-225561:2264383")) // 1.2.12

@@ -156,7 +156,7 @@ These mods use Dashboard's API to make their own HUD movable. This needs a recen
 - **EnderIO**: the Conduit Probe modes and the Yeta Wrench mode (its selector and its icons in the corner)
 - **Et Futurum**: subtitles, the sound captions (when turned on in Et Futurum's config)
 <!-- - **Galacticraft**: oxygen tanks, oxygen warning, launch countdown, lander warning and rocket altitude-->
-<!-- - **GalaxySpace**: the atmospheric pressure bar-->
+- **GalaxySpace**: the atmospheric pressure bar
 - **GregTech**: the Power Goggles HUD
 <!-- - **GTNHLib**: the text above the hotbar and titles, which other GTNH mods use-->
 <!-- - **Hardcore Ender Expansion**: the notes in the bottom right and the energy cluster info-->
