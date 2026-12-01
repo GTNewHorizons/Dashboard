@@ -281,7 +281,11 @@ public final class StatusEffects {
             }
         }
         int scaledWidth = MathHelper.ceiling_float_int(textWidth * getTextSize() / 100f);
-        int width = textWidth > 0 ? getTextX() + scaledWidth + TEXT_RIGHT_PADDING : ICON_X + ICON_SIZE + ICON_X;
+        int iconWidth = ICON_X + ICON_SIZE + ICON_X;
+        int width = textWidth > 0 ? getTextX() + scaledWidth + TEXT_RIGHT_PADDING : iconWidth;
+        if (DashboardConfig.statusEffectIcon) {
+            width = Math.max(width, iconWidth);
+        }
         if (DashboardConfig.statusEffectName && DashboardConfig.statusEffectTime) {
             return Math.max(BOX_TEXTURE_WIDTH - (TEXT_X - getTextX()), width);
         }
