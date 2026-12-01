@@ -149,7 +149,7 @@ These mods use Dashboard's API to make their own HUD movable. This needs a recen
 - **Akashic Tome**: the book hint next to the crosshair
 - **Backhand**: the off-hand slot, separate from the hotbar
 <!-- - **Battlegear 2**: shield block bar and quiver slots-->
-<!-- - **Bogosorter**: the usage ticker (the hotbar swap column moves with the hotbar)-->
+- **Bogosorter**: the usage ticker (the hotbar swap column moves with the hotbar)
 <!-- - **Botania**: mana bar, flight bar, boss bar, wand mode, corporea hint and the info around the crosshair-->
 <!-- - **Draconic Evolution**: the tool and block info box, the armor HUD and the magnet icon-->
 - **Dynamic Surroundings**: the potion HUD
