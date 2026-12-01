@@ -23,6 +23,7 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
 import org.lwjgl.opengl.GL11;
 
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.RomanNumerals;
 import com.gtnewhorizons.dashboard.Dashboard;
 import com.gtnewhorizons.dashboard.DashboardConfig;
 import com.gtnewhorizons.dashboard.api.HudBounds;
@@ -52,12 +53,28 @@ public final class StatusEffects {
     private static final int BOX_MIDDLE_U = 40;
     private static final int BOX_MIDDLE_WIDTH = 60;
     private static final int BOX_HEIGHT = 32;
+    public static final int DEFAULT_TEXT_GAP = TEXT_X - ICON_X - ICON_SIZE;
+    // Down to the icon's left edge, so the text can sit on the icon
+    public static final int MIN_TEXT_GAP = -ICON_SIZE;
+    public static final int MAX_TEXT_GAP = 16;
     public static final int DEFAULT_SPACING = 1;
     public static final int MIN_SPACING = -15;
     public static final int MAX_SPACING = 20;
     public static final int DEFAULT_PULSE_SECONDS = 20;
     public static final int MAX_PULSE_SECONDS = 120;
     static final int PULSE_STEP_SECONDS = 5;
+    public static final int LEVEL_IN_NAME = 0;
+    public static final int LEVEL_ON_ICON = 1;
+    public static final int LEVEL_HIDDEN = 2;
+    public static final int LEVEL_MODES = 3;
+    public static final int CORNER_TOP_LEFT = 0;
+    public static final int CORNER_TOP_RIGHT = 1;
+    public static final int CORNER_BOTTOM_LEFT = 2;
+    public static final int CORNER_BOTTOM_RIGHT = 3;
+    public static final int CORNER_MIDDLE = 4;
+    public static final int CORNERS = 5;
+    public static final int MIN_SIZE = 50;
+    public static final int MAX_SIZE = 100;
     private static final int RIGHT_MARGIN = 162;
     private static final int TOP_MARGIN = 5;
     private static final List<PotionEffect> SAMPLES = Arrays.asList(
@@ -67,6 +84,9 @@ public final class StatusEffects {
     private static final Comparator<PotionEffect> BY_GROUP = Comparator.comparing(StatusEffects::isBad);
     private static final Comparator<PotionEffect> BY_TIME = Comparator.comparingInt(StatusEffects::getTicksLeft);
     private static final Comparator<PotionEffect> BY_GROUP_THEN_TIME = BY_GROUP.thenComparing(BY_TIME);
+    // Strongest first, the same level keeps the order they were added
+    private static final Comparator<PotionEffect> BY_LEVEL = Comparator.comparingInt(effect -> -effect.getAmplifier());
+    private static final Comparator<PotionEffect> BY_GROUP_THEN_LEVEL = BY_GROUP.thenComparing(BY_LEVEL);
 
     public static final HudElement ELEMENT = new HudElement(
         "minecraft:status_effects",
@@ -150,7 +170,7 @@ public final class StatusEffects {
         return 0.625f + 0.375f * MathHelper.cos(ticks * (float) Math.PI / 5f);
     }
 
-    /** Good effects first with the group setting, then by time left with the sort setting. */
+    /** Good effects first with the group setting, then by level or time left with the sort settings. */
     private static Collection<PotionEffect> order(Collection<PotionEffect> effects) {
         Comparator<PotionEffect> comparator = getOrder();
         if (comparator == null) {
@@ -162,12 +182,14 @@ public final class StatusEffects {
         return ordered;
     }
 
-    /** Null when the effects stay in the order they were added. */
+    /** Null when the effects stay in the order they were added. Level wins over time left if both are set. */
     private static Comparator<PotionEffect> getOrder() {
-        if (DashboardConfig.statusEffectGroup) {
-            return DashboardConfig.statusEffectSortByTime ? BY_GROUP_THEN_TIME : BY_GROUP;
+        Comparator<PotionEffect> sort = DashboardConfig.statusEffectSortByLevel ? BY_LEVEL
+            : DashboardConfig.statusEffectSortByTime ? BY_TIME : null;
+        if (!DashboardConfig.statusEffectGroup) {
+            return sort;
         }
-        return DashboardConfig.statusEffectSortByTime ? BY_TIME : null;
+        return sort == BY_LEVEL ? BY_GROUP_THEN_LEVEL : sort == BY_TIME ? BY_GROUP_THEN_TIME : BY_GROUP;
     }
 
     private static boolean isBad(PotionEffect effect) {
@@ -229,7 +251,11 @@ public final class StatusEffects {
 
     private static long getWidthKey(Collection<PotionEffect> effects) {
         long key = (DashboardConfig.statusEffectIcon ? 1 : 0) | (DashboardConfig.statusEffectName ? 2 : 0)
-            | (DashboardConfig.statusEffectTime ? 4 : 0);
+            | (DashboardConfig.statusEffectTime ? 4 : 0)
+            | (isLevelInName() ? 8 : 0)
+            | (DashboardConfig.statusEffectRomanLevel ? 16 : 0)
+            | (DashboardConfig.statusEffectShowLevelOne ? 32 : 0);
+        key = (key * 31 + getTextGap()) * 31 + getTextSize();
         for (PotionEffect effect : effects) {
             key = key * 31 + effect.getPotionID();
             key = key * 31 + effect.getAmplifier();
@@ -254,7 +280,12 @@ public final class StatusEffects {
                 textWidth = Math.max(textWidth, font.getStringWidth(getTime(effect)));
             }
         }
-        int width = textWidth > 0 ? getTextX() + textWidth + TEXT_RIGHT_PADDING : ICON_X + ICON_SIZE + ICON_X;
+        int scaledWidth = MathHelper.ceiling_float_int(textWidth * getTextSize() / 100f);
+        int iconWidth = ICON_X + ICON_SIZE + ICON_X;
+        int width = textWidth > 0 ? getTextX() + scaledWidth + TEXT_RIGHT_PADDING : iconWidth;
+        if (DashboardConfig.statusEffectIcon) {
+            width = Math.max(width, iconWidth);
+        }
         if (DashboardConfig.statusEffectName && DashboardConfig.statusEffectTime) {
             return Math.max(BOX_TEXTURE_WIDTH - (TEXT_X - getTextX()), width);
         }
@@ -262,18 +293,84 @@ public final class StatusEffects {
     }
 
     private static int getTextX() {
-        return DashboardConfig.statusEffectIcon ? TEXT_X : ICON_X;
+        return DashboardConfig.statusEffectIcon ? ICON_X + ICON_SIZE + getTextGap() : ICON_X;
     }
 
-    /** Like the inventory, with the level for anything above I. */
+    public static int getTextGap() {
+        return MathHelper.clamp_int(DashboardConfig.statusEffectTextGap, MIN_TEXT_GAP, MAX_TEXT_GAP);
+    }
+
+    /** Like the inventory, with the level unless it shows elsewhere. */
     private static String getName(PotionEffect effect, Potion potion) {
         String name = StatCollector.translateToLocal(potion.getName());
+        String level = getLevelText(effect);
+        return level != null && isLevelInName() ? name + " " + level : name;
+    }
+
+    /** Null for level I, which vanilla leaves out, unless the setting shows it. */
+    private static String getLevelText(PotionEffect effect) {
         int level = effect.getAmplifier() + 1;
-        if (level > 1) {
-            String key = "enchantment.level." + level;
-            name += " " + (StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : level);
+        if (level < 1 || level == 1 && !DashboardConfig.statusEffectShowLevelOne) {
+            return null;
         }
-        return name;
+        // Any level, since vanilla's lang only goes up to X
+        return DashboardConfig.statusEffectRomanLevel ? RomanNumerals.toRomanLimited(level, RomanNumerals.MAX)
+            : String.valueOf(level);
+    }
+
+    /** On the icon falls back to the name while icons are hidden. */
+    private static boolean isLevelInName() {
+        return DashboardConfig.statusEffectLevel == LEVEL_IN_NAME
+            || DashboardConfig.statusEffectLevel == LEVEL_ON_ICON && !DashboardConfig.statusEffectIcon;
+    }
+
+    static boolean isLevelOnIcon() {
+        return DashboardConfig.statusEffectLevel == LEVEL_ON_ICON && DashboardConfig.statusEffectIcon;
+    }
+
+    /** In the chosen corner or the middle of the icon, with a shadow or outline so it reads over any icon. */
+    private static void drawIconLevel(FontRenderer font, PotionEffect effect, int x, int y, int color) {
+        String level = getLevelText(effect);
+        if (level == null) {
+            return;
+        }
+        int position = DashboardConfig.statusEffectLevelCorner;
+        float scale = getLevelSize() / 100f;
+        // How far into the free space around the text: 0 left or top, 0.5 middle, 1 right or bottom
+        float alignX = position == CORNER_MIDDLE ? 0.5f
+            : position == CORNER_TOP_RIGHT || position == CORNER_BOTTOM_RIGHT ? 1 : 0;
+        float alignY = position == CORNER_MIDDLE ? 0.5f
+            : position == CORNER_BOTTOM_LEFT || position == CORNER_BOTTOM_RIGHT ? 1 : 0;
+        float textX = x + ICON_X + (ICON_SIZE - font.getStringWidth(level) * scale) * alignX;
+        float textY = y + ICON_Y + (ICON_SIZE - (font.FONT_HEIGHT - 1) * scale) * alignY;
+        if (DashboardConfig.statusEffectLevelOutline) {
+            PreviewDrawing.drawOutlinedString(level, textX, textY, scale, color);
+        } else {
+            PreviewDrawing.drawScaledString(level, textX, textY, scale, color);
+        }
+    }
+
+    public static int getLevelSize() {
+        return MathHelper.clamp_int(DashboardConfig.statusEffectLevelSize, MIN_SIZE, MAX_SIZE);
+    }
+
+    public static int getTextSize() {
+        return MathHelper.clamp_int(DashboardConfig.statusEffectTextSize, MIN_SIZE, MAX_SIZE);
+    }
+
+    /**
+     * The name or time at the text size, smaller around the middle of its line. With a shadow or the outline setting's
+     * XP-style outline.
+     */
+    private static void drawText(String text, int x, int y, int color) {
+        float scale = getTextSize() / 100f;
+        float lineHeight = Minecraft.getMinecraft().fontRenderer.FONT_HEIGHT - 1;
+        float textY = y + lineHeight * (1 - scale) / 2;
+        if (DashboardConfig.statusEffectTextOutline) {
+            PreviewDrawing.drawOutlinedString(text, x, textY, scale, color);
+        } else {
+            PreviewDrawing.drawScaledString(text, x, textY, scale, color);
+        }
     }
 
     /** "Infinite" instead of vanilla's **:** */
@@ -335,17 +432,19 @@ public final class StatusEffects {
                 potion.renderInventoryEffect(x, y, effect, Minecraft.getMinecraft());
             }
             int textColor = Math.max(4, Math.round(alpha * 255)) << 24 | 0xFFFFFF;
+            if (isLevelOnIcon()) {
+                drawIconLevel(font, effect, x, y, textColor);
+            }
             int textX = x + getTextX();
             boolean text = potion.shouldRenderInvText(effect);
             boolean name = text && DashboardConfig.statusEffectName;
             boolean time = text && DashboardConfig.statusEffectTime;
             int centeredY = y + (BOX_HEIGHT - font.FONT_HEIGHT) / 2 + 1;
             if (name) {
-                font.drawStringWithShadow(getName(effect, potion), textX, time ? y + NAME_Y : centeredY, textColor);
+                drawText(getName(effect, potion), textX, time ? y + NAME_Y : centeredY, textColor);
             }
             if (time) {
-                String duration = getTime(effect);
-                font.drawStringWithShadow(duration, textX, name ? y + TIME_Y : centeredY, textColor);
+                drawText(getTime(effect), textX, name ? y + TIME_Y : centeredY, textColor);
             }
             if (DashboardConfig.statusEffectHorizontal) {
                 x += boxWidth + getSpacing();

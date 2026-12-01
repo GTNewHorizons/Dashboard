@@ -3,6 +3,7 @@ package com.gtnewhorizons.dashboard.client;
 import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderItem;
@@ -78,6 +79,22 @@ public final class PreviewDrawing {
         GL11.glTranslatef(x, y, 0);
         GL11.glScalef(scale, scale, 1);
         Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(text, 0, 0, color);
+        GL11.glPopMatrix();
+    }
+
+    /** Like {@link #drawScaledString}, with a black outline like the XP level instead of a shadow. */
+    public static void drawOutlinedString(String text, float x, float y, float scale, int color) {
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        // As see-through as the text
+        int outline = color & 0xFF000000;
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x, y, 0);
+        GL11.glScalef(scale, scale, 1);
+        font.drawString(text, 1, 0, outline);
+        font.drawString(text, -1, 0, outline);
+        font.drawString(text, 0, 1, outline);
+        font.drawString(text, 0, -1, outline);
+        font.drawString(text, 0, 0, color);
         GL11.glPopMatrix();
     }
 

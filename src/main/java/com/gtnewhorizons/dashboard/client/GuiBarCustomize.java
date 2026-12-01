@@ -210,8 +210,12 @@ public class GuiBarCustomize extends GuiScreen {
 
         statusEffects = new StatusEffectsSection(leftColumnX, rightColumnX, columnWidth, SECTION_BUTTON_WIDTH);
         addHeader("dashboard.customize.status_effects");
-        for (GuiButton[] row : statusEffects.getRows()) {
-            lines.add(new Line(null, row));
+        for (Map.Entry<String, GuiButton[][]> group : statusEffects.getGroups()
+            .entrySet()) {
+            lines.add(new TextLine(StatCollector.translateToLocal(group.getKey())));
+            for (GuiButton[] row : group.getValue()) {
+                lines.add(new Line(null, row));
+            }
         }
         previewLines = (StatusEffects.getMaxSamplesHeight() + LINE_HEIGHT - 1) / LINE_HEIGHT;
         for (int i = 0; i < previewLines; i++) {
@@ -964,6 +968,7 @@ public class GuiBarCustomize extends GuiScreen {
         }
     }
 
+    /** A centered title inside a section. */
     private final class TextLine extends Line {
 
         private final String text;

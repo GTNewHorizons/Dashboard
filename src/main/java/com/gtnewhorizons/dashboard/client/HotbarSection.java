@@ -25,7 +25,6 @@ final class HotbarSection extends CustomizeSection {
     private static final int BUTTON_SIZE = 305;
     private static final int BUTTON_COLOR = 306;
     private static final int BUTTON_LAYER = 307;
-    private static final int SIZE_STEP = 25;
     private static final ItemStack[] SAMPLE_ITEMS = { new ItemStack(Items.diamond_sword),
         new ItemStack(Items.iron_pickaxe), new ItemStack(Items.bread, 16), new ItemStack(Blocks.torch, 64),
         new ItemStack(Blocks.cobblestone, 32) };
@@ -110,12 +109,8 @@ final class HotbarSection extends CustomizeSection {
                 && !DashboardConfig.hotbarNumberUnderItems;
             case BUTTON_POSITION -> DashboardConfig.hotbarNumberPosition = reset ? 0
                 : GuiHelpers.wrap(HotbarNumbers.getPosition() + step, HotbarNumbers.POSITION_COUNT);
-            case BUTTON_SIZE -> {
-                int sizes = (HotbarNumbers.MAX_SIZE - HotbarNumbers.MIN_SIZE) / SIZE_STEP + 1;
-                int index = (HotbarNumbers.getSize() - HotbarNumbers.MIN_SIZE) / SIZE_STEP;
-                DashboardConfig.hotbarNumberSize = reset ? HotbarNumbers.DEFAULT_SIZE
-                    : HotbarNumbers.MIN_SIZE + GuiHelpers.wrap(index + step, sizes) * SIZE_STEP;
-            }
+            case BUTTON_SIZE -> DashboardConfig.hotbarNumberSize = reset ? HotbarNumbers.DEFAULT_SIZE
+                : GuiHelpers.nextSize(HotbarNumbers.getSize(), HotbarNumbers.MIN_SIZE, HotbarNumbers.MAX_SIZE);
             case BUTTON_COLOR -> DashboardConfig.hotbarNumberColor = reset ? HotbarNumbers.DEFAULT_COLOR
                 : GuiHelpers.wrap(
                     HotbarNumbers.getColor()

@@ -111,10 +111,43 @@ public class DashboardConfig {
     @Config.DefaultBoolean(true)
     public static boolean statusEffectIcon;
 
-    @Config.Comment("Show the name and level of each status effect")
+    @Config.Comment("Show the name of each status effect")
     @Config.LangKey("dashboard.config.editor.status_effect_name")
     @Config.DefaultBoolean(true)
     public static boolean statusEffectName;
+
+    @Config.Comment("Where the status effect level shows: 0 in the name, 1 on the icon, 2 hidden")
+    @Config.LangKey("dashboard.config.editor.status_effect_level")
+    @Config.DefaultInt(StatusEffects.LEVEL_IN_NAME)
+    @Config.RangeInt(min = 0, max = StatusEffects.LEVEL_MODES - 1)
+    public static int statusEffectLevel;
+
+    @Config.Comment("Write the status effect level in roman numerals (II) instead of plain numbers (2)")
+    @Config.LangKey("dashboard.config.editor.status_effect_roman_level")
+    @Config.DefaultBoolean(true)
+    public static boolean statusEffectRomanLevel;
+
+    @Config.Comment("Where on the icon the status effect level sits: 0 top left, 1 top right, 2 bottom left, 3 bottom right, 4 middle")
+    @Config.LangKey("dashboard.config.editor.status_effect_level_corner")
+    @Config.DefaultInt(StatusEffects.CORNER_BOTTOM_RIGHT)
+    @Config.RangeInt(min = 0, max = StatusEffects.CORNERS - 1)
+    public static int statusEffectLevelCorner;
+
+    @Config.Comment("Size of the status effect level on the icon, in percent of normal text")
+    @Config.LangKey("dashboard.config.editor.status_effect_level_size")
+    @Config.DefaultInt(StatusEffects.MAX_SIZE)
+    @Config.RangeInt(min = StatusEffects.MIN_SIZE, max = StatusEffects.MAX_SIZE)
+    public static int statusEffectLevelSize;
+
+    @Config.Comment("Show level I (one) too, which vanilla leaves out")
+    @Config.LangKey("dashboard.config.editor.status_effect_show_level_one")
+    @Config.DefaultBoolean(false)
+    public static boolean statusEffectShowLevelOne;
+
+    @Config.Comment("Draw the status effect level on the icon with a black outline like the XP level, instead of a shadow")
+    @Config.LangKey("dashboard.config.editor.status_effect_level_outline")
+    @Config.DefaultBoolean(false)
+    public static boolean statusEffectLevelOutline;
 
     @Config.Comment("Show the time left of each status effect")
     @Config.LangKey("dashboard.config.editor.status_effect_time")
@@ -132,6 +165,23 @@ public class DashboardConfig {
     @Config.RangeInt(min = StatusEffects.MIN_SPACING, max = StatusEffects.MAX_SPACING)
     public static int statusEffectSpacing;
 
+    @Config.Comment("Pixels between the status effect icon and its name and time, negative to put the text over the icon")
+    @Config.LangKey("dashboard.config.editor.status_effect_text_gap")
+    @Config.DefaultInt(StatusEffects.DEFAULT_TEXT_GAP)
+    @Config.RangeInt(min = StatusEffects.MIN_TEXT_GAP, max = StatusEffects.MAX_TEXT_GAP)
+    public static int statusEffectTextGap;
+
+    @Config.Comment("Draw the status effect name and time with a black outline like the XP level, instead of a shadow")
+    @Config.LangKey("dashboard.config.editor.status_effect_text_outline")
+    @Config.DefaultBoolean(false)
+    public static boolean statusEffectTextOutline;
+
+    @Config.Comment("Size of the status effect name and time, in percent of normal text")
+    @Config.LangKey("dashboard.config.editor.status_effect_text_size")
+    @Config.DefaultInt(StatusEffects.MAX_SIZE)
+    @Config.RangeInt(min = StatusEffects.MIN_SIZE, max = StatusEffects.MAX_SIZE)
+    public static int statusEffectTextSize;
+
     @Config.Comment("Pulse status effects with this many seconds left, in steps of 5, 0 to never pulse")
     @Config.LangKey("dashboard.config.editor.status_effect_pulse_seconds")
     @Config.DefaultInt(StatusEffects.DEFAULT_PULSE_SECONDS)
@@ -147,6 +197,11 @@ public class DashboardConfig {
     @Config.LangKey("dashboard.config.editor.status_effect_sort_by_time")
     @Config.DefaultBoolean(false)
     public static boolean statusEffectSortByTime;
+
+    @Config.Comment("Sort status effects by level, strongest first, instead of the order they were added. Wins over sorting by time")
+    @Config.LangKey("dashboard.config.editor.status_effect_sort_by_level")
+    @Config.DefaultBoolean(false)
+    public static boolean statusEffectSortByLevel;
 
     @Config.Comment("Show infinite status effects and the ones kept up by a beacon, equipment or food")
     @Config.LangKey("dashboard.config.editor.status_effect_permanent")

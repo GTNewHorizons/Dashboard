@@ -477,12 +477,7 @@ public final class VanillaHudElements {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         String text = String.valueOf(level);
         int x = box.x + box.width / 2 - font.getStringWidth(text) / 2;
-        int y = box.y;
-        font.drawString(text, x + 1, y, 0x000000);
-        font.drawString(text, x - 1, y, 0x000000);
-        font.drawString(text, x, y + 1, 0x000000);
-        font.drawString(text, x, y - 1, 0x000000);
-        font.drawString(text, x, y, 0x80FF20);
+        PreviewDrawing.drawOutlinedString(text, x, box.y, 1, 0x80FF20);
     }
 
     private static void drawScoreboardPreview(HudBounds bounds) {
