@@ -131,9 +131,7 @@ Besides Minecraft's own HUD, Dashboard can move the HUD of these mods:
 - **GraviSuite**: status text
 - **Hunger Overhaul**: the health and hunger status text (like Hurt or Hungry)
 - **IndustrialCraft 2**: the Nano and Quantum helmet HUD (armor charge and held item info)
-<!-- TODO: bump version
-- **JourneyMap**: the minimap (needs JourneyMap {version} or newer)
--->
+- **JourneyMap**: the minimap (needs JourneyMap 5.2.24 or newer)
 - **Overloaded Armor Bar**: its armor bar moves, resizes and hides like the vanilla one
 - **Thaumcraft**: wand vis dial, warp meter, runic shielding, hover harness and research notifications
 - **Tinkers' Construct**: its crosshair setting, and its hearts move with the health bar. Dashboard also adds a
@@ -154,10 +152,11 @@ These mods use Dashboard's API to make their own HUD movable. This needs a recen
 <!-- - **Bogosorter**: the usage ticker (the hotbar swap column moves with the hotbar)-->
 <!-- - **Botania**: mana bar, flight bar, boss bar, wand mode, corporea hint and the info around the crosshair-->
 <!-- - **Draconic Evolution**: the tool and block info box, the armor HUD and the magnet icon-->
+- **Dynamic Surroundings**: the potion HUD
 - **EnderIO**: the Conduit Probe modes and the Yeta Wrench mode (its selector and its icons in the corner)
 - **Et Futurum**: subtitles, the sound captions (when turned on in Et Futurum's config)
 <!-- - **Galacticraft**: oxygen tanks, oxygen warning, launch countdown, lander warning and rocket altitude-->
-<!-- - **GalaxySpace**: the atmospheric pressure bar-->
+- **GalaxySpace**: the atmospheric pressure bar
 - **GregTech**: the Power Goggles HUD
 <!-- - **GTNHLib**: the text above the hotbar and titles, which other GTNH mods use-->
 <!-- - **Hardcore Ender Expansion**: the notes in the bottom right and the energy cluster info-->
