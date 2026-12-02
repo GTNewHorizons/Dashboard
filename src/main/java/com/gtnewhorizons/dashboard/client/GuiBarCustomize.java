@@ -238,7 +238,6 @@ public class GuiBarCustomize extends GuiScreen {
             SECTION_BUTTON_WIDTH,
             renderingText,
             renderingFocused);
-        sections.addAll(Arrays.asList(hotbar, statusEffects, screenOverlays, rendering));
         addHeader("dashboard.customize.rendering");
         lines.add(new TextLine(StatCollector.translateToLocal("dashboard.rendering.hidden_held_items")));
         lines.add(new InputLine());
@@ -246,6 +245,12 @@ public class GuiBarCustomize extends GuiScreen {
             lines.add(new EntryLine(i));
         }
         addSectionEnd(rendering.getResetButton());
+
+        ScoreboardSection scoreboard = new ScoreboardSection(columnWidth, SECTION_BUTTON_WIDTH);
+        addHeader("dashboard.customize.scoreboard");
+        lines.add(new CenteredLine(scoreboard.getNumbersButton()));
+        addSectionEnd(scoreboard.getResetButton());
+        sections.addAll(Arrays.asList(hotbar, statusEffects, screenOverlays, rendering, scoreboard));
 
         avoidOverlapButton = GuiHelpers.button(BUTTON_AVOID_OVERLAP, 0, columnWidth);
         avoidOverlapAutoButton = GuiHelpers.button(BUTTON_AVOID_OVERLAP_AUTO, 0, columnWidth);

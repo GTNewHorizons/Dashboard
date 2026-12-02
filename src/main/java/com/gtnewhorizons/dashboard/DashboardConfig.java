@@ -269,6 +269,6 @@ public class DashboardConfig {
 
     @Config.Comment("Show the red score numbers on the scoreboard")
     @Config.LangKey("dashboard.config.editor.scoreboard_numbers")
-    @Config.DefaultBoolean(false)
+    @Config.DefaultBoolean(true)
     public static boolean scoreboardNumbers;
 }

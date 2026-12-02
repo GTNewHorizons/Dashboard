@@ -113,6 +113,7 @@ Customize are shared by all three.
 - **Screen Overlays**: turn down the pumpkin, portal, fire and underwater overlays, the vignette, the sleep fade, the
   hurt shake, the nausea wobble and the night vision flicker.
 - **Rendering**: pick items that should look like an empty hand when held in first person.
+- **Scoreboard**: show or hide the red score numbers. Without them, the scoreboard only fits the names.
 - **Placement**: let elements make room for each other, see [Avoid Overlap](#avoid-overlap).
 
 Dashboard also adds an **Inventory** element: your 27 inventory slots on a see-through background, so you can see

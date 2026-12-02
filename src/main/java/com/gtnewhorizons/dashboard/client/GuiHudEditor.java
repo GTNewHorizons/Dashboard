@@ -871,9 +871,7 @@ public class GuiHudEditor extends GuiScreen {
             lines.add("");
         }
         if (description != null) {
-            for (String line : description.split("\\\\n")) {
-                lines.add(EnumChatFormatting.GRAY + line);
-            }
+            GuiHelpers.addGrayLines(lines, description);
         }
         if (ownSettings != null) {
             lines.add(

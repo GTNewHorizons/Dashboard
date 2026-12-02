@@ -87,6 +87,13 @@ final class GuiHelpers {
         return Collections.singletonList(StatCollector.translateToLocal(langKey));
     }
 
+    /** The text in gray, a line per \n, since lang files keep \n as the two characters. */
+    static void addGrayLines(List<String> lines, String text) {
+        for (String line : text.split("\\\\n")) {
+            lines.add(EnumChatFormatting.GRAY + line);
+        }
+    }
+
     /**
      * Splits lines too wide for the screen, since tooltips never wrap on their own. Vanilla draws a tooltip right of
      * the
