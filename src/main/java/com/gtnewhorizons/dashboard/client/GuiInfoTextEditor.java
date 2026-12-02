@@ -8,7 +8,6 @@ import java.util.Map;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.util.StatCollector;
 
 import org.lwjgl.input.Keyboard;
@@ -58,10 +57,10 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int MAX_BLOCKS = 20;
 
     private final GuiScreen parent;
-    private final List<GuiTextField> lineFields = new ArrayList<>();
+    private final List<DashboardTextField> lineFields = new ArrayList<>();
     private Map<String, InfoTextBlock> blocks;
     private String selectedId;
-    private GuiTextField nameField;
+    private DashboardTextField nameField;
     private final Scrollbar blocksScrollbar = new Scrollbar();
     private final Scrollbar linesScrollbar = new Scrollbar();
     private int shownFirstBlock;
@@ -147,8 +146,14 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         int addLineX = rightX + rightWidth - ADD_LINE_WIDTH;
         int alignX = addLineX - GAP - ALIGN_WIDTH;
-        nameField = textField(rightX, TOP, alignX - GAP - rightX, InfoText.getName(selectedId, block));
+        nameField = textField(
+            rightX,
+            TOP,
+            alignX - GAP - rightX,
+            InfoText.getName(selectedId, block),
+            () -> onNameChanged(block));
         nameField.setMaxStringLength(MAX_NAME_LENGTH);
+        nameField.setHint(translate("name_hint"));
         nameField.setFocused(nameFocused);
         addButton(BUTTON_ALIGN, alignX, TOP, ALIGN_WIDTH, getAlignLabel(block));
         addButton(BUTTON_ADD_LINE, addLineX, TOP, ADD_LINE_WIDTH, translate("add_line")).enabled = canAddLine(block);
@@ -176,8 +181,17 @@ public class GuiInfoTextEditor extends GuiScreen {
         int fieldWidth = rightWidth - (SMALL_BUTTON + 2) * 3 - (linesScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
         y = linesTop;
         for (int line = shownFirstLine; line < shownFirstLine + visibleRows; line++) {
-            GuiTextField field = textField(rightX, y, fieldWidth, block.lines.get(line));
+            int index = line;
+            DashboardTextField field = textField(
+                rightX,
+                y,
+                fieldWidth,
+                block.lines.get(line),
+                () -> onLineChanged(block, index, ""));
             field.setFocused(line == keptLine);
+            if (line == 0) {
+                field.setHint(translate("line_hint"));
+            }
             lineFields.add(field);
             int buttonX = rightX + fieldWidth + 2;
             int lineId = BUTTON_LINE + line * 3;
@@ -214,8 +228,14 @@ public class GuiInfoTextEditor extends GuiScreen {
         return button;
     }
 
-    private GuiTextField textField(int x, int y, int fieldWidth, String text) {
-        GuiTextField field = new GuiTextField(fontRendererObj, x, y, fieldWidth, GuiHelpers.BUTTON_HEIGHT);
+    private DashboardTextField textField(int x, int y, int fieldWidth, String text, Runnable onCleared) {
+        DashboardTextField field = new DashboardTextField(
+            fontRendererObj,
+            x,
+            y,
+            fieldWidth,
+            GuiHelpers.BUTTON_HEIGHT,
+            onCleared);
         field.setMaxStringLength(MAX_LENGTH);
         field.setText(text);
         return field;
@@ -307,7 +327,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         if (nameField != null) {
             nameField.mouseClicked(mouseX, mouseY, mouseButton);
         }
-        for (GuiTextField field : lineFields) {
+        for (DashboardTextField field : lineFields) {
             field.mouseClicked(mouseX, mouseY, mouseButton);
         }
     }
@@ -323,13 +343,11 @@ public class GuiInfoTextEditor extends GuiScreen {
             return;
         }
         if (nameField != null && nameField.textboxKeyTyped(typedChar, keyCode)) {
-            block.name = nameField.getText();
-            HudLayout.markChanged();
-            rebuildBlockButtons();
+            onNameChanged(block);
             return;
         }
         for (int i = 0; i < lineFields.size(); i++) {
-            GuiTextField field = lineFields.get(i);
+            DashboardTextField field = lineFields.get(i);
             if (!field.isFocused()) {
                 continue;
             }
@@ -344,11 +362,21 @@ public class GuiInfoTextEditor extends GuiScreen {
                 HudLayout.markChanged();
                 rebuildNeeded = true;
             } else if (field.textboxKeyTyped(typedChar, keyCode)) {
-                block.lines.set(line, field.getText());
-                HudLayout.markChanged();
+                onLineChanged(block, line, field.getText());
             }
             return;
         }
+    }
+
+    private void onNameChanged(InfoTextBlock block) {
+        block.name = nameField.getText();
+        HudLayout.markChanged();
+        rebuildBlockButtons();
+    }
+
+    private void onLineChanged(InfoTextBlock block, int line, String text) {
+        block.lines.set(line, text);
+        HudLayout.markChanged();
     }
 
     /** The block list shows names, which change while typing. */
@@ -386,7 +414,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         if (nameField != null) {
             nameField.updateCursorCounter();
         }
-        for (GuiTextField field : lineFields) {
+        for (DashboardTextField field : lineFields) {
             field.updateCursorCounter();
         }
     }
@@ -416,7 +444,7 @@ public class GuiInfoTextEditor extends GuiScreen {
                 ColorUtils.textState.getColor());
         } else {
             nameField.drawTextBox();
-            for (GuiTextField field : lineFields) {
+            for (DashboardTextField field : lineFields) {
                 field.drawTextBox();
             }
             linesScrollbar.draw(mouseX, mouseY);

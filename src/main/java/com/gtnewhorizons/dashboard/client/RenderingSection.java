@@ -7,7 +7,6 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
@@ -38,11 +37,10 @@ final class RenderingSection extends CustomizeSection {
     private static final int GAP = 4;
     private static final int MAX_INPUT_WIDTH = 220;
     private static final int MAX_ID_LENGTH = 128;
-    private static final int HINT_PADDING = 4;
     private static final String ENTRY_SEPARATOR = "  ";
 
     private final FontRenderer font;
-    private final GuiTextField input;
+    private final DashboardTextField input;
     private final GuiButton addButton;
     private final GuiButton heldButton;
     private final GuiButton[] removeButtons;
@@ -54,8 +52,6 @@ final class RenderingSection extends CustomizeSection {
     private final int inputX;
     private final int inputWidth;
     private final int entryWidth;
-    /** Shows both forms: every meta, and one meta. */
-    private final String hint;
     private boolean inputDrawn;
     private boolean listChanged;
 
@@ -70,14 +66,12 @@ final class RenderingSection extends CustomizeSection {
         int buttonX = heldX + HELD_WIDTH + GAP;
         entryWidth = buttonX - GAP - inputX;
 
-        input = new GuiTextField(font, inputX, 0, inputWidth, GuiHelpers.BUTTON_HEIGHT);
+        input = new DashboardTextField(font, inputX, 0, inputWidth, GuiHelpers.BUTTON_HEIGHT, this::updateInputColor);
         input.setMaxStringLength(MAX_ID_LENGTH);
         input.setText(text);
         input.setFocused(focused);
+        input.setHint(StatCollector.translateToLocal("dashboard.rendering.hint"));
         updateInputColor();
-        hint = font.trimStringToWidth(
-            StatCollector.translateToLocal("dashboard.rendering.hint"),
-            inputWidth - HINT_PADDING * 2);
         addButton = GuiHelpers
             .button(BUTTON_ADD, buttonX, ADD_WIDTH, StatCollector.translateToLocal("dashboard.rendering.add"));
         heldButton = GuiHelpers.iconButton(BUTTON_HELD, heldX, HELD_WIDTH, Icons.HELD);
@@ -162,11 +156,6 @@ final class RenderingSection extends CustomizeSection {
     void drawInput(int y) {
         input.yPosition = y;
         input.drawTextBox();
-        if (input.getText()
-            .isEmpty() && !input.isFocused()) {
-            int textY = GuiHelpers.getTextY(font, y);
-            font.drawString(hint, inputX + HINT_PADDING, textY, ColorUtils.textHint.getColor());
-        }
         inputDrawn = true;
     }
 
