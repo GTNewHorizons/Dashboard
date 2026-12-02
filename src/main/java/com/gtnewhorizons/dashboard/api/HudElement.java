@@ -1,6 +1,7 @@
 package com.gtnewhorizons.dashboard.api;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
@@ -41,6 +42,7 @@ public final class HudElement {
 
     private final String id;
     private final String translationKey;
+    private Supplier<String> displayName;
     private final DefaultBoundsProvider defaultBoundsProvider;
     private PreviewRenderer previewRenderer;
     private boolean previewOnTop;
@@ -91,7 +93,13 @@ public final class HudElement {
     }
 
     public String getDisplayName() {
-        return StatCollector.translateToLocal(translationKey);
+        return displayName != null ? displayName.get() : StatCollector.translateToLocal(translationKey);
+    }
+
+    /** A name worked out each time it is shown instead of the translated key, for elements the player names. */
+    public HudElement setDisplayName(Supplier<String> displayName) {
+        this.displayName = displayName;
+        return this;
     }
 
     public HudBounds getDefaultBounds(int screenWidth, int screenHeight) {

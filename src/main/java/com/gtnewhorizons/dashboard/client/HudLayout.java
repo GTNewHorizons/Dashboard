@@ -28,6 +28,7 @@ import com.gtnewhorizons.dashboard.api.AvoidSide;
 import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
+import com.gtnewhorizons.dashboard.client.infotext.InfoText;
 import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
 
 import cpw.mods.fml.relauncher.Side;
@@ -538,6 +539,32 @@ public final class HudLayout {
             }
         }
         return blocks;
+    }
+
+    /** A new empty Info Text block in the active layout, numbered with the first free id. */
+    public static String addInfoTextBlock() {
+        int number = 1;
+        while (getStates().containsKey(InfoText.ID_PREFIX + number)) {
+            number++;
+        }
+        String id = InfoText.ID_PREFIX + number;
+        HudElementState state = new HudElementState();
+        state.infoText = new InfoTextBlock();
+        getStates().put(id, state);
+        markChanged();
+        return id;
+    }
+
+    /** With its place and settings, since a block only exists in its layout. */
+    public static void removeInfoTextBlock(String id) {
+        getStates().remove(id);
+        markChanged();
+    }
+
+    /** For changes made to the saved objects directly, like an Info Text block's lines. */
+    public static void markChanged() {
+        changed = true;
+        HudRegistry.notifyLayoutChanged();
     }
 
     /** Cycles to the next layout. */
