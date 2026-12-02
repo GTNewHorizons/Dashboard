@@ -81,6 +81,7 @@ public class GuiBarCustomize extends GuiScreen {
 
     private final GuiScreen parent;
     private final Set<Integer> open = new HashSet<>();
+    private final Set<String> openSections = new HashSet<>();
     private final List<HudElement> bars = new ArrayList<>();
     private final List<BarSlot> slots = new ArrayList<>();
     private final List<List<HudElement>> barNumbers = new ArrayList<>();
@@ -177,86 +178,95 @@ public class GuiBarCustomize extends GuiScreen {
             : null;
         updateCrosshairButtons();
 
-        addHeader("dashboard.customize.section.bars");
-        addBar(ALL_BARS);
-        lines.add(new Line(null));
-        for (int i = 0; i < bars.size(); i++) {
-            addBar(i);
-            if (showStates) {
-                for (BarSlot state : slots.get(i)
-                    .getStates()) {
-                    lines.add(new StateLine(i, state));
+        if (addHeader("dashboard.customize.section.bars")) {
+            addBar(ALL_BARS);
+            lines.add(new Line(null));
+            for (int i = 0; i < bars.size(); i++) {
+                addBar(i);
+                if (showStates) {
+                    for (BarSlot state : slots.get(i)
+                        .getStates()) {
+                        lines.add(new StateLine(i, state));
+                    }
                 }
             }
+            addSectionEnd(statesButton);
         }
-        addSectionEnd(statesButton);
 
-        addHeader("dashboard.customize.crosshair");
-        lines.add(new CrosshairLine());
-        if (tinkersCrosshairButton != null) {
-            lines.add(new CenteredLine(tinkersCrosshairButton));
+        if (addHeader("dashboard.customize.crosshair")) {
+            lines.add(new CrosshairLine());
+            if (tinkersCrosshairButton != null) {
+                lines.add(new CenteredLine(tinkersCrosshairButton));
+            }
+            addSectionEnd(resetCrosshairButton);
         }
-        addSectionEnd(resetCrosshairButton);
 
         int leftColumnX = width / 2 - columnWidth - STATUS_COLUMN_GAP / 2;
         int rightColumnX = width / 2 + STATUS_COLUMN_GAP / 2;
         hotbar = new HotbarSection(leftColumnX, rightColumnX, columnWidth, SECTION_BUTTON_WIDTH);
-        addHeader("dashboard.customize.hotbar");
-        for (GuiButton[] row : hotbar.getRows()) {
-            lines.add(new Line(null, row));
-        }
-        lines.add(new HotbarPreviewLine());
-        addSectionEnd(hotbar.getResetButton());
-
-        statusEffects = new StatusEffectsSection(leftColumnX, rightColumnX, columnWidth, SECTION_BUTTON_WIDTH);
-        addHeader("dashboard.customize.status_effects");
-        for (Map.Entry<String, GuiButton[][]> group : statusEffects.getGroups()
-            .entrySet()) {
-            lines.add(new TextLine(StatCollector.translateToLocal(group.getKey())));
-            for (GuiButton[] row : group.getValue()) {
+        if (addHeader("dashboard.customize.hotbar")) {
+            for (GuiButton[] row : hotbar.getRows()) {
                 lines.add(new Line(null, row));
             }
+            lines.add(new HotbarPreviewLine());
+            addSectionEnd(hotbar.getResetButton());
         }
-        previewLines = (StatusEffects.getMaxSamplesHeight() + LINE_HEIGHT - 1) / LINE_HEIGHT;
-        for (int i = 0; i < previewLines; i++) {
-            lines.add(new StatusEffectsPreviewLine(i));
+
+        statusEffects = new StatusEffectsSection(leftColumnX, rightColumnX, columnWidth, SECTION_BUTTON_WIDTH);
+        if (addHeader("dashboard.customize.status_effects")) {
+            for (Map.Entry<String, GuiButton[][]> group : statusEffects.getGroups()
+                .entrySet()) {
+                lines.add(new TextLine(StatCollector.translateToLocal(group.getKey())));
+                for (GuiButton[] row : group.getValue()) {
+                    lines.add(new Line(null, row));
+                }
+            }
+            previewLines = (StatusEffects.getMaxSamplesHeight() + LINE_HEIGHT - 1) / LINE_HEIGHT;
+            for (int i = 0; i < previewLines; i++) {
+                lines.add(new StatusEffectsPreviewLine(i));
+            }
+            addSectionEnd(statusEffects.getResetButton());
         }
-        addSectionEnd(statusEffects.getResetButton());
 
         screenOverlays = new ScreenOverlaysSection(width / 2, contentWidth, SECTION_BUTTON_WIDTH);
-        addHeader("dashboard.customize.screen_overlays");
-        lines.add(new ColumnTitlesLine());
-        for (GuiButton[] row : screenOverlays.getRows()) {
-            lines.add(new Line(null, row));
+        if (addHeader("dashboard.customize.screen_overlays")) {
+            lines.add(new ColumnTitlesLine());
+            for (GuiButton[] row : screenOverlays.getRows()) {
+                lines.add(new Line(null, row));
+            }
+            addSectionEnd(screenOverlays.getResetButton());
         }
-        addSectionEnd(screenOverlays.getResetButton());
 
+        boolean renderingOpen = openSections.contains("dashboard.customize.rendering");
         rendering = new RenderingSection(
             fontRendererObj,
             width / 2,
             contentWidth,
             SECTION_BUTTON_WIDTH,
             renderingText,
-            renderingFocused);
-        addHeader("dashboard.customize.rendering");
-        lines.add(new TextLine(StatCollector.translateToLocal("dashboard.rendering.hidden_held_items")));
-        lines.add(new InputLine());
-        for (int i = 0; i < rendering.getRemoveButtons().length; i++) {
-            lines.add(new EntryLine(i));
+            renderingFocused && renderingOpen);
+        if (addHeader("dashboard.customize.rendering")) {
+            lines.add(new TextLine(StatCollector.translateToLocal("dashboard.rendering.hidden_held_items")));
+            lines.add(new InputLine());
+            for (int i = 0; i < rendering.getRemoveButtons().length; i++) {
+                lines.add(new EntryLine(i));
+            }
+            addSectionEnd(rendering.getResetButton());
         }
-        addSectionEnd(rendering.getResetButton());
 
         ScoreboardSection scoreboard = new ScoreboardSection(columnWidth, SECTION_BUTTON_WIDTH);
-        addHeader("dashboard.customize.scoreboard");
-        lines.add(new CenteredLine(scoreboard.getNumbersButton()));
-        addSectionEnd(scoreboard.getResetButton());
+        if (addHeader("dashboard.customize.scoreboard")) {
+            lines.add(new CenteredLine(scoreboard.getNumbersButton()));
+            addSectionEnd(scoreboard.getResetButton());
+        }
         sections.addAll(Arrays.asList(hotbar, statusEffects, screenOverlays, rendering, scoreboard));
 
         avoidOverlapButton = GuiHelpers.button(BUTTON_AVOID_OVERLAP, 0, columnWidth);
         avoidOverlapAutoButton = GuiHelpers.button(BUTTON_AVOID_OVERLAP_AUTO, 0, columnWidth);
         updatePlacementButtons();
-        addHeader("dashboard.customize.placement");
-        addSectionEnd(avoidOverlapButton, avoidOverlapAutoButton);
+        if (addHeader("dashboard.customize.placement")) {
+            addSectionEnd(avoidOverlapButton, avoidOverlapAutoButton);
+        }
 
         list = new BarList();
         LIST_SCROLL.setValue(list, scroll);
@@ -273,10 +283,14 @@ public class GuiBarCustomize extends GuiScreen {
                 done));
     }
 
-    /** A section's title, with a gap below. */
-    private void addHeader(String langKey) {
-        lines.add(new HeaderLine(StatCollector.translateToLocal(langKey)));
-        lines.add(new Line(null));
+    /** A section's title, with a gap below while open. False while folded, so its lines are left out. */
+    private boolean addHeader(String langKey) {
+        lines.add(new HeaderLine(langKey));
+        boolean open = openSections.contains(langKey);
+        if (open) {
+            lines.add(new Line(null));
+        }
+        return open;
     }
 
     /** A section's last buttons centered, usually its Reset, with a gap below. */
@@ -910,30 +924,76 @@ public class GuiBarCustomize extends GuiScreen {
         }
     }
 
-    /** The first line of a section: its title, centered on a gray band. */
+    /** The first line of a section: its title, centered on a gray band. Clicking the band folds the section. */
     private final class HeaderLine extends Line {
 
-        private HeaderLine(String title) {
-            super(title);
+        private final String langKey;
+        private boolean hovered;
+
+        private HeaderLine(String langKey) {
+            super(StatCollector.translateToLocal(langKey));
+            this.langKey = langKey;
         }
 
         @Override
         protected void draw(int y, int mouseX, int mouseY) {
             int left = getContentLeft() - HEADER_OVERHANG;
-            drawRect(
-                left,
-                y - HEADER_OVERHANG / 2,
-                left + contentWidth + HEADER_OVERHANG * 2,
-                y + GuiHelpers.BUTTON_HEIGHT + HEADER_OVERHANG / 2,
-                ColorUtils.sectionHeader.getColor());
+            drawRect(left, getBandTop(y), left + getBandWidth(), getBandBottom(y), ColorUtils.sectionHeader.getColor());
+            boolean open = openSections.contains(langKey);
+            hovered = isOverBand(y, mouseX, mouseY);
+            int iconY = y + (GuiHelpers.BUTTON_HEIGHT - Icons.SMALL_SIZE) / 2;
+            Icons.drawSmall(
+                open ? Icons.SMALL_SECTION_OPEN : Icons.SMALL_SECTION_FOLDED,
+                left + HEADER_OVERHANG,
+                iconY,
+                getTint());
             super.draw(y, mouseX, mouseY);
+            if (hovered) {
+                rowTooltip = GuiHelpers
+                    .getTooltip(open ? "dashboard.customize.section.fold" : "dashboard.customize.section.unfold");
+            }
+        }
+
+        @Override
+        protected void click(int y, int mouseX, int mouseY) {
+            if (isOverBand(y, mouseX, mouseY)) {
+                if (!openSections.remove(langKey)) {
+                    openSections.add(langKey);
+                }
+                GuiHelpers.playClickSound();
+                rebuildNeeded = true;
+            }
+        }
+
+        private boolean isOverBand(int y, int mouseX, int mouseY) {
+            int left = getContentLeft() - HEADER_OVERHANG;
+            return mouseX >= left && mouseX < left + getBandWidth()
+                && mouseY >= getBandTop(y)
+                && mouseY < getBandBottom(y);
+        }
+
+        private int getBandWidth() {
+            return contentWidth + HEADER_OVERHANG * 2;
+        }
+
+        /** A little shorter than the line, so folded sections right under each other keep a gap. */
+        private int getBandTop(int y) {
+            return y - 1;
+        }
+
+        private int getBandBottom(int y) {
+            return y + GuiHelpers.BUTTON_HEIGHT + 1;
         }
 
         @Override
         protected void drawName(String title, int y) {
             int textY = GuiHelpers.getTextY(fontRendererObj, y);
             int textX = width / 2 - fontRendererObj.getStringWidth(title) / 2;
-            fontRendererObj.drawStringWithShadow(title, textX, textY, ColorUtils.text.getColor());
+            fontRendererObj.drawStringWithShadow(title, textX, textY, getTint().getColor());
+        }
+
+        private ColorResource getTint() {
+            return hovered ? ColorUtils.buttonTextHovered : ColorUtils.buttonText;
         }
     }
 

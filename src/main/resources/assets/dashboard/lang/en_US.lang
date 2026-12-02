@@ -328,6 +328,8 @@ dashboard.element.ic2.held_item.description=Shows in the Nano or Quantum helmet'
 # Customize screen
 dashboard.customize.title=Customize
 dashboard.customize.section.bars=Bars
+dashboard.customize.section.fold=Click to fold
+dashboard.customize.section.unfold=Click to unfold
 dashboard.customize.all_bars=All Bars
 dashboard.customize.crosshair=Crosshair
 dashboard.customize.crosshair_style=Style
