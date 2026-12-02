@@ -50,8 +50,10 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int PREVIEW_PADDING = 4;
     private static final int BOTTOM_HEIGHT = 30;
     private static final int BOTTOM_BUTTON_WIDTH = 100;
+    private static final int BUTTON_TEXT_PADDING = 8;
     // Limits
     private static final int MAX_LENGTH = 1000;
+    private static final int MAX_NAME_LENGTH = 32;
     private static final int MAX_LINES = 100;
     private static final int MAX_BLOCKS = 20;
 
@@ -113,8 +115,8 @@ public class GuiInfoTextEditor extends GuiScreen {
         int y = TOP;
         for (int index = shownFirstBlock; index < shownFirstBlock + visibleBlocks; index++) {
             String id = ids.get(index);
-            GuiButton button = GuiHelpers
-                .button(BUTTON_BLOCK + index, MARGIN, blockWidth, InfoText.getName(id, blocks.get(id)));
+            GuiButton button = GuiHelpers.button(BUTTON_BLOCK + index, MARGIN, blockWidth);
+            button.displayString = getBlockLabel(button, id);
             button.yPosition = y;
             button.enabled = !id.equals(selectedId);
             buttonList.add(button);
@@ -146,6 +148,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         int addLineX = rightX + rightWidth - ADD_LINE_WIDTH;
         int alignX = addLineX - GAP - ALIGN_WIDTH;
         nameField = textField(rightX, TOP, alignX - GAP - rightX, InfoText.getName(selectedId, block));
+        nameField.setMaxStringLength(MAX_NAME_LENGTH);
         nameField.setFocused(nameFocused);
         addButton(BUTTON_ALIGN, alignX, TOP, ALIGN_WIDTH, getAlignLabel(block));
         addButton(BUTTON_ADD_LINE, addLineX, TOP, ADD_LINE_WIDTH, translate("add_line")).enabled = canAddLine(block);
@@ -216,6 +219,15 @@ public class GuiInfoTextEditor extends GuiScreen {
         field.setMaxStringLength(MAX_LENGTH);
         field.setText(text);
         return field;
+    }
+
+    /** Cut with "..." to fit the button, the full name is in its tooltip. */
+    private String getBlockLabel(GuiButton button, String id) {
+        return GuiHelpers.fitToWidth(fontRendererObj, getBlockName(id), button.width - BUTTON_TEXT_PADDING * 2);
+    }
+
+    private String getBlockName(String id) {
+        return InfoText.getName(id, blocks.get(id));
     }
 
     private static boolean canAddLine(InfoTextBlock block) {
@@ -341,16 +353,17 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     /** The block list shows names, which change while typing. */
     private void rebuildBlockButtons() {
-        int index = 0;
-        for (Map.Entry<String, InfoTextBlock> entry : blocks.entrySet()) {
-            for (Object object : buttonList) {
-                GuiButton button = (GuiButton) object;
-                if (button.id == BUTTON_BLOCK + index) {
-                    button.displayString = InfoText.getName(entry.getKey(), entry.getValue());
-                }
+        List<String> ids = new ArrayList<>(blocks.keySet());
+        for (Object object : buttonList) {
+            GuiButton button = (GuiButton) object;
+            if (isBlockButton(button)) {
+                button.displayString = getBlockLabel(button, ids.get(button.id - BUTTON_BLOCK));
             }
-            index++;
         }
+    }
+
+    private static boolean isBlockButton(GuiButton button) {
+        return button.id >= BUTTON_BLOCK && button.id < BUTTON_LINE;
     }
 
     @Override
@@ -410,17 +423,24 @@ public class GuiInfoTextEditor extends GuiScreen {
             drawPreview(block);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
-        List<String> tooltip = getLineButtonTooltip();
+        List<String> tooltip = getButtonTooltip();
         if (tooltip != null) {
             drawHoveringText(tooltip, mouseX, mouseY, fontRendererObj);
         }
     }
 
-    /** Null when the mouse is not on a line's buttons. Uses the hover vanilla saved while drawing the buttons. */
-    private List<String> getLineButtonTooltip() {
+    /** Null when the hovered button has no tooltip. Uses the hover vanilla saved while drawing the buttons. */
+    private List<String> getButtonTooltip() {
         for (Object object : buttonList) {
             GuiButton button = (GuiButton) object;
-            if (button.id >= BUTTON_LINE && button.func_146115_a()) {
+            if (!button.func_146115_a()) {
+                continue;
+            }
+            if (isBlockButton(button)) {
+                String id = new ArrayList<>(blocks.keySet()).get(button.id - BUTTON_BLOCK);
+                return GuiHelpers.getCutTooltip(button.displayString, getBlockName(id));
+            }
+            if (button.id >= BUTTON_LINE) {
                 return GuiHelpers.getTooltip(switch ((button.id - BUTTON_LINE) % 3) {
                     case LINE_UP -> "dashboard.info_text.line_up";
                     case LINE_DOWN -> "dashboard.info_text.line_down";
