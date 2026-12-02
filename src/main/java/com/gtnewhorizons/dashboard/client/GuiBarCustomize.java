@@ -938,10 +938,10 @@ public class GuiBarCustomize extends GuiScreen {
         @Override
         protected void draw(int y, int mouseX, int mouseY) {
             int left = getContentLeft() - HEADER_OVERHANG;
-            drawRect(left, getBandTop(y), left + getBandWidth(), getBandBottom(y), ColorUtils.sectionHeader.getColor());
+            drawRect(left, y, left + getBandWidth(), getBandBottom(y), ColorUtils.sectionHeader.getColor());
             boolean open = openSections.contains(langKey);
             hovered = isOverBand(y, mouseX, mouseY);
-            int iconY = y + (GuiHelpers.BUTTON_HEIGHT - Icons.SMALL_SIZE) / 2;
+            int iconY = y + 1 + (GuiHelpers.BUTTON_HEIGHT - Icons.SMALL_SIZE) / 2;
             Icons.drawSmall(
                 open ? Icons.SMALL_SECTION_OPEN : Icons.SMALL_SECTION_FOLDED,
                 left + HEADER_OVERHANG,
@@ -967,9 +967,7 @@ public class GuiBarCustomize extends GuiScreen {
 
         private boolean isOverBand(int y, int mouseX, int mouseY) {
             int left = getContentLeft() - HEADER_OVERHANG;
-            return mouseX >= left && mouseX < left + getBandWidth()
-                && mouseY >= getBandTop(y)
-                && mouseY < getBandBottom(y);
+            return mouseX >= left && mouseX < left + getBandWidth() && mouseY >= y && mouseY < getBandBottom(y);
         }
 
         private int getBandWidth() {
@@ -977,17 +975,13 @@ public class GuiBarCustomize extends GuiScreen {
         }
 
         /** A little shorter than the line, so folded sections right under each other keep a gap. */
-        private int getBandTop(int y) {
-            return y - 1;
-        }
-
         private int getBandBottom(int y) {
-            return y + GuiHelpers.BUTTON_HEIGHT + 1;
+            return y + GuiHelpers.BUTTON_HEIGHT + 2;
         }
 
         @Override
         protected void drawName(String title, int y) {
-            int textY = GuiHelpers.getTextY(fontRendererObj, y);
+            int textY = GuiHelpers.getTextY(fontRendererObj, y + 1);
             int textX = width / 2 - fontRendererObj.getStringWidth(title) / 2;
             fontRendererObj.drawStringWithShadow(title, textX, textY, getTint().getColor());
         }
