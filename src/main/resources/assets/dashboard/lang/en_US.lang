@@ -134,6 +134,7 @@ dashboard.element.inventory.description=Your 27 inventory slots on a see-through
 
 ## Item Pickups (added by Dashboard)
 dashboard.element.pickup_feed=Item Pickups
+dashboard.element.info_text=Info Text: %s
 dashboard.element.pickup_feed.description=Shows the items you pick up for a moment.\nMore of the same item adds to its row.\nMore settings (time, slide out): Dashboard config > Other\nHidden by default.
 
 ## Pictures (added by Dashboard)

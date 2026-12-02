@@ -28,6 +28,7 @@ import com.gtnewhorizons.dashboard.api.AvoidSide;
 import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -526,6 +527,17 @@ public final class HudLayout {
     /** From 1 to {@link #LAYOUT_COUNT}. */
     public static int getActiveLayout() {
         return MathHelper.clamp_int(DashboardOtherConfig.activeLayout, 1, LAYOUT_COUNT);
+    }
+
+    /** The Info Text blocks of the active layout, by element id. */
+    public static Map<String, InfoTextBlock> getInfoTextBlocks() {
+        Map<String, InfoTextBlock> blocks = new LinkedHashMap<>();
+        for (Map.Entry<String, HudElementState> entry : getStates().entrySet()) {
+            if (entry.getValue().infoText != null) {
+                blocks.put(entry.getKey(), entry.getValue().infoText);
+            }
+        }
+        return blocks;
     }
 
     /** Cycles to the next layout. */
