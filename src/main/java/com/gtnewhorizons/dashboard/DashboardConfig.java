@@ -266,4 +266,9 @@ public class DashboardConfig {
     @Config.LangKey("dashboard.config.editor.night_vision_flicker")
     @Config.DefaultBoolean(true)
     public static boolean nightVisionFlicker;
+
+    @Config.Comment("Show the red score numbers on the scoreboard")
+    @Config.LangKey("dashboard.config.editor.scoreboard_numbers")
+    @Config.DefaultBoolean(true)
+    public static boolean scoreboardNumbers;
 }

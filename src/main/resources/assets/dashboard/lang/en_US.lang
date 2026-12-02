@@ -328,6 +328,8 @@ dashboard.element.ic2.held_item.description=Shows in the Nano or Quantum helmet'
 # Customize screen
 dashboard.customize.title=Customize
 dashboard.customize.section.bars=Bars
+dashboard.customize.section.fold=Click to fold
+dashboard.customize.section.unfold=Click to unfold
 dashboard.customize.all_bars=All Bars
 dashboard.customize.crosshair=Crosshair
 dashboard.customize.crosshair_style=Style
@@ -387,6 +389,7 @@ dashboard.customize.status_effects=Status Effects
 dashboard.customize.screen_overlays=Screen Overlays
 dashboard.customize.hotbar=Hotbar
 dashboard.customize.rendering=Rendering
+dashboard.customize.scoreboard=Scoreboard
 dashboard.customize.placement=Placement
 dashboard.customize.avoid_overlap=Avoid Overlap
 dashboard.customize.avoid_overlap.on=On: elements move aside so they don't cover each other
@@ -402,6 +405,9 @@ dashboard.rendering.add=Add
 dashboard.rendering.held.tooltip=Fill in the item in your hand
 dashboard.rendering.remove=Remove
 dashboard.rendering.unknown=Unknown item
+dashboard.scoreboard.numbers=Numbers
+dashboard.scoreboard.numbers.title=Scoreboard Numbers
+dashboard.scoreboard.numbers.tooltip=The red score next to each name.\nHidden, the scoreboard gets narrower and only fits the names
 
 # Hotbar section
 dashboard.hotbar.numbers=Slot Numbers
@@ -598,6 +604,8 @@ dashboard.config.editor.nausea_strength=Nausea Wobble
 dashboard.config.editor.nausea_strength.tooltip=How much the screen wobbles from nausea and portals, in percent
 dashboard.config.editor.night_vision_flicker=Night Vision Flicker
 dashboard.config.editor.night_vision_flicker.tooltip=Flash the screen while night vision runs out
+dashboard.config.editor.scoreboard_numbers=Scoreboard Numbers
+dashboard.config.editor.scoreboard_numbers.tooltip=Show the red score numbers on the scoreboard
 dashboard.config.editor.status_effect_sort_by_time=Sort Status Effects by Time
 dashboard.config.editor.status_effect_sort_by_time.tooltip=Sort status effects by time left instead of the order they were added
 dashboard.config.editor.status_effect_sort_by_level=Sort Status Effects by Level

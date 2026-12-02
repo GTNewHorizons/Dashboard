@@ -47,6 +47,7 @@ import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.opengl.GL11;
 
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
+import com.gtnewhorizons.dashboard.DashboardConfig;
 import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
@@ -128,8 +129,9 @@ public final class VanillaHudElements {
     private static final ResourceLocation ACHIEVEMENT_BACKGROUND = new ResourceLocation(
         "textures/gui/achievement/achievement_background.png");
 
-    private static final String[] SAMPLE_SCORES = { "Steve: " + EnumChatFormatting.RED + 12,
-        "Alex: " + EnumChatFormatting.RED + 7, "Notch: " + EnumChatFormatting.RED + 3 };
+    private static final String SCORE_SEPARATOR = ": " + EnumChatFormatting.RED;
+    private static final String[] SAMPLE_SCORES = { "Steve" + SCORE_SEPARATOR + 12, "Alex" + SCORE_SEPARATOR + 7,
+        "Notch" + SCORE_SEPARATOR + 3 };
 
     private VanillaHudElements() {}
 
@@ -230,8 +232,7 @@ public final class VanillaHudElements {
                 Score score = (Score) entry;
                 String name = ScorePlayerTeam
                     .formatPlayerName(scoreboard.getPlayersTeam(score.getPlayerName()), score.getPlayerName());
-                textWidth = Math
-                    .max(textWidth, font.getStringWidth(name + ": " + EnumChatFormatting.RED + score.getScorePoints()));
+                textWidth = Math.max(textWidth, getRowWidth(font, name + SCORE_SEPARATOR + score.getScorePoints()));
             }
         } else {
             lines = SAMPLE_SCORES.length;
@@ -245,9 +246,20 @@ public final class VanillaHudElements {
     private static int getSampleScoreboardWidth(FontRenderer font) {
         int width = font.getStringWidth(StatCollector.translateToLocal("dashboard.preview.scoreboard"));
         for (String line : SAMPLE_SCORES) {
-            width = Math.max(width, font.getStringWidth(line));
+            width = Math.max(width, getRowWidth(font, line));
         }
         return width;
+    }
+
+    /** A scoreboard row measured like vanilla, "Name: §c12", or by the name alone while the numbers are hidden. */
+    private static int getRowWidth(FontRenderer font, String row) {
+        return font.getStringWidth(DashboardConfig.scoreboardNumbers ? row : withoutScore(row));
+    }
+
+    /** The name part of a "Name: §c12" scoreboard row. */
+    public static String withoutScore(String row) {
+        int separator = row.lastIndexOf(SCORE_SEPARATOR);
+        return separator < 0 ? row : row.substring(0, separator);
     }
 
     /** Fits the chat; both open and closed, sized like GuiNewChat.drawChat. Including the scrollbar. */
@@ -493,12 +505,13 @@ public final class VanillaHudElements {
 
         int y = bounds.y + lineHeight + 1;
         for (String line : SAMPLE_SCORES) {
-            int split = line.indexOf(':');
-            String name = line.substring(0, split);
-            String score = line.substring(split + 2);
+            String name = withoutScore(line);
             Gui.drawRect(bounds.x, y, right, y + lineHeight, 0x50000000);
             font.drawString(name, textLeft, y, 0xFFFFFF);
-            font.drawString(score, right - font.getStringWidth(score), y, 0xFFFFFF);
+            if (DashboardConfig.scoreboardNumbers) {
+                String score = line.substring(name.length() + 2);
+                font.drawString(score, right - font.getStringWidth(score), y, 0xFFFFFF);
+            }
             y += lineHeight;
         }
     }

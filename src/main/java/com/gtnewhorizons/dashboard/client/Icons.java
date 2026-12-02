@@ -32,6 +32,8 @@ public final class Icons {
     public static final int SMALL_LOCK = 2;
     public static final int SMALL_ATTACH = 3;
     public static final int SMALL_AVOID = 4;
+    public static final int SMALL_SECTION_FOLDED = 5;
+    public static final int SMALL_SECTION_OPEN = 6;
 
     public static final int SMALL_SIZE = 12;
     private static final int CELL_SIZE = 16;
