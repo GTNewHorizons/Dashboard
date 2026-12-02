@@ -149,13 +149,11 @@ dashboard.info_text.align.left=Left
 dashboard.info_text.align.center=Center
 dashboard.info_text.align.right=Right
 dashboard.info_text.add_line=Add line
-dashboard.info_text.name_hint=Name the block
-dashboard.info_text.line_hint=Write a line...
 dashboard.info_text.line_up=Move line up
 dashboard.info_text.line_down=Move line down
 dashboard.info_text.line_remove=Remove line
 dashboard.info_text.preview=Preview
-dashboard.info_text.empty=Add new block to start writing
+dashboard.info_text.empty=Make a block to start writing
 dashboard.element.pickup_feed.description=Shows the items you pick up for a moment.\nMore of the same item adds to its row.\nMore settings (time, slide out): Dashboard config > Other\nHidden by default.
 
 ## Pictures (added by Dashboard)

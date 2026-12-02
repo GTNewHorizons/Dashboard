@@ -8,8 +8,10 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.util.StatCollector;
 
+import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
 
@@ -29,23 +31,22 @@ final class ElementListDropdown extends ScrollingDropdown {
         .thenComparing(HudElement::getDisplayName, String.CASE_INSENSITIVE_ORDER);
 
     private static final int SEARCH_HEIGHT = 14;
-    private static final int SEARCH_GAP = PADDING;
+    private static final int SEARCH_GAP = 2;
     private static final int MIN_WIDTH = 100;
 
     private final List<HudElement> elements = new ArrayList<>();
     /** The elements matching the search, a mod heading where the element is null. */
     private final List<Row> rows = new ArrayList<>();
     private final Consumer<HudElement> grab;
-    private final DashboardTextField search;
+    private final GuiTextField search;
     private int width;
 
     /** Grab is called with the element left-clicked in the list, to pick it up. */
     ElementListDropdown(FontRenderer font, Consumer<HudElement> grab) {
         super(font);
         this.grab = grab;
-        search = new DashboardTextField(font, 0, 0, 0, SEARCH_HEIGHT, this::updateRows);
+        search = new GuiTextField(font, 0, 0, 0, SEARCH_HEIGHT);
         search.setMaxStringLength(50);
-        search.setHint(StatCollector.translateToLocal("dashboard.editor.elements_search.hint"));
     }
 
     /** After the search box was clicked. Every key goes to it then. */
@@ -117,9 +118,15 @@ final class ElementListDropdown extends ScrollingDropdown {
             .contains(lowerCaseQuery);
     }
 
-    /** Clicking the search box starts typing, clicking elsewhere stops it. */
+    /** Clicking the search box starts typing, right-clicking it also empties it. Clicking elsewhere stops typing. */
     @Override
     void clickTop(int mouseX, int mouseY, int mouseButton) {
+        boolean overSearch = new HudBounds(search.xPosition, search.yPosition, search.width, search.height)
+            .contains(mouseX, mouseY);
+        if (mouseButton == 1 && overSearch) {
+            search.setText("");
+            updateRows();
+        }
         search.mouseClicked(mouseX, mouseY, mouseButton);
     }
 
@@ -133,6 +140,15 @@ final class ElementListDropdown extends ScrollingDropdown {
         search.xPosition = topX;
         search.yPosition = topY;
         search.drawTextBox();
+        if (!search.isFocused() && search.getText()
+            .isEmpty()) {
+            String hint = StatCollector.translateToLocal("dashboard.editor.elements_search.hint");
+            font.drawStringWithShadow(
+                hint,
+                topX + 4,
+                topY + (SEARCH_HEIGHT - font.FONT_HEIGHT) / 2 + 1,
+                ColorUtils.textState.getColor());
+        }
     }
 
     @Override
