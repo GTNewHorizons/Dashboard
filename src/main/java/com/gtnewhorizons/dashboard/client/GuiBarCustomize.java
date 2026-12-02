@@ -18,7 +18,6 @@ import net.minecraft.util.StatCollector;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 
 import com.gtnewhorizon.gtnhlib.color.ColorResource;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
@@ -1119,13 +1118,11 @@ public class GuiBarCustomize extends GuiScreen {
 
         @Override
         protected void draw(int y, int mouseX, int mouseY) {
-            int scale = HudLayout.getGameGuiScale();
-            GL11.glEnable(GL11.GL_SCISSOR_TEST);
-            GL11.glScissor(0, mc.displayHeight - (y + LINE_HEIGHT) * scale, mc.displayWidth, LINE_HEIGHT * scale);
+            GuiHelpers.startClip(0, y, width, LINE_HEIGHT);
             int areaTop = y - index * LINE_HEIGHT;
             int centeredY = areaTop + (previewLines * LINE_HEIGHT - StatusEffects.getSamplesHeight()) / 2;
             StatusEffects.drawSamples(width / 2 - StatusEffects.getSamplesWidth() / 2, centeredY);
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            GuiHelpers.endClip();
         }
     }
 

@@ -123,6 +123,21 @@ final class GuiHelpers {
         return shown.equals(full) ? null : Collections.singletonList(full);
     }
 
+    /** Only draws inside this box, in GUI pixels, until {@link #endClip}. */
+    static void startClip(int x, int y, int clipWidth, int clipHeight) {
+        int scale = HudLayout.getGameGuiScale();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(
+            x * scale,
+            Minecraft.getMinecraft().displayHeight - (y + clipHeight) * scale,
+            clipWidth * scale,
+            clipHeight * scale);
+    }
+
+    static void endClip() {
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+    }
+
     /** Vanilla's button click, for clicks that are not on a button. */
     static void playClickSound() {
         Minecraft.getMinecraft()
