@@ -46,6 +46,7 @@ public class GuiHudEditor extends GuiScreen {
     private static final int BUTTON_CUSTOMIZE = 6;
     private static final int BUTTON_MODS = 7;
     private static final int BUTTON_ELEMENTS = 8;
+    private static final int BUTTON_INFO_TEXT = 9;
     private static final int[] TOGGLE_BUTTON_IDS = { BUTTON_GRID, BUTTON_PREVIEW, BUTTON_LABELS, BUTTON_POSITIONS };
     private static final int BUTTON_GAP = 3;
     private static final int BUTTON_TEXT_PADDING = 12;
@@ -74,6 +75,7 @@ public class GuiHudEditor extends GuiScreen {
     private final List<List<GuiButton>> buttonRows = new ArrayList<>();
     private final List<ToggleButton> toggleButtons = new ArrayList<>();
     private GuiButton customizeButton;
+    private GuiButton infoTextButton;
     private GuiButton modsButton;
     private ModFilterDropdown modFilter;
     private GuiButton elementsButton;
@@ -110,13 +112,20 @@ public class GuiHudEditor extends GuiScreen {
         }
         buttonRows.add(new ArrayList<>(toggleButtons));
 
-        List<GuiButton> actionButtons = new ArrayList<>();
-        actionButtons.add(createButton(BUTTON_DONE, StatCollector.translateToLocal("dashboard.editor.button.done")));
-        actionButtons.add(createButton(BUTTON_RESET, StatCollector.translateToLocal("dashboard.editor.button.reset")));
+        List<GuiButton> screenButtons = new ArrayList<>();
         customizeButton = createButton(
             BUTTON_CUSTOMIZE,
             StatCollector.translateToLocal("dashboard.editor.button.customize"));
-        actionButtons.add(customizeButton);
+        screenButtons.add(customizeButton);
+        infoTextButton = createButton(
+            BUTTON_INFO_TEXT,
+            StatCollector.translateToLocal("dashboard.editor.button.info_text"));
+        screenButtons.add(infoTextButton);
+        buttonRows.add(screenButtons);
+
+        List<GuiButton> actionButtons = new ArrayList<>();
+        actionButtons.add(createButton(BUTTON_DONE, StatCollector.translateToLocal("dashboard.editor.button.done")));
+        actionButtons.add(createButton(BUTTON_RESET, StatCollector.translateToLocal("dashboard.editor.button.reset")));
         elementsButton = createButton(
             BUTTON_ELEMENTS,
             StatCollector.translateToLocal("dashboard.editor.button.elements"));
@@ -419,7 +428,7 @@ public class GuiHudEditor extends GuiScreen {
             Icons.HELP,
             help.x + help.width / 2,
             help.y + help.height / 2,
-            hovered ? ColorUtils.buttonTextHovered : ColorUtils.text);
+            hovered ? ColorUtils.buttonTextHovered : ColorUtils.buttonText);
     }
 
     private static HudBounds getHelpIconBounds(HudBounds menu) {
@@ -530,6 +539,10 @@ public class GuiHudEditor extends GuiScreen {
             lines.add(translate("customize_tooltip"));
             lines.add(noteLine("customize_tooltip.bars"));
             lines.add(noteLine("customize_tooltip.sections"));
+        }
+        if (infoTextButton.mousePressed(mc, mouseX, mouseY)) {
+            lines.add(translate("info_text_tooltip"));
+            lines.add(noteLine("info_text_tooltip.content"));
         }
         if (!elementList.isOpen() && elementsButton.mousePressed(mc, mouseX, mouseY)) {
             lines.add(translate("elements_tooltip"));
@@ -1277,6 +1290,7 @@ public class GuiHudEditor extends GuiScreen {
             case BUTTON_DONE -> mc.displayGuiScreen(null);
             case BUTTON_RESET -> resetShownMods();
             case BUTTON_CUSTOMIZE -> mc.displayGuiScreen(new GuiBarCustomize(this));
+            case BUTTON_INFO_TEXT -> mc.displayGuiScreen(new GuiInfoTextEditor(this));
             case BUTTON_MODS -> modFilter.toggle();
             case BUTTON_ELEMENTS -> elementList.toggle();
             case BUTTON_GRID, BUTTON_PREVIEW, BUTTON_LABELS, BUTTON_POSITIONS -> toggle(button.id);
