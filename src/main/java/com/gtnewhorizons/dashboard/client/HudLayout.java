@@ -555,8 +555,26 @@ public final class HudLayout {
         return id;
     }
 
-    /** With its place and settings, since a block only exists in its layout. */
+    /** Removes the block, detaches elements attached to it and takes it out of avoid lists. */
     public static void removeInfoTextBlock(String id) {
+        ScaledResolution screen = getResolution();
+        for (Map.Entry<String, HudElementState> entry : new ArrayList<>(getStates().entrySet())) {
+            HudElementState state = entry.getValue();
+            if (id.equals(state.attachedTo)) {
+                HudElement element = HudRegistry.getElement(entry.getKey());
+                if (element != null) {
+                    detach(element, screen.getScaledWidth(), screen.getScaledHeight());
+                } else {
+                    state.attachedTo = null;
+                    state.moved = false;
+                }
+            }
+            if (state.avoid != null) {
+                state.avoid = Arrays.stream(state.avoid)
+                    .filter(avoided -> !avoided.equals(id))
+                    .toArray(String[]::new);
+            }
+        }
         getStates().remove(id);
         markChanged();
     }
