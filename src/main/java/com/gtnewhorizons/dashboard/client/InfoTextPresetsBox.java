@@ -15,6 +15,7 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
     private static final int TEXT_PADDING = 3;
 
     // TODO: Placeholder lines until real presets. A group's heading, then its lines
+    // TODO: Searchbox
     private static final Preset[] PRESETS = { Preset.heading("position"),
         new Preset("position", "X: {x}  Y: {y}  Z: {z}"), new Preset("chunk", "Chunk: {chunk}"),
         Preset.heading("world"), new Preset("biome", "Biome: {biome}"),

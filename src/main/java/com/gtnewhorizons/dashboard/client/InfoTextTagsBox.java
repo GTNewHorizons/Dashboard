@@ -19,6 +19,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     private static final int ENTRY_GAP = 3;
 
     // TODO: Placeholder groups until the tag registry: the group's name, then its tags
+    // TODO: Searchbox
     private static final String[][] GROUPS = { { "position", "x", "y", "z", "chunk" },
         { "world", "biome", "dimension" }, { "time", "day", "time" }, { "player", "fps", "username" } };
 

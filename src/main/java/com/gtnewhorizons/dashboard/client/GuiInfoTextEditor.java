@@ -505,7 +505,7 @@ public class GuiInfoTextEditor extends GuiScreen {
                     shownTitle,
                     rightX,
                     GuiHelpers.getTextY(fontRendererObj, TOP),
-                    ColorUtils.textState.getColor());
+                    ColorUtils.text.getColor());
             }
             for (GuiTextField field : lineFields) {
                 field.drawTextBox();
