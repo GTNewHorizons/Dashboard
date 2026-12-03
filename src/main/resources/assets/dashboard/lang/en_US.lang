@@ -149,6 +149,7 @@ dashboard.info_text.align.left=Left
 dashboard.info_text.align.center=Center
 dashboard.info_text.align.right=Right
 dashboard.info_text.add_line=Add line
+dashboard.info_text.rename=Rename
 dashboard.info_text.line_up=Move line up
 dashboard.info_text.line_down=Move line down
 dashboard.info_text.line_remove=Remove line

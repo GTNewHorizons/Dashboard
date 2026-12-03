@@ -31,6 +31,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int BUTTON_REMOVE_BLOCK = 2;
     private static final int BUTTON_ALIGN = 3;
     private static final int BUTTON_ADD_LINE = 4;
+    private static final int BUTTON_RENAME = 5;
     /** Plus the block's place in the list. */
     private static final int BUTTON_BLOCK = 100;
     /** Plus the line's index times 3, plus one of the line actions. */
@@ -46,6 +47,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int BLOCK_LIST_WIDTH = 110;
     private static final int ALIGN_WIDTH = 80;
     private static final int ADD_LINE_WIDTH = 80;
+    private static final int RENAME_WIDTH = 60;
     private static final int SMALL_BUTTON = 20;
     private static final int PREVIEW_PADDING = 4;
     private static final int BOTTOM_HEIGHT = 30;
@@ -61,7 +63,10 @@ public class GuiInfoTextEditor extends GuiScreen {
     private final List<GuiTextField> lineFields = new ArrayList<>();
     private Map<String, InfoTextBlock> blocks;
     private String selectedId;
+    /** Only while renaming, in place of the block's title. */
     private GuiTextField nameField;
+    private boolean renaming;
+    private int titleWidth;
     private final Scrollbar blocksScrollbar = new Scrollbar();
     private final Scrollbar linesScrollbar = new Scrollbar();
     private int shownFirstBlock;
@@ -82,7 +87,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     public void initGui() {
         Keyboard.enableRepeatEvents(true);
         int keptLine = focusLine >= 0 ? focusLine : getFocusedLine();
-        boolean nameFocused = nameField != null && nameField.isFocused();
+        String typedName = nameField != null ? nameField.getText() : null;
         buttonList.clear();
         lineFields.clear();
         nameField = null;
@@ -141,15 +146,25 @@ public class GuiInfoTextEditor extends GuiScreen {
         rightWidth = width - rightX - MARGIN;
         InfoTextBlock block = getSelected();
         if (block == null) {
+            renaming = false;
             linesScrollbar.place(0, 0, 0, 0, 0);
             shownFirstLine = 0;
             return;
         }
         int addLineX = rightX + rightWidth - ADD_LINE_WIDTH;
         int alignX = addLineX - GAP - ALIGN_WIDTH;
-        nameField = textField(rightX, TOP, alignX - GAP - rightX, InfoText.getName(selectedId, block));
-        nameField.setMaxStringLength(MAX_NAME_LENGTH);
-        nameField.setFocused(nameFocused);
+        int renameX = alignX - GAP - RENAME_WIDTH;
+        titleWidth = renameX - GAP - rightX;
+        if (renaming) {
+            nameField = textField(
+                rightX,
+                TOP,
+                titleWidth,
+                typedName != null ? typedName : InfoText.getName(selectedId, block));
+            nameField.setMaxStringLength(MAX_NAME_LENGTH);
+            nameField.setFocused(true);
+        }
+        addButton(BUTTON_RENAME, renameX, TOP, RENAME_WIDTH, translate("rename"));
         addButton(BUTTON_ALIGN, alignX, TOP, ALIGN_WIDTH, getAlignLabel(block));
         addButton(BUTTON_ADD_LINE, addLineX, TOP, ADD_LINE_WIDTH, translate("add_line")).enabled = canAddLine(block);
 
@@ -256,7 +271,12 @@ public class GuiInfoTextEditor extends GuiScreen {
             close();
             return;
         }
-        if (button.id == BUTTON_NEW_BLOCK && blocks.size() < MAX_BLOCKS) {
+        // Saved first, so switching blocks mid-rename can not rename the next block
+        boolean wasRenaming = renaming;
+        finishRename(true);
+        if (button.id == BUTTON_RENAME) {
+            renaming = !wasRenaming;
+        } else if (button.id == BUTTON_NEW_BLOCK && blocks.size() < MAX_BLOCKS) {
             selectedId = HudLayout.addInfoTextBlock();
             showSelectedBlock = true;
             InfoTextBlock added = HudLayout.getInfoTextBlocks()
@@ -293,6 +313,20 @@ public class GuiInfoTextEditor extends GuiScreen {
         rebuildNeeded = true;
     }
 
+    /** Ends renaming, keeping the typed name or going back to the old one. */
+    private void finishRename(boolean keep) {
+        if (!renaming) {
+            return;
+        }
+        InfoTextBlock block = getSelected();
+        if (keep && block != null && nameField != null) {
+            block.name = nameField.getText();
+            HudLayout.markChanged();
+        }
+        renaming = false;
+        rebuildNeeded = true;
+    }
+
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         if (mouseButton == 0) {
@@ -304,8 +338,11 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
-        if (nameField != null) {
+        if (renaming && nameField != null) {
             nameField.mouseClicked(mouseX, mouseY, mouseButton);
+            if (!nameField.isFocused()) {
+                finishRename(true);
+            }
         }
         for (GuiTextField field : lineFields) {
             field.mouseClicked(mouseX, mouseY, mouseButton);
@@ -314,18 +351,22 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) {
+        if (renaming && nameField != null) {
+            if (keyCode == Keyboard.KEY_ESCAPE) {
+                finishRename(false);
+            } else if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
+                finishRename(true);
+            } else {
+                nameField.textboxKeyTyped(typedChar, keyCode);
+            }
+            return;
+        }
         if (keyCode == Keyboard.KEY_ESCAPE) {
             close();
             return;
         }
         InfoTextBlock block = getSelected();
         if (block == null) {
-            return;
-        }
-        if (nameField != null && nameField.textboxKeyTyped(typedChar, keyCode)) {
-            block.name = nameField.getText();
-            HudLayout.markChanged();
-            rebuildBlockButtons();
             return;
         }
         for (int i = 0; i < lineFields.size(); i++) {
@@ -351,17 +392,6 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
     }
 
-    /** The block list shows names, which change while typing. */
-    private void rebuildBlockButtons() {
-        List<String> ids = new ArrayList<>(blocks.keySet());
-        for (Object object : buttonList) {
-            GuiButton button = (GuiButton) object;
-            if (isBlockButton(button)) {
-                button.displayString = getBlockLabel(button, ids.get(button.id - BUTTON_BLOCK));
-            }
-        }
-    }
-
     private static boolean isBlockButton(GuiButton button) {
         return button.id >= BUTTON_BLOCK && button.id < BUTTON_LINE;
     }
@@ -383,7 +413,7 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     @Override
     public void updateScreen() {
-        if (nameField != null) {
+        if (renaming && nameField != null) {
             nameField.updateCursorCounter();
         }
         for (GuiTextField field : lineFields) {
@@ -415,7 +445,15 @@ public class GuiInfoTextEditor extends GuiScreen {
                 height / 2,
                 ColorUtils.textState.getColor());
         } else {
-            nameField.drawTextBox();
+            if (renaming && nameField != null) {
+                nameField.drawTextBox();
+            } else {
+                fontRendererObj.drawString(
+                    GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth),
+                    rightX,
+                    GuiHelpers.getTextY(fontRendererObj, TOP),
+                    ColorUtils.textState.getColor());
+            }
             for (GuiTextField field : lineFields) {
                 field.drawTextBox();
             }
