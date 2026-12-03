@@ -366,8 +366,18 @@ public class GuiInfoTextEditor extends GuiScreen {
         rebuildNeeded = true;
     }
 
+    /** Before each click and key. */
+    private void rebuildIfNeeded() {
+        if (rebuildNeeded || blocksScrollbar.getFirst() != shownFirstBlock
+            || linesScrollbar.getFirst() != shownFirstLine) {
+            rebuildNeeded = false;
+            initGui();
+        }
+    }
+
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        rebuildIfNeeded();
         InfoTextListBox<?> box = getOpenBox();
         if (box != null && box.click(mouseX, mouseY, mouseButton)) {
             return;
@@ -394,6 +404,7 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) {
+        rebuildIfNeeded();
         if (renaming && nameField != null) {
             if (keyCode == Keyboard.KEY_ESCAPE) {
                 finishRename(false);
@@ -478,11 +489,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         blocksScrollbar.updateDrag(mouseY);
         linesScrollbar.updateDrag(mouseY);
-        if (rebuildNeeded || blocksScrollbar.getFirst() != shownFirstBlock
-            || linesScrollbar.getFirst() != shownFirstLine) {
-            rebuildNeeded = false;
-            initGui();
-        }
+        rebuildIfNeeded();
         drawDefaultBackground();
         drawCenteredString(fontRendererObj, translate("title"), width / 2, TITLE_Y, ColorUtils.text.getColor());
         int dividerX = rightX - GAP;
