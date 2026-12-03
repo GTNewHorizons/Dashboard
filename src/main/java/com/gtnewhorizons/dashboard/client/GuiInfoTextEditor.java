@@ -301,7 +301,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         return translate("align") + ": "
             + translate(
                 "align." + block.alignment.name()
-                    .toLowerCase());
+                    .toLowerCase(Locale.ROOT));
     }
 
     @Override
