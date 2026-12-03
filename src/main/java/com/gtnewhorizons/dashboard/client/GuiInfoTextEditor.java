@@ -62,15 +62,17 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int MAX_NAME_LENGTH = 32;
     private static final int MAX_LINES = 100;
     private static final int MAX_BLOCKS = 20;
+    private static final Panel[] PANELS = Panel.values();
 
     private final GuiScreen parent;
     private final List<GuiTextField> lineFields = new ArrayList<>();
     private Map<String, InfoTextBlock> blocks;
+    private List<String> blockIds = new ArrayList<>();
     private String selectedId;
     /** Only while renaming, in place of the block's title. */
     private GuiTextField nameField;
     private boolean renaming;
-    private int titleWidth;
+    private String shownTitle;
     private final Scrollbar blocksScrollbar = new Scrollbar();
     private final Scrollbar linesScrollbar = new Scrollbar();
     private int shownFirstBlock;
@@ -119,16 +121,16 @@ public class GuiInfoTextEditor extends GuiScreen {
             visibleBlocks * ROW_HEIGHT - (ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT),
             blocks.size(),
             visibleBlocks);
-        List<String> ids = new ArrayList<>(blocks.keySet());
+        blockIds = new ArrayList<>(blocks.keySet());
         if (showSelectedBlock) {
-            blocksScrollbar.scrollTo(ids.indexOf(selectedId));
+            blocksScrollbar.scrollTo(blockIds.indexOf(selectedId));
             showSelectedBlock = false;
         }
         shownFirstBlock = blocksScrollbar.getFirst();
         int blockWidth = BLOCK_LIST_WIDTH - (blocksScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
         int y = TOP;
         for (int index = shownFirstBlock; index < shownFirstBlock + visibleBlocks; index++) {
-            String id = ids.get(index);
+            String id = blockIds.get(index);
             GuiButton button = GuiHelpers.button(BUTTON_BLOCK + index, MARGIN, blockWidth);
             button.displayString = getBlockLabel(button, id);
             button.yPosition = y;
@@ -163,7 +165,8 @@ public class GuiInfoTextEditor extends GuiScreen {
         int addLineX = rightX + rightWidth - ADD_LINE_WIDTH;
         int alignX = addLineX - GAP - ALIGN_WIDTH;
         int renameX = alignX - GAP - RENAME_WIDTH;
-        titleWidth = renameX - GAP - rightX;
+        int titleWidth = renameX - GAP - rightX;
+        shownTitle = GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth);
         if (renaming) {
             nameField = textField(
                 rightX,
@@ -227,9 +230,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     }
 
     private void addPanelTabs(int y) {
-        Panel[] panels = Panel.values();
-        int x = rightX + rightWidth - panels.length * (PANEL_TAB_WIDTH + 2) + 2;
-        for (Panel panel : panels) {
+        int x = rightX + rightWidth - PANELS.length * (PANEL_TAB_WIDTH + 2) + 2;
+        for (Panel panel : PANELS) {
             ToggleButton tab = new ToggleButton(BUTTON_PANEL + panel.ordinal(), PANEL_TAB_WIDTH, panel.getLabel());
             tab.xPosition = x;
             tab.yPosition = y;
@@ -310,8 +312,8 @@ public class GuiInfoTextEditor extends GuiScreen {
         finishRename(true);
         if (button.id == BUTTON_RENAME) {
             renaming = !wasRenaming;
-        } else if (button.id >= BUTTON_PANEL && button.id < BUTTON_PANEL + Panel.values().length) {
-            Panel clicked = Panel.values()[button.id - BUTTON_PANEL];
+        } else if (getPanel(button) != null) {
+            Panel clicked = getPanel(button);
             openPanel = clicked == openPanel ? null : clicked;
         } else if (button.id == BUTTON_NEW_BLOCK && blocks.size() < MAX_BLOCKS) {
             selectedId = HudLayout.addInfoTextBlock();
@@ -334,7 +336,7 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
             HudLayout.markChanged();
         } else if (button.id >= BUTTON_BLOCK) {
-            selectedId = new ArrayList<>(blocks.keySet()).get(button.id - BUTTON_BLOCK);
+            selectedId = blockIds.get(button.id - BUTTON_BLOCK);
             linesScrollbar.scrollToTop();
         } else if (button.id == BUTTON_ALIGN && block != null) {
             InfoTextBlock.Alignment[] alignments = InfoTextBlock.Alignment.values();
@@ -433,6 +435,12 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
     }
 
+    /** Null when the button is not a panel tab. */
+    private static Panel getPanel(GuiButton button) {
+        int index = button.id - BUTTON_PANEL;
+        return index >= 0 && index < PANELS.length ? PANELS[index] : null;
+    }
+
     private static boolean isBlockButton(GuiButton button) {
         return button.id >= BUTTON_BLOCK && button.id < BUTTON_LINE;
     }
@@ -494,7 +502,7 @@ public class GuiInfoTextEditor extends GuiScreen {
                 nameField.drawTextBox();
             } else {
                 fontRendererObj.drawString(
-                    GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth),
+                    shownTitle,
                     rightX,
                     GuiHelpers.getTextY(fontRendererObj, TOP),
                     ColorUtils.textState.getColor());
@@ -525,11 +533,11 @@ public class GuiInfoTextEditor extends GuiScreen {
                 continue;
             }
             if (isBlockButton(button)) {
-                String id = new ArrayList<>(blocks.keySet()).get(button.id - BUTTON_BLOCK);
+                String id = blockIds.get(button.id - BUTTON_BLOCK);
                 return GuiHelpers.getCutTooltip(button.displayString, getBlockName(id));
             }
-            if (button.id >= BUTTON_PANEL && button.id < BUTTON_PANEL + Panel.values().length) {
-                String key = Panel.values()[button.id - BUTTON_PANEL].getKey();
+            if (getPanel(button) != null) {
+                String key = getPanel(button).getKey();
                 List<String> lines = new ArrayList<>();
                 lines.add(translate(key + ".tooltip"));
                 GuiHelpers.addGrayLines(lines, translate(key + ".tooltip.content"));

@@ -22,13 +22,22 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
         new Preset("day_time", "Day {day}, {time}"), Preset.heading("player"), new Preset("fps", "FPS: {fps}"),
         new Preset("player", "Player: {username}") };
 
+    private final String[] shownTexts = new String[PRESETS.length];
+
     /** onPick gets the clicked line. */
     InfoTextPresetsBox(FontRenderer font, Consumer<String> onPick) {
         super(font, onPick);
     }
 
     @Override
-    void buildRows() {}
+    void buildRows() {
+        int lineWidth = getRowsRight() - bounds.x - PADDING - TEXT_PADDING * 2;
+        for (int row = 0; row < PRESETS.length; row++) {
+            Preset preset = PRESETS[row];
+            shownTexts[row] = preset.isHeading() ? translate("group." + preset.name)
+                : GuiHelpers.fitToWidth(font, preset.line, lineWidth);
+        }
+    }
 
     @Override
     int getRowCount() {
@@ -39,13 +48,13 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
     void drawRow(int row, int rowY, Preset hovered) {
         Preset preset = PRESETS[row];
         if (preset.isHeading()) {
-            drawHeading(translate("group." + preset.name), rowY);
+            drawHeading(shownTexts[row], rowY);
             return;
         }
         int left = bounds.x + PADDING;
         Gui.drawRect(left, rowY, getRowsRight(), rowY + ROW_HEIGHT - 1, ColorUtils.sectionHeader.getColor());
         font.drawStringWithShadow(
-            GuiHelpers.fitToWidth(font, preset.line, getRowsRight() - left - TEXT_PADDING * 2),
+            shownTexts[row],
             left + TEXT_PADDING,
             rowY + 2,
             (preset == hovered ? ColorUtils.buttonTextHovered : ColorUtils.buttonText).getColor());

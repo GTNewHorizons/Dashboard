@@ -95,10 +95,9 @@ public final class InfoText {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         for (int i = 0; i < text.lines.size(); i++) {
             String line = text.lines.get(i);
-            int width = font.getStringWidth(line);
             int x = switch (text.alignment) {
-                case CENTER -> bounds.x + (bounds.width - width) / 2;
-                case RIGHT -> bounds.getRight() - width;
+                case CENTER -> bounds.x + (bounds.width - font.getStringWidth(line)) / 2;
+                case RIGHT -> bounds.getRight() - font.getStringWidth(line);
                 default -> bounds.x;
             };
             font.drawStringWithShadow(line, x, bounds.y + i * LINE_HEIGHT, 0xFFFFFF);
