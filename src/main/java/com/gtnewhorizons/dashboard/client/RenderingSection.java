@@ -31,7 +31,7 @@ final class RenderingSection extends CustomizeSection {
     private static final int BUTTON_ADD = 402;
     private static final int BUTTON_HELD = 403;
     /** Remove buttons count up from here, one per entry. */
-    private static final int BUTTON_REMOVE = 410;
+    private static final int BUTTON_REMOVE = 1000;
     private static final int ADD_WIDTH = 40;
     private static final int HELD_WIDTH = 20;
     private static final int REMOVE_WIDTH = 20;
