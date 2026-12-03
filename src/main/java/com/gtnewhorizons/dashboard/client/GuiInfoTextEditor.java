@@ -229,7 +229,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     }
 
     /** Auto-width / Right-aligned, each as wide as its label. */
-    //TODO: Actually do auto align for all buttons we have
+    // TODO: Actually do auto align for all buttons we have
     private void addPanelTabs(int y) {
         int x = rightX + rightWidth;
         for (int i = PANELS.length - 1; i >= 0; i--) {
@@ -689,6 +689,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     @Override
     public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
+        finishRename(true);
+        HudLayout.save();
     }
 
     @Override
