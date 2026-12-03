@@ -3,6 +3,7 @@ package com.gtnewhorizons.dashboard.client;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import net.minecraft.client.gui.Gui;
@@ -32,6 +33,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int BUTTON_ALIGN = 3;
     private static final int BUTTON_ADD_LINE = 4;
     private static final int BUTTON_RENAME = 5;
+    /** Plus the panel's place in {@link Panel}. */
+    private static final int BUTTON_PANEL = 50;
     /** Plus the block's place in the list. */
     private static final int BUTTON_BLOCK = 100;
     /** Plus the line's index times 3, plus one of the line actions. */
@@ -48,6 +51,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int ALIGN_WIDTH = 80;
     private static final int ADD_LINE_WIDTH = 80;
     private static final int RENAME_WIDTH = 60;
+    private static final int PANEL_TAB_WIDTH = 80;
     private static final int SMALL_BUTTON = 20;
     private static final int PREVIEW_PADDING = 4;
     private static final int BOTTOM_HEIGHT = 30;
@@ -76,6 +80,9 @@ public class GuiInfoTextEditor extends GuiScreen {
     private int rightWidth;
     private int previewTop;
     private int previewLines;
+    private int previewWidth;
+    /** Null while closed, then the preview takes the whole width. */
+    private Panel openPanel = Panel.TAGS;
     private int focusLine = -1;
     private boolean rebuildNeeded;
 
@@ -168,13 +175,16 @@ public class GuiInfoTextEditor extends GuiScreen {
         addButton(BUTTON_ALIGN, alignX, TOP, ALIGN_WIDTH, getAlignLabel(block));
         addButton(BUTTON_ADD_LINE, addLineX, TOP, ADD_LINE_WIDTH, translate("add_line")).enabled = canAddLine(block);
 
-        // The editing half on top, the preview half below. The preview starts at the same line, so one scrollbar
-        // moves both
+        // The editing half on top. Below, the preview, sharing the width with the open panel. The preview starts at
+        // the same line, so one scrollbar moves both
         int middle = TOP + (height - BOTTOM_HEIGHT - TOP) / 2;
         int linesTop = TOP + ROW_HEIGHT + GAP;
         int roomForRows = middle - linesTop + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
         int visibleRows = Math.min(block.lines.size(), Math.max(1, roomForRows / ROW_HEIGHT));
-        previewTop = middle + GAP + fontRendererObj.FONT_HEIGHT + 2;
+        int panelRowY = middle + GAP;
+        addPanelTabs(panelRowY);
+        previewTop = panelRowY + ROW_HEIGHT;
+        previewWidth = openPanel == null ? rightWidth : (rightWidth - GAP) / 2;
         int roomForPreview = height - BOTTOM_HEIGHT - previewTop - PREVIEW_PADDING * 2 + 1;
         previewLines = Math.max(1, roomForPreview / InfoText.LINE_HEIGHT);
         linesScrollbar.place(
@@ -203,6 +213,19 @@ public class GuiInfoTextEditor extends GuiScreen {
             y += ROW_HEIGHT;
         }
         focusLine = -1;
+    }
+
+    private void addPanelTabs(int y) {
+        Panel[] panels = Panel.values();
+        int x = rightX + rightWidth - panels.length * (PANEL_TAB_WIDTH + 2) + 2;
+        for (Panel panel : panels) {
+            ToggleButton tab = new ToggleButton(BUTTON_PANEL + panel.ordinal(), PANEL_TAB_WIDTH, panel.getLabel());
+            tab.xPosition = x;
+            tab.yPosition = y;
+            tab.setOn(panel != openPanel);
+            buttonList.add(tab);
+            x += PANEL_TAB_WIDTH + 2;
+        }
     }
 
     private int getFocusedLine() {
@@ -276,6 +299,9 @@ public class GuiInfoTextEditor extends GuiScreen {
         finishRename(true);
         if (button.id == BUTTON_RENAME) {
             renaming = !wasRenaming;
+        } else if (button.id >= BUTTON_PANEL && button.id < BUTTON_PANEL + Panel.values().length) {
+            Panel clicked = Panel.values()[button.id - BUTTON_PANEL];
+            openPanel = clicked == openPanel ? null : clicked;
         } else if (button.id == BUTTON_NEW_BLOCK && blocks.size() < MAX_BLOCKS) {
             selectedId = HudLayout.addInfoTextBlock();
             showSelectedBlock = true;
@@ -459,6 +485,7 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
             linesScrollbar.draw(mouseX, mouseY);
             drawPreview(block);
+            drawPanel();
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = getButtonTooltip();
@@ -494,20 +521,56 @@ public class GuiInfoTextEditor extends GuiScreen {
         fontRendererObj.drawString(
             translate("preview"),
             rightX,
-            previewTop - fontRendererObj.FONT_HEIGHT - 2,
+            GuiHelpers.getTextY(fontRendererObj, previewTop - ROW_HEIGHT),
             ColorUtils.textState.getColor());
         Gui.drawRect(
             rightX,
             previewTop,
-            rightX + rightWidth,
+            rightX + previewWidth,
             height - BOTTOM_HEIGHT,
             ColorUtils.barSettings.getColor());
         int textTop = previewTop + PREVIEW_PADDING;
-        GuiHelpers.startClip(rightX, textTop, rightWidth, previewLines * InfoText.LINE_HEIGHT);
+        GuiHelpers.startClip(rightX, textTop, previewWidth, previewLines * InfoText.LINE_HEIGHT);
         InfoText.draw(
             block,
             InfoText.measure(block, rightX + PREVIEW_PADDING, textTop - shownFirstLine * InfoText.LINE_HEIGHT));
         GuiHelpers.endClip();
+    }
+
+    /** Filled by the open panel in later steps. */
+    private void drawPanel() {
+        if (openPanel == null) {
+            return;
+        }
+        int panelX = rightX + previewWidth + GAP;
+        int panelRight = rightX + rightWidth;
+        int bottom = height - BOTTOM_HEIGHT;
+        Gui.drawRect(panelX, previewTop, panelRight, bottom, ColorUtils.barSettings.getColor());
+        GuiHelpers.startClip(panelX, previewTop, panelRight - panelX, bottom - previewTop);
+        int y = previewTop + PREVIEW_PADDING;
+        for (String sample : openPanel.samples) {
+            fontRendererObj.drawStringWithShadow(sample, panelX + PREVIEW_PADDING, y, ColorUtils.text.getColor());
+            y += InfoText.LINE_HEIGHT;
+        }
+        GuiHelpers.endClip();
+    }
+
+    /** The boxes below the lines, one per tab, only one open at a time. */
+    private enum Panel {
+
+        // TODO: Placeholder samples, replaced by the tag registry and real preset lines
+        TAGS("{x}", "{y}", "{z}", "{chunk}", "{biome}", "{dimension}", "{day}", "{time}", "{fps}", "{username}"),
+        PRESET_LINES("X: {x}  Y: {y}  Z: {z}", "Biome: {biome}", "Day {day}, {time}", "FPS: {fps}");
+
+        private final String[] samples;
+
+        Panel(String... samples) {
+            this.samples = samples;
+        }
+
+        private String getLabel() {
+            return translate("panel." + name().toLowerCase(Locale.ROOT));
+        }
     }
 
     private void close() {

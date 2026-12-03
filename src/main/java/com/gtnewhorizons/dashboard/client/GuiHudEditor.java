@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -212,23 +211,6 @@ public class GuiHudEditor extends GuiScreen {
     private static String getToggleStateText(int buttonId) {
         String state = isToggleOn(buttonId) ? ".on" : ".off";
         return StatCollector.translateToLocal("dashboard.editor.button." + getToggleName(buttonId) + state);
-    }
-
-    private static final class ToggleButton extends GuiButton {
-
-        private ToggleButton(int id, int width, String text) {
-            super(id, 0, 0, width, GuiHelpers.BUTTON_HEIGHT, text);
-        }
-
-        private void setOn(boolean on) {
-            enabled = on;
-        }
-
-        /** Vanilla ignores clicks on disabled buttons. */
-        @Override
-        public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
-            return GuiHelpers.isMouseOver(this, mouseX, mouseY);
-        }
     }
 
     private void positionButtons() {
