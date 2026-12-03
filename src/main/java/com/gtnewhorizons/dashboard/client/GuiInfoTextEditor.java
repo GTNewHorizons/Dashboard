@@ -682,6 +682,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     }
 
     private void close() {
+        finishRename(true);
         HudLayout.save();
         mc.displayGuiScreen(parent);
     }
