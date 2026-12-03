@@ -156,14 +156,17 @@ dashboard.info_text.line_remove=Remove line
 dashboard.info_text.preview=Preview
 dashboard.info_text.panel.tags=Tags
 dashboard.info_text.panel.preset_lines=Preset Lines
+dashboard.info_text.empty=Make a block to start writing
+dashboard.element.pickup_feed.description=Shows the items you pick up for a moment.\nMore of the same item adds to its row.\nMore settings (time, slide out): Dashboard config > Other\nHidden by default.
 
-### Tags
-dashboard.info_text.panel.tags.tooltip=Live values for your lines
-dashboard.info_text.panel.tags.tooltip.content=§6Click§7 a tag to add it where you are typing\n§6Shift+click§7 a tag to copy it
 dashboard.info_text.group.position=Position
 dashboard.info_text.group.world=World
 dashboard.info_text.group.time=Time
 dashboard.info_text.group.player=Player
+
+### Tags
+dashboard.info_text.panel.tags.tooltip=Live values for your lines
+dashboard.info_text.panel.tags.tooltip.content=§6Click§7 a tag to add it where you are typing\n§6Shift+click§7 a tag to copy it
 
 dashboard.info_text.tag.x=Your X position
 dashboard.info_text.tag.y=Your Y position (height)
@@ -176,8 +179,17 @@ dashboard.info_text.tag.time=The time of day
 dashboard.info_text.tag.fps=Frames per second
 dashboard.info_text.tag.username=Your player name
 
-dashboard.info_text.empty=Make a block to start writing
-dashboard.element.pickup_feed.description=Shows the items you pick up for a moment.\nMore of the same item adds to its row.\nMore settings (time, slide out): Dashboard config > Other\nHidden by default.
+### Presets
+dashboard.info_text.panel.preset_lines.tooltip=Ready-made lines
+dashboard.info_text.panel.preset_lines.tooltip.content=§6Click§7 a line to add it below the one you are typing in\n§6Shift+click§7 a line to copy it
+
+dashboard.info_text.preset.position=Your position
+dashboard.info_text.preset.chunk=The chunk you are in
+dashboard.info_text.preset.biome=The biome you are in
+dashboard.info_text.preset.dimension=The dimension you are in
+dashboard.info_text.preset.day_time=The day and time of day
+dashboard.info_text.preset.fps=Frames per second
+dashboard.info_text.preset.player=Your player name
 
 ## Pictures (added by Dashboard)
 dashboard.element.image.pack=A picture from a resource pack\nHide or show all pictures with §6[%s]§7 (%s)\n§6Scroll§7 to zoom, §6middle-drag§7 to look around (in chat, just §6drag§7)

@@ -84,6 +84,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     /** Null while closed, then the preview takes the whole width. */
     private Panel openPanel = Panel.TAGS;
     private InfoTextTagsBox tagsBox;
+    private InfoTextPresetsBox presetsBox;
     private int focusLine = -1;
     private boolean rebuildNeeded;
 
@@ -186,12 +187,14 @@ public class GuiInfoTextEditor extends GuiScreen {
         addPanelTabs(panelRowY);
         previewTop = panelRowY + ROW_HEIGHT;
         previewWidth = openPanel == null ? rightWidth : (rightWidth - GAP) / 2;
-        if (openPanel == Panel.TAGS) {
-            if (tagsBox == null) {
-                tagsBox = new InfoTextTagsBox(fontRendererObj, this::insertTag);
-            }
+        if (tagsBox == null) {
+            tagsBox = new InfoTextTagsBox(fontRendererObj, this::insertTag);
+            presetsBox = new InfoTextPresetsBox(fontRendererObj, this::insertPreset);
+        }
+        InfoTextListBox<?> box = getOpenBox();
+        if (box != null) {
             int panelX = getPanelX();
-            tagsBox.place(panelX, previewTop, rightX + rightWidth - panelX, height - BOTTOM_HEIGHT - previewTop);
+            box.place(panelX, previewTop, rightX + rightWidth - panelX, height - BOTTOM_HEIGHT - previewTop);
         }
         int roomForPreview = height - BOTTOM_HEIGHT - previewTop - PREVIEW_PADDING * 2 + 1;
         previewLines = Math.max(1, roomForPreview / InfoText.LINE_HEIGHT);
@@ -363,7 +366,8 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        if (isTagsBoxOpen() && tagsBox.click(mouseX, mouseY, mouseButton)) {
+        InfoTextListBox<?> box = getOpenBox();
+        if (box != null && box.click(mouseX, mouseY, mouseButton)) {
             return;
         }
         if (mouseButton == 0) {
@@ -442,10 +446,11 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         int steps = wheel > 0 ? -1 : 1;
         int mouseX = GuiHelpers.getEventMouseX(width);
+        InfoTextListBox<?> box = getOpenBox();
         if (mouseX < rightX - GAP) {
             blocksScrollbar.scroll(steps);
-        } else if (isTagsBoxOpen() && tagsBox.contains(mouseX, GuiHelpers.getEventMouseY(height))) {
-            tagsBox.scroll(steps);
+        } else if (box != null && box.contains(mouseX, GuiHelpers.getEventMouseY(height))) {
+            box.scroll(steps);
         } else {
             linesScrollbar.scroll(steps);
         }
@@ -503,8 +508,9 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = getButtonTooltip();
-        if (tooltip == null && isTagsBoxOpen()) {
-            tooltip = tagsBox.getTooltip(mouseX, mouseY);
+        InfoTextListBox<?> box = getOpenBox();
+        if (tooltip == null && box != null) {
+            tooltip = box.getTooltip(mouseX, mouseY);
         }
         if (tooltip != null) {
             drawHoveringText(tooltip, mouseX, mouseY, fontRendererObj);
@@ -522,10 +528,11 @@ public class GuiInfoTextEditor extends GuiScreen {
                 String id = new ArrayList<>(blocks.keySet()).get(button.id - BUTTON_BLOCK);
                 return GuiHelpers.getCutTooltip(button.displayString, getBlockName(id));
             }
-            if (button.id == BUTTON_PANEL + Panel.TAGS.ordinal()) {
+            if (button.id >= BUTTON_PANEL && button.id < BUTTON_PANEL + Panel.values().length) {
+                String key = Panel.values()[button.id - BUTTON_PANEL].getKey();
                 List<String> lines = new ArrayList<>();
-                lines.add(translate("panel.tags.tooltip"));
-                GuiHelpers.addGrayLines(lines, translate("panel.tags.tooltip.content"));
+                lines.add(translate(key + ".tooltip"));
+                GuiHelpers.addGrayLines(lines, translate(key + ".tooltip.content"));
                 return lines;
             }
             if (button.id >= BUTTON_LINE) {
@@ -560,34 +567,33 @@ public class GuiInfoTextEditor extends GuiScreen {
         GuiHelpers.endClip();
     }
 
-    /** Filled by the open panel in later steps. */
     private void drawPanel(int mouseX, int mouseY) {
-        if (openPanel == null) {
+        InfoTextListBox<?> box = getOpenBox();
+        if (box == null) {
             return;
         }
-        int panelX = getPanelX();
-        int panelRight = rightX + rightWidth;
-        int bottom = height - BOTTOM_HEIGHT;
-        Gui.drawRect(panelX, previewTop, panelRight, bottom, ColorUtils.barSettings.getColor());
-        if (isTagsBoxOpen()) {
-            tagsBox.draw(mouseX, mouseY);
-            return;
-        }
-        GuiHelpers.startClip(panelX, previewTop, panelRight - panelX, bottom - previewTop);
-        int y = previewTop + PREVIEW_PADDING;
-        for (String sample : openPanel.samples) {
-            fontRendererObj.drawStringWithShadow(sample, panelX + PREVIEW_PADDING, y, ColorUtils.text.getColor());
-            y += InfoText.LINE_HEIGHT;
-        }
-        GuiHelpers.endClip();
+        Gui.drawRect(
+            getPanelX(),
+            previewTop,
+            rightX + rightWidth,
+            height - BOTTOM_HEIGHT,
+            ColorUtils.barSettings.getColor());
+        box.draw(mouseX, mouseY);
     }
 
     private int getPanelX() {
         return rightX + previewWidth + GAP;
     }
 
-    private boolean isTagsBoxOpen() {
-        return openPanel == Panel.TAGS && tagsBox != null && getSelected() != null;
+    /** Null while no panel is open, or no block is chosen to write in. */
+    private InfoTextListBox<?> getOpenBox() {
+        if (openPanel == null || tagsBox == null || getSelected() == null) {
+            return null;
+        }
+        return switch (openPanel) {
+            case TAGS -> tagsBox;
+            case PRESET_LINES -> presetsBox;
+        };
     }
 
     /** At the cursor of the line being typed in, or as a new line when none is. */
@@ -602,9 +608,28 @@ public class GuiInfoTextEditor extends GuiScreen {
                 return;
             }
         }
+        addLine(block, block.lines.size(), tag);
+    }
+
+    /** Fills the line being typed in when it is empty, or goes below it, or at the end when none is typed in. */
+    private void insertPreset(String preset) {
+        InfoTextBlock block = getSelected();
+        int line = getFocusedLine();
+        if (line >= 0 && block.lines.get(line)
+            .isEmpty()) {
+            block.lines.set(line, preset);
+            focusLine = line;
+            HudLayout.markChanged();
+            rebuildNeeded = true;
+        } else {
+            addLine(block, line >= 0 ? line + 1 : block.lines.size(), preset);
+        }
+    }
+
+    private void addLine(InfoTextBlock block, int index, String text) {
         if (canAddLine(block)) {
-            block.lines.add(tag);
-            focusLine = block.lines.size() - 1;
+            block.lines.add(index, text);
+            focusLine = index;
             HudLayout.markChanged();
             rebuildNeeded = true;
         }
@@ -614,17 +639,14 @@ public class GuiInfoTextEditor extends GuiScreen {
     private enum Panel {
 
         TAGS,
-        // TODO: Placeholder samples, replaced by real preset lines
-        PRESET_LINES("X: {x}  Y: {y}  Z: {z}", "Biome: {biome}", "Day {day}, {time}", "FPS: {fps}");
+        PRESET_LINES;
 
-        private final String[] samples;
-
-        Panel(String... samples) {
-            this.samples = samples;
+        private String getKey() {
+            return "panel." + name().toLowerCase(Locale.ROOT);
         }
 
         private String getLabel() {
-            return translate("panel." + name().toLowerCase(Locale.ROOT));
+            return translate(getKey());
         }
     }
 
