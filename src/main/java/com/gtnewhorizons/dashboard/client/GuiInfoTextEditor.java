@@ -49,9 +49,6 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int ROW_HEIGHT = GuiHelpers.BUTTON_HEIGHT + 3;
     private static final int BLOCK_LIST_WIDTH = 110;
     private static final int ALIGN_WIDTH = 80;
-    private static final int ADD_LINE_WIDTH = 80;
-    private static final int RENAME_WIDTH = 60;
-    private static final int PANEL_TAB_WIDTH = 80;
     private static final int SMALL_BUTTON = 20;
     private static final int PREVIEW_PADDING = 4;
     private static final int BOTTOM_HEIGHT = 30;
@@ -80,6 +77,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private boolean showSelectedBlock;
     private int rightX;
     private int rightWidth;
+    private int separatorX;
     private int previewTop;
     private int previewLines;
     private int previewWidth;
@@ -162,9 +160,10 @@ public class GuiInfoTextEditor extends GuiScreen {
             shownFirstLine = 0;
             return;
         }
-        int addLineX = rightX + rightWidth - ADD_LINE_WIDTH;
-        int alignX = addLineX - GAP - ALIGN_WIDTH;
-        int renameX = alignX - GAP - RENAME_WIDTH;
+        int addLineX = rightX + rightWidth - SMALL_BUTTON;
+        separatorX = addLineX - GAP - 1;
+        int alignX = separatorX - GAP - ALIGN_WIDTH;
+        int renameX = alignX - GAP - SMALL_BUTTON;
         int titleWidth = renameX - GAP - rightX;
         shownTitle = GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth);
         if (renaming) {
@@ -176,9 +175,9 @@ public class GuiInfoTextEditor extends GuiScreen {
             nameField.setMaxStringLength(MAX_NAME_LENGTH);
             nameField.setFocused(true);
         }
-        addButton(BUTTON_RENAME, renameX, TOP, RENAME_WIDTH, translate("rename"));
+        addIconButton(BUTTON_RENAME, renameX, TOP, Icons.RENAME);
         addButton(BUTTON_ALIGN, alignX, TOP, ALIGN_WIDTH, getAlignLabel(block));
-        addButton(BUTTON_ADD_LINE, addLineX, TOP, ADD_LINE_WIDTH, translate("add_line")).enabled = canAddLine(block);
+        addIconButton(BUTTON_ADD_LINE, addLineX, TOP, Icons.ADD_LINE).enabled = canAddLine(block);
 
         // The editing half on top. Below, the preview, sharing the width with the open panel. The preview starts at
         // the same line, so one scrollbar moves both
@@ -229,15 +228,20 @@ public class GuiInfoTextEditor extends GuiScreen {
         focusLine = -1;
     }
 
+    /** Auto-width / Right-aligned, each as wide as its label. */
+    //TODO: Actually do auto align for all buttons we have
     private void addPanelTabs(int y) {
-        int x = rightX + rightWidth - PANELS.length * (PANEL_TAB_WIDTH + 2) + 2;
-        for (Panel panel : PANELS) {
-            ToggleButton tab = new ToggleButton(BUTTON_PANEL + panel.ordinal(), PANEL_TAB_WIDTH, panel.getLabel());
+        int x = rightX + rightWidth;
+        for (int i = PANELS.length - 1; i >= 0; i--) {
+            String label = PANELS[i].getLabel();
+            int tabWidth = fontRendererObj.getStringWidth(label) + BUTTON_TEXT_PADDING * 2;
+            x -= tabWidth;
+            ToggleButton tab = new ToggleButton(BUTTON_PANEL + i, tabWidth, label);
             tab.xPosition = x;
             tab.yPosition = y;
-            tab.setOn(panel != openPanel);
+            tab.setOn(PANELS[i] != openPanel);
             buttonList.add(tab);
-            x += PANEL_TAB_WIDTH + 2;
+            x -= 2;
         }
     }
 
@@ -514,6 +518,12 @@ public class GuiInfoTextEditor extends GuiScreen {
                     GuiHelpers.getTextY(fontRendererObj, TOP),
                     ColorUtils.text.getColor());
             }
+            Gui.drawRect(
+                separatorX,
+                TOP,
+                separatorX + 1,
+                TOP + GuiHelpers.BUTTON_HEIGHT,
+                ColorUtils.sectionHeader.getColor());
             for (GuiTextField field : lineFields) {
                 field.drawTextBox();
             }
@@ -542,6 +552,12 @@ public class GuiInfoTextEditor extends GuiScreen {
             if (isBlockButton(button)) {
                 String id = blockIds.get(button.id - BUTTON_BLOCK);
                 return GuiHelpers.getCutTooltip(button.displayString, getBlockName(id));
+            }
+            if (button.id == BUTTON_RENAME) {
+                return GuiHelpers.getTooltip("dashboard.info_text.rename");
+            }
+            if (button.id == BUTTON_ADD_LINE) {
+                return GuiHelpers.getTooltip("dashboard.info_text.add_line");
             }
             if (getPanel(button) != null) {
                 String key = getPanel(button).getKey();
