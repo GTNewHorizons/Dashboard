@@ -303,13 +303,13 @@ public class GuiInfoTextEditor extends GuiScreen {
     @Override
     protected void actionPerformed(GuiButton button) {
         InfoTextBlock block = getSelected();
+        // Saved first, so Done keeps the name and switching blocks mid-rename can not rename the next block
+        boolean wasRenaming = renaming;
+        finishRename(true);
         if (button.id == BUTTON_DONE) {
             close();
             return;
         }
-        // Saved first, so switching blocks mid-rename can not rename the next block
-        boolean wasRenaming = renaming;
-        finishRename(true);
         if (button.id == BUTTON_RENAME) {
             renaming = !wasRenaming;
         } else if (getPanel(button) != null) {
