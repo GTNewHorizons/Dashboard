@@ -156,6 +156,26 @@ dashboard.info_text.line_remove=Remove line
 dashboard.info_text.preview=Preview
 dashboard.info_text.panel.tags=Tags
 dashboard.info_text.panel.preset_lines=Preset Lines
+
+### Tags
+dashboard.info_text.panel.tags.tooltip=Live values for your lines
+dashboard.info_text.panel.tags.tooltip.content=§6Click§7 a tag to add it where you are typing\n§6Shift+click§7 a tag to copy it
+dashboard.info_text.group.position=Position
+dashboard.info_text.group.world=World
+dashboard.info_text.group.time=Time
+dashboard.info_text.group.player=Player
+
+dashboard.info_text.tag.x=Your X position
+dashboard.info_text.tag.y=Your Y position (height)
+dashboard.info_text.tag.z=Your Z position
+dashboard.info_text.tag.chunk=The chunk you are in
+dashboard.info_text.tag.biome=The biome you are in
+dashboard.info_text.tag.dimension=The dimension you are in
+dashboard.info_text.tag.day=The world's day number
+dashboard.info_text.tag.time=The time of day
+dashboard.info_text.tag.fps=Frames per second
+dashboard.info_text.tag.username=Your player name
+
 dashboard.info_text.empty=Make a block to start writing
 dashboard.element.pickup_feed.description=Shows the items you pick up for a moment.\nMore of the same item adds to its row.\nMore settings (time, slide out): Dashboard config > Other\nHidden by default.
 
