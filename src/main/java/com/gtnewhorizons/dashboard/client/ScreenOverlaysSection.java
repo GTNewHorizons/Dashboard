@@ -121,8 +121,10 @@ final class ScreenOverlaysSection extends CustomizeSection implements GuiSlider.
     }
 
     private void updateNightVisionButton() {
-        nightVisionButton.displayString = getName(BUTTON_NIGHT_VISION_FLICKER) + ": "
-            + GuiHelpers.getOnOff(DashboardConfig.nightVisionFlicker);
+        ButtonFit.setLabel(
+            nightVisionButton,
+            getName(BUTTON_NIGHT_VISION_FLICKER) + ": " + GuiHelpers.getOnOff(DashboardConfig.nightVisionFlicker),
+            false);
     }
 
     private void updatePreviewButtons() {

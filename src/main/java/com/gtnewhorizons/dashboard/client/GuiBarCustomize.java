@@ -56,7 +56,6 @@ public class GuiBarCustomize extends GuiScreen {
     private static final int LIST_TOP = 20;
     private static final int HEADER_OVERHANG = 6;
     private static final int LIST_BOTTOM_MARGIN = 30;
-    private static final int LABEL_MARGIN = 8;
     private static final int SCREEN_MARGIN = 10;
     private static final int STATUS_COLUMN_WIDTH = 150;
     private static final int STATUS_COLUMN_GAP = 4;
@@ -272,14 +271,10 @@ public class GuiBarCustomize extends GuiScreen {
 
         int bottomY = height - LIST_BOTTOM_MARGIN + (LIST_BOTTOM_MARGIN - GuiHelpers.BUTTON_HEIGHT) / 2;
         String done = StatCollector.translateToLocal("dashboard.editor.button.done");
-        buttonList.add(
-            new GuiButton(
-                BUTTON_DONE,
-                width / 2 - BOTTOM_BUTTON_WIDTH / 2,
-                bottomY,
-                BOTTOM_BUTTON_WIDTH,
-                GuiHelpers.BUTTON_HEIGHT,
-                done));
+        int doneWidth = ButtonFit.getWidth(done, BOTTOM_BUTTON_WIDTH);
+        GuiButton doneButton = GuiHelpers.button(BUTTON_DONE, width / 2 - doneWidth / 2, doneWidth, done);
+        doneButton.yPosition = bottomY;
+        buttonList.add(doneButton);
     }
 
     /** A section's title, with a gap below while open. False while folded, so its lines are left out. */
@@ -484,24 +479,34 @@ public class GuiBarCustomize extends GuiScreen {
 
     private void updateCrosshairButtons() {
         int style = Crosshairs.getStyle();
-        crosshairStyleButton.displayString = style == Crosshairs.VANILLA ? getThemeName(null)
-            : style + " / " + Crosshairs.getStyleCount();
-        crosshairSizeButton.displayString = "x" + DashboardConfig.crosshairSize;
+        ButtonFit.setLabel(
+            crosshairStyleButton,
+            style == Crosshairs.VANILLA ? getThemeName(null) : style + " / " + Crosshairs.getStyleCount(),
+            false);
+        ButtonFit.setLabel(crosshairSizeButton, "x" + DashboardConfig.crosshairSize, false);
         resetCrosshairButton.enabled = style != Crosshairs.VANILLA || DashboardConfig.crosshairSize != 1
             || tinkersCrosshairButton != null && !DashboardConfig.tinkersCrosshair;
         if (tinkersCrosshairButton != null) {
-            tinkersCrosshairButton.displayString = StatCollector.translateToLocal(
-                "dashboard.customize.tinkers_crosshair") + ": " + GuiHelpers.getOnOff(DashboardConfig.tinkersCrosshair);
+            ButtonFit.setLabel(
+                tinkersCrosshairButton,
+                StatCollector.translateToLocal("dashboard.customize.tinkers_crosshair") + ": "
+                    + GuiHelpers.getOnOff(DashboardConfig.tinkersCrosshair),
+                false);
         }
     }
 
     /** Auto only does something while Avoid Overlap is on. */
     private void updatePlacementButtons() {
-        avoidOverlapButton.displayString = StatCollector.translateToLocal("dashboard.customize.avoid_overlap") + ": "
-            + GuiHelpers.getOnOff(DashboardConfig.avoidOverlap);
-        avoidOverlapAutoButton.displayString = StatCollector.translateToLocal("dashboard.customize.avoid_overlap_auto")
-            + ": "
-            + GuiHelpers.getOnOff(DashboardConfig.avoidOverlapAuto);
+        ButtonFit.setLabel(
+            avoidOverlapButton,
+            StatCollector.translateToLocal("dashboard.customize.avoid_overlap") + ": "
+                + GuiHelpers.getOnOff(DashboardConfig.avoidOverlap),
+            false);
+        ButtonFit.setLabel(
+            avoidOverlapAutoButton,
+            StatCollector.translateToLocal("dashboard.customize.avoid_overlap_auto") + ": "
+                + GuiHelpers.getOnOff(DashboardConfig.avoidOverlapAuto),
+            false);
         avoidOverlapAutoButton.enabled = DashboardConfig.avoidOverlap;
     }
 
@@ -695,10 +700,6 @@ public class GuiBarCustomize extends GuiScreen {
 
     private static String getShownHidden(boolean shown) {
         return StatCollector.translateToLocal(shown ? "dashboard.customize.shown" : "dashboard.customize.hidden");
-    }
-
-    private String fitToButton(String text, GuiButton button) {
-        return GuiHelpers.fitToWidth(fontRendererObj, text, button.width - LABEL_MARGIN);
     }
 
     /** On a few backgrounds, to show the inverting. Always at x1, since x5 would not fit the row. */
@@ -1143,7 +1144,7 @@ public class GuiBarCustomize extends GuiScreen {
 
         private void placeButtons(int y) {
             place(themeButton, getButtonX(), y);
-            themeButton.displayString = fitToButton(getThemeLabel(), themeButton);
+            ButtonFit.setLabel(themeButton, getThemeLabel(), false);
             place(moreSettingsButton, getMoreSettingsX(), y);
             place(barResetButton, getResetX(), y);
             barResetButton.enabled = isChanged(barIndex);
@@ -1289,8 +1290,10 @@ public class GuiBarCustomize extends GuiScreen {
             }
             place(settingButton, getButtonX(), y);
             String value = getValue();
-            settingButton.displayString = value != null ? value
-                : StatCollector.translateToLocal("dashboard.customize.mixed");
+            ButtonFit.setLabel(
+                settingButton,
+                value != null ? value : StatCollector.translateToLocal("dashboard.customize.mixed"),
+                false);
             settingButton.enabled = setting == Setting.DECORATIONS ? themed
                 : setting == Setting.NUMBER || countNumbersOn(getTargetNumbers()) > 0;
         }

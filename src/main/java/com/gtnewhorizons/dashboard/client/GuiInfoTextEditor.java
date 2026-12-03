@@ -1,6 +1,7 @@
 package com.gtnewhorizons.dashboard.client;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -53,7 +54,6 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int PREVIEW_PADDING = 4;
     private static final int BOTTOM_HEIGHT = 30;
     private static final int BOTTOM_BUTTON_WIDTH = 100;
-    private static final int BUTTON_TEXT_PADDING = 8;
     // Limits
     private static final int MAX_LENGTH = 1000;
     private static final int MAX_NAME_LENGTH = 32;
@@ -129,8 +129,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         int y = TOP;
         for (int index = shownFirstBlock; index < shownFirstBlock + visibleBlocks; index++) {
             String id = blockIds.get(index);
-            GuiButton button = GuiHelpers.button(BUTTON_BLOCK + index, MARGIN, blockWidth);
-            button.displayString = getBlockLabel(button, id);
+            GuiButton button = GuiHelpers.button(BUTTON_BLOCK + index, MARGIN, blockWidth, getBlockName(id));
             button.yPosition = y;
             button.enabled = !id.equals(selectedId);
             buttonList.add(button);
@@ -144,12 +143,14 @@ public class GuiInfoTextEditor extends GuiScreen {
             removeBlockY,
             BLOCK_LIST_WIDTH,
             translate("remove_block")).enabled = selectedId != null;
+        String done = StatCollector.translateToLocal("dashboard.editor.button.done");
+        int doneWidth = ButtonFit.getWidth(done, BOTTOM_BUTTON_WIDTH);
         addButton(
             BUTTON_DONE,
-            width / 2 - BOTTOM_BUTTON_WIDTH / 2,
+            width / 2 - doneWidth / 2,
             height - BOTTOM_HEIGHT + (BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT) / 2,
-            BOTTOM_BUTTON_WIDTH,
-            StatCollector.translateToLocal("dashboard.editor.button.done"));
+            doneWidth,
+            done);
 
         rightX = MARGIN + BLOCK_LIST_WIDTH + GAP * 2;
         rightWidth = width - rightX - MARGIN;
@@ -162,7 +163,12 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         int addLineX = rightX + rightWidth - SMALL_BUTTON;
         separatorX = addLineX - GAP - 1;
-        int alignX = separatorX - GAP - ALIGN_WIDTH;
+        int alignWidth = ButtonFit.getWidth(
+            ALIGN_WIDTH,
+            Arrays.stream(InfoTextBlock.Alignment.values())
+                .map(GuiInfoTextEditor::getAlignLabel)
+                .toArray(String[]::new));
+        int alignX = separatorX - GAP - alignWidth;
         int renameX = alignX - GAP - SMALL_BUTTON;
         int titleWidth = renameX - GAP - rightX;
         shownTitle = GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth);
@@ -176,7 +182,7 @@ public class GuiInfoTextEditor extends GuiScreen {
             nameField.setFocused(true);
         }
         addIconButton(BUTTON_RENAME, renameX, TOP, Icons.RENAME);
-        addButton(BUTTON_ALIGN, alignX, TOP, ALIGN_WIDTH, getAlignLabel(block));
+        addButton(BUTTON_ALIGN, alignX, TOP, alignWidth, getAlignLabel(block.alignment));
         addIconButton(BUTTON_ADD_LINE, addLineX, TOP, Icons.ADD_LINE).enabled = canAddLine(block);
 
         // The editing half on top. Below, the preview, sharing the width with the open panel. The preview starts at
@@ -228,13 +234,12 @@ public class GuiInfoTextEditor extends GuiScreen {
         focusLine = -1;
     }
 
-    /** Auto-width / Right-aligned, each as wide as its label. */
-    // TODO: Actually do auto align for all buttons we have
+    /** Places the tabs right-aligned in a row, the open one greyed. */
     private void addPanelTabs(int y) {
         int x = rightX + rightWidth;
         for (int i = PANELS.length - 1; i >= 0; i--) {
             String label = PANELS[i].getLabel();
-            int tabWidth = fontRendererObj.getStringWidth(label) + BUTTON_TEXT_PADDING * 2;
+            int tabWidth = ButtonFit.getWidth(label, 0);
             x -= tabWidth;
             ToggleButton tab = new ToggleButton(BUTTON_PANEL + i, tabWidth, label);
             tab.xPosition = x;
@@ -276,11 +281,6 @@ public class GuiInfoTextEditor extends GuiScreen {
         return field;
     }
 
-    /** Cut with "..." to fit the button, the full name is in its tooltip. */
-    private String getBlockLabel(GuiButton button, String id) {
-        return GuiHelpers.fitToWidth(fontRendererObj, getBlockName(id), button.width - BUTTON_TEXT_PADDING * 2);
-    }
-
     private String getBlockName(String id) {
         return InfoText.getName(id, blocks.get(id));
     }
@@ -297,10 +297,10 @@ public class GuiInfoTextEditor extends GuiScreen {
         return StatCollector.translateToLocal("dashboard.info_text." + key);
     }
 
-    private static String getAlignLabel(InfoTextBlock block) {
+    private static String getAlignLabel(InfoTextBlock.Alignment alignment) {
         return translate("align") + ": "
             + translate(
-                "align." + block.alignment.name()
+                "align." + alignment.name()
                     .toLowerCase(Locale.ROOT));
     }
 

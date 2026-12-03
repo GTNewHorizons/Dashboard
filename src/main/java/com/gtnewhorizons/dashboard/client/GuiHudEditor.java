@@ -48,7 +48,6 @@ public class GuiHudEditor extends GuiScreen {
     private static final int BUTTON_INFO_TEXT = 9;
     private static final int[] TOGGLE_BUTTON_IDS = { BUTTON_GRID, BUTTON_PREVIEW, BUTTON_LABELS, BUTTON_POSITIONS };
     private static final int BUTTON_GAP = 3;
-    private static final int BUTTON_TEXT_PADDING = 12;
     private static final int SNAP_DISTANCE = 4;
     private static final int CENTER_MARK_LENGTH = 3;
     private static final float POSITION_TEXT_SCALE = 0.75f;
@@ -167,7 +166,7 @@ public class GuiHudEditor extends GuiScreen {
     }
 
     private int getButtonWidth(String text) {
-        return Math.max(GuiHelpers.BUTTON_HEIGHT, fontRendererObj.getStringWidth(text) + BUTTON_TEXT_PADDING);
+        return ButtonFit.getWidth(text, GuiHelpers.BUTTON_HEIGHT);
     }
 
     private static String getToggleName(int buttonId) {

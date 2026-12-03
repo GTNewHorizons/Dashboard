@@ -52,7 +52,7 @@ final class HotbarSection extends CustomizeSection {
         boolean on = DashboardConfig.hotbarNumbers;
         for (GuiButton[] row : rows) {
             for (GuiButton button : row) {
-                button.displayString = getName(button.id) + ": " + getValueName(button.id);
+                ButtonFit.setLabel(button, getName(button.id) + ": " + getValueName(button.id), false);
                 button.enabled = on || button.id == BUTTON_NUMBERS;
             }
         }

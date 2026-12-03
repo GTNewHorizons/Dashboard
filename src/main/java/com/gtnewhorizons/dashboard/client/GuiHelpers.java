@@ -42,7 +42,9 @@ final class GuiHelpers {
     }
 
     static GuiButton button(int id, int x, int width, String label) {
-        return new GuiButton(id, x, 0, width, BUTTON_HEIGHT, label);
+        GuiButton button = new GuiButton(id, x, 0, width, BUTTON_HEIGHT, "");
+        ButtonFit.setLabel(button, label, false);
+        return button;
     }
 
     static IconButton iconButton(int id, int x, int width, int icon) {
