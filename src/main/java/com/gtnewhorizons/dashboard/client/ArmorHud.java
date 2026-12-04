@@ -85,7 +85,12 @@ public final class ArmorHud {
 
     /** For snapping side by side: armor slots overlap so they join, other elements keep 1 pixel apart. */
     static int getSideGap(HudElement element, HudElement other) {
-        return isPiece(element) && isPiece(other) ? -JOIN_OVERLAP : 1;
+        return isPiecePair(element, other) ? -JOIN_OVERLAP : 1;
+    }
+
+    /** Two armor slots, which overlap on purpose where they join, so they never make room for each other. */
+    static boolean isPiecePair(HudElement element, HudElement other) {
+        return isPiece(element) && isPiece(other);
     }
 
     private static boolean isPiece(HudElement element) {
