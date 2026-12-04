@@ -45,6 +45,7 @@ public final class HudLayout {
     public static final int LAYOUT_COUNT = 3;
     private static final int MAX_ATTACH_DEPTH = 16;
     private static final Map<String, String> DEFAULT_ATTACHMENTS = new HashMap<>();
+    private static final Map<String, Integer> DEFAULT_SIZE_STEPS = new HashMap<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting()
         .create();
@@ -148,13 +149,28 @@ public final class HudLayout {
      */
     public static int getSizeStep(HudElement element) {
         HudElementState state = getStates().get(element.getId());
-        return state == null ? 0 : MathHelper.clamp_int(state.sizeStep, -MAX_SIZE_STEP, MAX_SIZE_STEP);
+        int step = state == null || state.sizeStep == null ? getDefaultSizeStep(element) : state.sizeStep;
+        return MathHelper.clamp_int(step, -MAX_SIZE_STEP, MAX_SIZE_STEP);
     }
 
     public static void setSizeStep(HudElement element, int step) {
-        getOrCreateState(element).sizeStep = MathHelper.clamp_int(step, -MAX_SIZE_STEP, MAX_SIZE_STEP);
+        int clamped = MathHelper.clamp_int(step, -MAX_SIZE_STEP, MAX_SIZE_STEP);
+        getOrCreateState(element).sizeStep = clamped == getDefaultSizeStep(element) ? null : clamped;
         removeIfDefault(element);
         changed = true;
+    }
+
+    public static void resetSizeStep(HudElement element) {
+        setSizeStep(element, getDefaultSizeStep(element));
+    }
+
+    /** Starts this many GUI scale steps bigger or smaller, like the armor durability numbers. */
+    static void sizeByDefault(HudElement element, int step) {
+        DEFAULT_SIZE_STEPS.put(element.getId(), step);
+    }
+
+    private static int getDefaultSizeStep(HudElement element) {
+        return DEFAULT_SIZE_STEPS.getOrDefault(element.getId(), 0);
     }
 
     /** For image elements: 1 shows the whole picture, 2 half of it twice as big. */
@@ -516,7 +532,7 @@ public final class HudLayout {
                 state.detached = false;
                 state.avoid = null;
                 state.avoidFirstSide = null;
-                state.sizeStep = 0;
+                state.sizeStep = null;
                 state.zoom = null;
                 state.opacity = null;
                 removeIfDefault(element);

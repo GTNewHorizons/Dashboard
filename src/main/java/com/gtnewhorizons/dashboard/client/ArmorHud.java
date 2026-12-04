@@ -36,6 +36,10 @@ public final class ArmorHud {
     private static final int RIGHT = 1;
     private static final int TOP = 2;
     private static final int BOTTOM = 3;
+    private static final int TEXT_HEIGHT = 8;
+    private static final int TEXT_GAP = 1;
+    private static final int SAMPLE_CURRENT = 200;
+    private static final int SAMPLE_MAX = 240;
 
     private ArmorHud() {}
 
@@ -43,11 +47,27 @@ public final class ArmorHud {
         for (Piece piece : Piece.values()) {
             PreviewDrawing
                 .setImitation(piece.element, (screenWidth, screenHeight) -> draw(piece, screenWidth, screenHeight));
+            PreviewDrawing.setImitation(
+                piece.durability,
+                (screenWidth, screenHeight) -> drawDurability(piece, screenWidth, screenHeight, true));
             HudRegistry.register(piece.element);
+            HudRegistry.register(piece.durability);
             if (piece != Piece.HELMET) {
                 HudLayout.attachByDefault(piece.element, Piece.HELMET.element);
             }
+            HudLayout.attachByDefault(piece.durability, piece.element);
+            HudLayout.sizeByDefault(piece.durability, -1);
         }
+    }
+
+    /** The durability text elements, helmet first. */
+    static HudElement[] getDurabilityElements() {
+        Piece[] pieces = Piece.values();
+        HudElement[] elements = new HudElement[pieces.length];
+        for (int i = 0; i < pieces.length; i++) {
+            elements[i] = pieces[i].durability;
+        }
+        return elements;
     }
 
     @SubscribeEvent
@@ -59,6 +79,7 @@ public final class ArmorHud {
         int screenHeight = event.resolution.getScaledHeight();
         for (Piece piece : Piece.values()) {
             HudRegistry.render(piece.element, () -> draw(piece, screenWidth, screenHeight));
+            HudRegistry.render(piece.durability, () -> drawDurability(piece, screenWidth, screenHeight, false));
         }
     }
 
@@ -100,6 +121,41 @@ public final class ArmorHud {
         } else if (DashboardConfig.armorEmptyIcon) {
             PreviewDrawing.drawItemIcon(ItemArmor.func_94602_b(piece.armorType), itemX, itemY);
         }
+    }
+
+    /** Centered above its slot, as wide as the text. */
+    private static HudBounds getDurabilityBounds(Piece piece, int screenWidth, int screenHeight) {
+        HudBounds slot = getDefaultBounds(piece.armorType, screenWidth, screenHeight);
+        int width = Math.max(1, Minecraft.getMinecraft().fontRenderer.getStringWidth(getDurabilityText(piece, true)));
+        return new HudBounds(slot.x + (slot.width - width) / 2, slot.y - TEXT_GAP - TEXT_HEIGHT, width, TEXT_HEIGHT);
+    }
+
+    private static void drawDurability(Piece piece, int screenWidth, int screenHeight, boolean preview) {
+        String text = getDurabilityText(piece, preview);
+        if (text != null) {
+            HudBounds bounds = getDurabilityBounds(piece, screenWidth, screenHeight);
+            Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(text, bounds.x, bounds.y, 0xFFFFFF);
+        }
+    }
+
+    /** Null for an empty slot or armor without durability, unless the sample is wanted then. */
+    private static String getDurabilityText(Piece piece, boolean sampleIfNone) {
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        ItemStack stack = player != null ? player.inventory.armorInventory[piece.inventorySlot] : null;
+        if (stack != null && stack.isItemStackDamageable()) {
+            int max = stack.getMaxDamage();
+            return formatDurability(max - stack.getItemDamage(), max);
+        }
+        return sampleIfNone ? getSampleDurability() : null;
+    }
+
+    static String getSampleDurability() {
+        return formatDurability(SAMPLE_CURRENT, SAMPLE_MAX);
+    }
+
+    private static String formatDurability(int current, int max) {
+        return DashboardConfig.armorDurabilityStyle
+            .format(String.valueOf(current), String.valueOf(max), String.valueOf(Math.round(current * 100f / max)));
     }
 
     /** Which sides another shown armor slot is joined to, from where they are placed. */
@@ -170,6 +226,7 @@ public final class ArmorHud {
         BOOTS("boots", 0, 3);
 
         private final HudElement element;
+        private final HudElement durability;
         private final int inventorySlot;
         private final int armorType;
 
@@ -185,6 +242,11 @@ public final class ArmorHud {
                         "dashboard.element.armor.description",
                         HudEditorKeybind.SNAP.getKeyDescription(),
                         HudEditorKeybind.ATTACH.getKeyDescription());
+            durability = new HudElement(
+                "dashboard:armor_" + name + "_durability",
+                "dashboard.element.armor." + name + "_durability",
+                (screenWidth, screenHeight) -> getDurabilityBounds(this, screenWidth, screenHeight))
+                    .setHiddenByDefault();
         }
     }
 }

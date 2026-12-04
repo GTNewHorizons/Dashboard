@@ -3,6 +3,7 @@ package com.gtnewhorizons.dashboard;
 import com.gtnewhorizon.gtnhlib.config.Config;
 import com.gtnewhorizons.dashboard.client.Crosshairs;
 import com.gtnewhorizons.dashboard.client.HotbarNumbers;
+import com.gtnewhorizons.dashboard.client.NumberStyle;
 import com.gtnewhorizons.dashboard.client.ScreenOverlays;
 import com.gtnewhorizons.dashboard.client.StatusEffects;
 
@@ -286,4 +287,9 @@ public class DashboardConfig {
     @Config.LangKey("dashboard.config.editor.armor_damage_bar")
     @Config.DefaultBoolean(true)
     public static boolean armorDamageBar;
+
+    @Config.Comment("How the armor durability text is written")
+    @Config.LangKey("dashboard.config.editor.armor_durability_style")
+    @Config.DefaultEnum("PERCENT")
+    public static NumberStyle armorDurabilityStyle;
 }

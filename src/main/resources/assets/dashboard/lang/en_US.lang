@@ -140,6 +140,10 @@ dashboard.element.armor.helmet=Armor: Helmet
 dashboard.element.armor.chestplate=Armor: Chestplate
 dashboard.element.armor.leggings=Armor: Leggings
 dashboard.element.armor.boots=Armor: Boots
+dashboard.element.armor.helmet_durability=Armor: Helmet Durability
+dashboard.element.armor.chestplate_durability=Armor: Chestplate Durability
+dashboard.element.armor.leggings_durability=Armor: Leggings Durability
+dashboard.element.armor.boots_durability=Armor: Boots Durability
 dashboard.element.armor.description=\nArmor slots placed right next to each other join into one strip.\n§6Hold [%s]§7 while dragging to snap it into place.\n§6[%s]§7 to attach it to another piece, so they move together.\nHidden by default.
 
 ## Item Pickups (added by Dashboard)
@@ -479,6 +483,13 @@ dashboard.armor.empty_icon=Empty Slot Icon
 dashboard.armor.empty_icon.tooltip=The outline of the missing piece, in slots without armor
 dashboard.armor.damage_bar=Damage Bar
 dashboard.armor.damage_bar.tooltip=The small bar under damaged armor, like in the inventory
+dashboard.armor.durability_style=Durability
+dashboard.armor.durability_style.tooltip=How the durability text is written
+dashboard.armor.helmet_durability=Helmet Durability
+dashboard.armor.chestplate_durability=Chestplate Durability
+dashboard.armor.leggings_durability=Leggings Durability
+dashboard.armor.boots_durability=Boots Durability
+dashboard.armor.durability.tooltip=Shows how much durability this piece has left
 
 # Hotbar section
 dashboard.hotbar.numbers=Slot Numbers
@@ -683,6 +694,8 @@ dashboard.config.editor.armor_empty_icon=Armor Empty Slot Icon
 dashboard.config.editor.armor_empty_icon.tooltip=Show the empty slot icon in armor slots without armor
 dashboard.config.editor.armor_damage_bar=Armor Damage Bar
 dashboard.config.editor.armor_damage_bar.tooltip=Show the durability bar under damaged armor
+dashboard.config.editor.armor_durability_style=Armor Durability Style
+dashboard.config.editor.armor_durability_style.tooltip=How the armor durability text is written
 dashboard.config.editor.status_effect_sort_by_time=Sort Status Effects by Time
 dashboard.config.editor.status_effect_sort_by_time.tooltip=Sort status effects by time left instead of the order they were added
 dashboard.config.editor.status_effect_sort_by_level=Sort Status Effects by Level

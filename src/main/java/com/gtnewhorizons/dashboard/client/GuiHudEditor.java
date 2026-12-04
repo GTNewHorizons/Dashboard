@@ -1286,7 +1286,7 @@ public class GuiHudEditor extends GuiScreen {
     /** The size, the see-through background, or without a modifier key the position. */
     private static void reset(HudElement element) {
         if (HudEditorKeybind.isHeld(HudEditorKeybind.SIZE_MODIFIER)) {
-            HudLayout.setSizeStep(element, 0);
+            HudLayout.resetSizeStep(element);
         } else if (HudEditorKeybind.isHeld(HudEditorKeybind.OPACITY_MODIFIER)) {
             if (!ElementOpacity.isAllowed(element)) {
                 return;
