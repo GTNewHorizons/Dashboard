@@ -76,6 +76,7 @@ dashboard.editor.help_tooltip.opacity=§6[%s]+scroll§7 to make the background s
 dashboard.editor.help_tooltip.reset_opacity=§6[%s]+[%s]§7 to reset the see-through background
 dashboard.editor.help_tooltip.lock=§6[%s]§7 to lock, so it can not be changed by accident
 dashboard.editor.help_tooltip.attach=§6[%s]§7, then click another element to make it follow that one (§6[%s]§7 again to detach)
+dashboard.editor.help_tooltip.snap=§6Drag§7 while holding §6[%s]§7 to snap to other elements
 dashboard.editor.help_tooltip.avoid=§6[%s]§7, then click another element to make room for it (§6[%s]§7 again to stop)
 dashboard.editor.help_tooltip.avoid_direction=§6[%s]§7 to pick which way it makes room
 dashboard.editor.help_tooltip.menu=Drag this menu to move it, or press §6[%s]§7 to hide it

@@ -443,6 +443,7 @@ public class GuiHudEditor extends GuiScreen {
         lines.add(helpLine("lock", HudEditorKeybind.getKeyName(HudEditorKeybind.LOCK)));
         String attach = HudEditorKeybind.getKeyName(HudEditorKeybind.ATTACH);
         lines.add(helpLine("attach", attach, attach));
+        lines.add(helpLine("snap", HudEditorKeybind.getKeyName(HudEditorKeybind.SNAP)));
         String avoid = HudEditorKeybind.getKeyName(HudEditorKeybind.AVOID);
         lines.add(helpLine("avoid", avoid, avoid));
         lines.add(helpLine("avoid_direction", HudEditorKeybind.getKeyName(HudEditorKeybind.AVOID_DIRECTION)));

@@ -42,6 +42,7 @@ Hover over an element, then:
 | Reset the see-through background | **Ctrl + R**                                           |
 | Lock it, so it can't be changed by accident | **L** (again to unlock)                     |
 | Attach it to another element   | **A**, then click the other element (**A** again to detach) |
+| Snap it to other elements      | Hold **S** while dragging                                |
 | Make room for another element  | **V**, then click the other element (**V** again to stop) |
 | Pick which way it makes room   | **B** (Down, Up, Right, Left, then back to automatic)    |
 | Zoom into an image             | **Scroll**, **middle-drag** to move around, **middle-click** to reset |
@@ -61,6 +62,12 @@ hotbar goes. Drag it to change how far from the other element it sits, it stays 
 
 The XP level number is attached to the XP bar from the start. Detach it with **A** if you want to place it on its own,
 **R** attaches it again.
+
+### Snapping
+
+While you drag an element, it snaps to the screen edges and the middle of the screen (hold **Shift** to stop that).
+Hold **S** to also snap it to other elements: it lines up with their edges or middles, or sits right next to them. A
+line shows which element it snapped to.
 
 ### Avoid Overlap
 
