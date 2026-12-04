@@ -33,8 +33,11 @@ final class ScoreboardSection extends CustomizeSection {
 
     private void updateButtons() {
         String numbers = DashboardConfig.scoreboardNumbers ? "shown" : "hidden";
-        numbersButton.displayString = StatCollector.translateToLocal("dashboard.scoreboard.numbers") + ": "
-            + StatCollector.translateToLocal("dashboard.customize." + numbers);
+        ButtonFit.setLabel(
+            numbersButton,
+            StatCollector.translateToLocal("dashboard.scoreboard.numbers") + ": "
+                + StatCollector.translateToLocal("dashboard.customize." + numbers),
+            false);
         resetButton.enabled = !DashboardConfig.scoreboardNumbers;
     }
 

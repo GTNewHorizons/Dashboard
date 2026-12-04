@@ -42,7 +42,9 @@ final class GuiHelpers {
     }
 
     static GuiButton button(int id, int x, int width, String label) {
-        return new GuiButton(id, x, 0, width, BUTTON_HEIGHT, label);
+        GuiButton button = new GuiButton(id, x, 0, width, BUTTON_HEIGHT, "");
+        ButtonFit.setLabel(button, label, false);
+        return button;
     }
 
     static IconButton iconButton(int id, int x, int width, int icon) {
@@ -121,6 +123,21 @@ final class GuiHelpers {
     /** The full text as a tooltip, for text that had to be cut to fit. Null when nothing was cut. */
     static List<String> getCutTooltip(String shown, String full) {
         return shown.equals(full) ? null : Collections.singletonList(full);
+    }
+
+    /** Only draws inside this box, in GUI pixels, until {@link #endClip}. */
+    static void startClip(int x, int y, int clipWidth, int clipHeight) {
+        int scale = HudLayout.getGameGuiScale();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(
+            x * scale,
+            Minecraft.getMinecraft().displayHeight - (y + clipHeight) * scale,
+            clipWidth * scale,
+            clipHeight * scale);
+    }
+
+    static void endClip() {
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
     }
 
     /** Vanilla's button click, for clicks that are not on a button. */

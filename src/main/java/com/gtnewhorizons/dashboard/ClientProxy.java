@@ -13,6 +13,7 @@ import com.gtnewhorizons.dashboard.client.InventoryHud;
 import com.gtnewhorizons.dashboard.client.PickupFeed;
 import com.gtnewhorizons.dashboard.client.StatusEffects;
 import com.gtnewhorizons.dashboard.client.VanillaHudElements;
+import com.gtnewhorizons.dashboard.client.infotext.InfoText;
 import com.gtnewhorizons.dashboard.compat.Mods;
 
 import cpw.mods.fml.common.event.FMLInitializationEvent;
@@ -41,6 +42,7 @@ public class ClientProxy extends CommonProxy {
         StatusEffects.register();
         InventoryHud.register();
         PickupFeed.register();
+        InfoText.register();
         IReloadableResourceManager resources = (IReloadableResourceManager) Minecraft.getMinecraft()
             .getResourceManager();
         resources.registerReloadListener(BarThemes::load);

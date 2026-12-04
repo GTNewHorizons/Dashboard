@@ -28,6 +28,8 @@ import com.gtnewhorizons.dashboard.api.AvoidSide;
 import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
+import com.gtnewhorizons.dashboard.client.infotext.InfoText;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -526,6 +528,61 @@ public final class HudLayout {
     /** From 1 to {@link #LAYOUT_COUNT}. */
     public static int getActiveLayout() {
         return MathHelper.clamp_int(DashboardOtherConfig.activeLayout, 1, LAYOUT_COUNT);
+    }
+
+    /** The Info Text blocks of the active layout, by element id. */
+    public static Map<String, InfoTextBlock> getInfoTextBlocks() {
+        Map<String, InfoTextBlock> blocks = new LinkedHashMap<>();
+        for (Map.Entry<String, HudElementState> entry : getStates().entrySet()) {
+            if (entry.getValue().infoText != null) {
+                blocks.put(entry.getKey(), entry.getValue().infoText);
+            }
+        }
+        return blocks;
+    }
+
+    /** A new empty Info Text block in the active layout, numbered with the first free id. */
+    public static String addInfoTextBlock() {
+        int number = 1;
+        while (getStates().containsKey(InfoText.ID_PREFIX + number)) {
+            number++;
+        }
+        String id = InfoText.ID_PREFIX + number;
+        HudElementState state = new HudElementState();
+        state.infoText = new InfoTextBlock();
+        getStates().put(id, state);
+        markChanged();
+        return id;
+    }
+
+    /** Removes the block, detaches elements attached to it and takes it out of avoid lists. */
+    public static void removeInfoTextBlock(String id) {
+        ScaledResolution screen = getResolution();
+        for (Map.Entry<String, HudElementState> entry : new ArrayList<>(getStates().entrySet())) {
+            HudElementState state = entry.getValue();
+            if (id.equals(state.attachedTo)) {
+                HudElement element = HudRegistry.getElement(entry.getKey());
+                if (element != null) {
+                    detach(element, screen.getScaledWidth(), screen.getScaledHeight());
+                } else {
+                    state.attachedTo = null;
+                    state.moved = false;
+                }
+            }
+            if (state.avoid != null) {
+                state.avoid = Arrays.stream(state.avoid)
+                    .filter(avoided -> !avoided.equals(id))
+                    .toArray(String[]::new);
+            }
+        }
+        getStates().remove(id);
+        markChanged();
+    }
+
+    /** For changes made to the saved objects directly, like an Info Text block's lines. */
+    public static void markChanged() {
+        changed = true;
+        HudRegistry.notifyLayoutChanged();
     }
 
     /** Cycles to the next layout. */

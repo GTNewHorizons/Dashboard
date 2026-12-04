@@ -1,6 +1,7 @@
 package com.gtnewhorizons.dashboard.client;
 
 import com.gtnewhorizons.dashboard.api.AvoidSide;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
 
 /**
  * What the player changed about one HUD element. Saved as JSON.
@@ -45,6 +46,7 @@ public class HudElementState {
     public boolean detached;
     public String[] avoid;
     public AvoidSide avoidFirstSide;
+    public InfoTextBlock infoText;
 
     boolean isDefault() {
         return visible == null && !moved
@@ -61,6 +63,7 @@ public class HudElementState {
             && opacity == null
             && !locked
             && avoid == null
-            && avoidFirstSide == null;
+            && avoidFirstSide == null
+            && infoText == null;
     }
 }

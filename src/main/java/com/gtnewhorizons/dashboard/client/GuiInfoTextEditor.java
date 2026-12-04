@@ -1,0 +1,701 @@
+package com.gtnewhorizons.dashboard.client;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.util.StatCollector;
+
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
+import com.gtnewhorizons.dashboard.client.infotext.InfoText;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/**
+ * Writes the active layout's Info Text: blocks on the left, the chosen block's lines on the right, its preview below.
+ */
+@SideOnly(Side.CLIENT)
+public class GuiInfoTextEditor extends GuiScreen {
+
+    private static final int BUTTON_DONE = 0;
+    private static final int BUTTON_NEW_BLOCK = 1;
+    private static final int BUTTON_REMOVE_BLOCK = 2;
+    private static final int BUTTON_ALIGN = 3;
+    private static final int BUTTON_ADD_LINE = 4;
+    private static final int BUTTON_RENAME = 5;
+    /** Plus the panel's place in {@link Panel}. */
+    private static final int BUTTON_PANEL = 50;
+    /** Plus the block's place in the list. */
+    private static final int BUTTON_BLOCK = 100;
+    /** Plus the line's index times 3, plus one of the line actions. */
+    private static final int BUTTON_LINE = 1000;
+    private static final int LINE_UP = 0;
+    private static final int LINE_DOWN = 1;
+    private static final int LINE_REMOVE = 2;
+    private static final int TITLE_Y = 8;
+    private static final int TOP = 28;
+    private static final int MARGIN = 10;
+    private static final int GAP = 6;
+    private static final int ROW_HEIGHT = GuiHelpers.BUTTON_HEIGHT + 3;
+    private static final int BLOCK_LIST_WIDTH = 110;
+    private static final int ALIGN_WIDTH = 80;
+    private static final int SMALL_BUTTON = 20;
+    private static final int PREVIEW_PADDING = 4;
+    private static final int BOTTOM_HEIGHT = 30;
+    private static final int BOTTOM_BUTTON_WIDTH = 100;
+    // Limits
+    private static final int MAX_LENGTH = 1000;
+    private static final int MAX_NAME_LENGTH = 32;
+    private static final int MAX_LINES = 100;
+    private static final int MAX_BLOCKS = 20;
+    private static final Panel[] PANELS = Panel.values();
+
+    private final GuiScreen parent;
+    private final List<GuiTextField> lineFields = new ArrayList<>();
+    private Map<String, InfoTextBlock> blocks;
+    private List<String> blockIds = new ArrayList<>();
+    private String selectedId;
+    /** Only while renaming, in place of the block's title. */
+    private GuiTextField nameField;
+    private boolean renaming;
+    private String shownTitle;
+    private final Scrollbar blocksScrollbar = new Scrollbar();
+    private final Scrollbar linesScrollbar = new Scrollbar();
+    private int shownFirstBlock;
+    private int shownFirstLine;
+    private boolean showSelectedBlock;
+    private int rightX;
+    private int rightWidth;
+    private int separatorX;
+    private int previewTop;
+    private int previewLines;
+    private int previewWidth;
+    /** Null while closed, then the preview takes the whole width. */
+    private Panel openPanel = Panel.TAGS;
+    private InfoTextTagsBox tagsBox;
+    private InfoTextPresetsBox presetsBox;
+    private int focusLine = -1;
+    private boolean rebuildNeeded;
+
+    public GuiInfoTextEditor(GuiScreen parent) {
+        this.parent = parent;
+    }
+
+    @Override
+    public void initGui() {
+        Keyboard.enableRepeatEvents(true);
+        int keptLine = focusLine >= 0 ? focusLine : getFocusedLine();
+        String typedName = nameField != null ? nameField.getText() : null;
+        buttonList.clear();
+        lineFields.clear();
+        nameField = null;
+        blocks = HudLayout.getInfoTextBlocks();
+        if (selectedId == null || !blocks.containsKey(selectedId)) {
+            selectedId = blocks.isEmpty() ? null
+                : blocks.keySet()
+                    .iterator()
+                    .next();
+        }
+
+        // The two block buttons stay at the bottom, the list grows down towards them, then scrolls
+        int removeBlockY = height - BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
+        int newBlockY = removeBlockY - ROW_HEIGHT;
+        int roomForBlocks = newBlockY - GAP - TOP + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
+        int visibleBlocks = Math.min(blocks.size(), Math.max(1, roomForBlocks / ROW_HEIGHT));
+        blocksScrollbar.place(
+            MARGIN + BLOCK_LIST_WIDTH - Scrollbar.WIDTH,
+            TOP,
+            visibleBlocks * ROW_HEIGHT - (ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT),
+            blocks.size(),
+            visibleBlocks);
+        blockIds = new ArrayList<>(blocks.keySet());
+        if (showSelectedBlock) {
+            blocksScrollbar.scrollTo(blockIds.indexOf(selectedId));
+            showSelectedBlock = false;
+        }
+        shownFirstBlock = blocksScrollbar.getFirst();
+        int blockWidth = BLOCK_LIST_WIDTH - (blocksScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
+        int y = TOP;
+        for (int index = shownFirstBlock; index < shownFirstBlock + visibleBlocks; index++) {
+            String id = blockIds.get(index);
+            GuiButton button = GuiHelpers.button(BUTTON_BLOCK + index, MARGIN, blockWidth, getBlockName(id));
+            button.yPosition = y;
+            button.enabled = !id.equals(selectedId);
+            buttonList.add(button);
+            y += ROW_HEIGHT;
+        }
+        addButton(BUTTON_NEW_BLOCK, MARGIN, newBlockY, BLOCK_LIST_WIDTH, translate("new_block")).enabled = blocks.size()
+            < MAX_BLOCKS;
+        addButton(
+            BUTTON_REMOVE_BLOCK,
+            MARGIN,
+            removeBlockY,
+            BLOCK_LIST_WIDTH,
+            translate("remove_block")).enabled = selectedId != null;
+        String done = StatCollector.translateToLocal("dashboard.editor.button.done");
+        int doneWidth = ButtonFit.getWidth(done, BOTTOM_BUTTON_WIDTH);
+        addButton(
+            BUTTON_DONE,
+            width / 2 - doneWidth / 2,
+            height - BOTTOM_HEIGHT + (BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT) / 2,
+            doneWidth,
+            done);
+
+        rightX = MARGIN + BLOCK_LIST_WIDTH + GAP * 2;
+        rightWidth = width - rightX - MARGIN;
+        InfoTextBlock block = getSelected();
+        if (block == null) {
+            renaming = false;
+            linesScrollbar.place(0, 0, 0, 0, 0);
+            shownFirstLine = 0;
+            return;
+        }
+        int addLineX = rightX + rightWidth - SMALL_BUTTON;
+        separatorX = addLineX - GAP - 1;
+        int alignWidth = ButtonFit.getWidth(
+            ALIGN_WIDTH,
+            Arrays.stream(InfoTextBlock.Alignment.values())
+                .map(GuiInfoTextEditor::getAlignLabel)
+                .toArray(String[]::new));
+        int alignX = separatorX - GAP - alignWidth;
+        int renameX = alignX - GAP - SMALL_BUTTON;
+        int titleWidth = renameX - GAP - rightX;
+        shownTitle = GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth);
+        if (renaming) {
+            nameField = textField(
+                rightX,
+                TOP,
+                titleWidth,
+                typedName != null ? typedName : InfoText.getName(selectedId, block));
+            nameField.setMaxStringLength(MAX_NAME_LENGTH);
+            nameField.setFocused(true);
+        }
+        addIconButton(BUTTON_RENAME, renameX, TOP, Icons.RENAME);
+        addButton(BUTTON_ALIGN, alignX, TOP, alignWidth, getAlignLabel(block.alignment));
+        addIconButton(BUTTON_ADD_LINE, addLineX, TOP, Icons.ADD_LINE).enabled = canAddLine(block);
+
+        // The editing half on top. Below, the preview, sharing the width with the open panel. The preview starts at
+        // the same line, so one scrollbar moves both
+        int middle = TOP + (height - BOTTOM_HEIGHT - TOP) / 2;
+        int linesTop = TOP + ROW_HEIGHT + GAP;
+        int roomForRows = middle - linesTop + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
+        int visibleRows = Math.min(block.lines.size(), Math.max(1, roomForRows / ROW_HEIGHT));
+        int panelRowY = middle + GAP;
+        addPanelTabs(panelRowY);
+        previewTop = panelRowY + ROW_HEIGHT;
+        previewWidth = openPanel == null ? rightWidth : (rightWidth - GAP) / 2;
+        if (tagsBox == null) {
+            tagsBox = new InfoTextTagsBox(fontRendererObj, this::insertTag);
+            presetsBox = new InfoTextPresetsBox(fontRendererObj, this::insertPreset);
+        }
+        InfoTextListBox<?> box = getOpenBox();
+        if (box != null) {
+            int panelX = getPanelX();
+            box.place(panelX, previewTop, rightX + rightWidth - panelX, height - BOTTOM_HEIGHT - previewTop);
+        }
+        int roomForPreview = height - BOTTOM_HEIGHT - previewTop - PREVIEW_PADDING * 2 + 1;
+        previewLines = Math.max(1, roomForPreview / InfoText.LINE_HEIGHT);
+        linesScrollbar.place(
+            rightX + rightWidth - Scrollbar.WIDTH,
+            linesTop,
+            visibleRows * ROW_HEIGHT - (ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT),
+            block.lines.size(),
+            visibleRows);
+        if (focusLine >= 0) {
+            linesScrollbar.scrollTo(focusLine);
+        }
+        shownFirstLine = linesScrollbar.getFirst();
+
+        int fieldWidth = rightWidth - (SMALL_BUTTON + 2) * 3 - (linesScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
+        y = linesTop;
+        for (int line = shownFirstLine; line < shownFirstLine + visibleRows; line++) {
+            GuiTextField field = textField(rightX, y, fieldWidth, block.lines.get(line));
+            field.setFocused(line == keptLine);
+            lineFields.add(field);
+            int buttonX = rightX + fieldWidth + 2;
+            int lineId = BUTTON_LINE + line * 3;
+            addIconButton(lineId + LINE_UP, buttonX, y, Icons.ARROW_UP).enabled = line > 0;
+            addIconButton(lineId + LINE_DOWN, buttonX + SMALL_BUTTON + 2, y, Icons.ARROW_DOWN).enabled = line
+                < block.lines.size() - 1;
+            addIconButton(lineId + LINE_REMOVE, buttonX + (SMALL_BUTTON + 2) * 2, y, Icons.REMOVE);
+            y += ROW_HEIGHT;
+        }
+        focusLine = -1;
+    }
+
+    /** Places the tabs right-aligned in a row, the open one greyed. */
+    private void addPanelTabs(int y) {
+        int x = rightX + rightWidth;
+        for (int i = PANELS.length - 1; i >= 0; i--) {
+            String label = PANELS[i].getLabel();
+            int tabWidth = ButtonFit.getWidth(label, 0);
+            x -= tabWidth;
+            ToggleButton tab = new ToggleButton(BUTTON_PANEL + i, tabWidth, label);
+            tab.xPosition = x;
+            tab.yPosition = y;
+            tab.setOn(PANELS[i] != openPanel);
+            buttonList.add(tab);
+            x -= 2;
+        }
+    }
+
+    private int getFocusedLine() {
+        for (int i = 0; i < lineFields.size(); i++) {
+            if (lineFields.get(i)
+                .isFocused()) {
+                return shownFirstLine + i;
+            }
+        }
+        return -1;
+    }
+
+    private IconButton addIconButton(int id, int x, int y, int icon) {
+        IconButton button = GuiHelpers.iconButton(id, x, SMALL_BUTTON, icon);
+        button.yPosition = y;
+        buttonList.add(button);
+        return button;
+    }
+
+    private GuiButton addButton(int id, int x, int y, int buttonWidth, String label) {
+        GuiButton button = GuiHelpers.button(id, x, buttonWidth, label);
+        button.yPosition = y;
+        buttonList.add(button);
+        return button;
+    }
+
+    private GuiTextField textField(int x, int y, int fieldWidth, String text) {
+        GuiTextField field = new GuiTextField(fontRendererObj, x, y, fieldWidth, GuiHelpers.BUTTON_HEIGHT);
+        field.setMaxStringLength(MAX_LENGTH);
+        field.setText(text);
+        return field;
+    }
+
+    private String getBlockName(String id) {
+        return InfoText.getName(id, blocks.get(id));
+    }
+
+    private static boolean canAddLine(InfoTextBlock block) {
+        return block.lines.size() < MAX_LINES;
+    }
+
+    private InfoTextBlock getSelected() {
+        return selectedId != null ? blocks.get(selectedId) : null;
+    }
+
+    private static String translate(String key) {
+        return StatCollector.translateToLocal("dashboard.info_text." + key);
+    }
+
+    private static String getAlignLabel(InfoTextBlock.Alignment alignment) {
+        return translate("align") + ": "
+            + translate(
+                "align." + alignment.name()
+                    .toLowerCase(Locale.ROOT));
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) {
+        InfoTextBlock block = getSelected();
+        // Saved first, so Done keeps the name and switching blocks mid-rename can not rename the next block
+        boolean wasRenaming = renaming;
+        finishRename(true);
+        if (button.id == BUTTON_DONE) {
+            close();
+            return;
+        }
+        if (button.id == BUTTON_RENAME) {
+            renaming = !wasRenaming;
+        } else if (getPanel(button) != null) {
+            Panel clicked = getPanel(button);
+            openPanel = clicked == openPanel ? null : clicked;
+        } else if (button.id == BUTTON_NEW_BLOCK && blocks.size() < MAX_BLOCKS) {
+            selectedId = HudLayout.addInfoTextBlock();
+            showSelectedBlock = true;
+            InfoTextBlock added = HudLayout.getInfoTextBlocks()
+                .get(selectedId);
+            added.name = StatCollector.translateToLocalFormatted(
+                "dashboard.info_text.block_name",
+                selectedId.substring(InfoText.ID_PREFIX.length()));
+            linesScrollbar.scrollToTop();
+        } else if (button.id == BUTTON_REMOVE_BLOCK && selectedId != null) {
+            HudLayout.removeInfoTextBlock(selectedId);
+            selectedId = null;
+        } else if (button.id >= BUTTON_LINE && block != null) {
+            int line = (button.id - BUTTON_LINE) / 3;
+            switch ((button.id - BUTTON_LINE) % 3) {
+                case LINE_UP -> Collections.swap(block.lines, line, line - 1);
+                case LINE_DOWN -> Collections.swap(block.lines, line, line + 1);
+                default -> block.lines.remove(line);
+            }
+            HudLayout.markChanged();
+        } else if (button.id >= BUTTON_BLOCK) {
+            selectedId = blockIds.get(button.id - BUTTON_BLOCK);
+            linesScrollbar.scrollToTop();
+        } else if (button.id == BUTTON_ALIGN && block != null) {
+            InfoTextBlock.Alignment[] alignments = InfoTextBlock.Alignment.values();
+            block.alignment = alignments[GuiHelpers
+                .wrap(block.alignment.ordinal() + GuiHelpers.getClickStep(), alignments.length)];
+            HudLayout.markChanged();
+        } else if (button.id == BUTTON_ADD_LINE && block != null && canAddLine(block)) {
+            block.lines.add("");
+            focusLine = block.lines.size() - 1;
+            HudLayout.markChanged();
+        }
+        // Rebuilt on the next frame, since the clicked button list is still being looped over
+        rebuildNeeded = true;
+    }
+
+    /** Ends renaming, keeping the typed name or going back to the old one. */
+    private void finishRename(boolean keep) {
+        if (!renaming) {
+            return;
+        }
+        InfoTextBlock block = getSelected();
+        if (keep && block != null && nameField != null) {
+            block.name = nameField.getText();
+            HudLayout.markChanged();
+        }
+        renaming = false;
+        rebuildNeeded = true;
+    }
+
+    /** Before each click and key. */
+    private void rebuildIfNeeded() {
+        if (rebuildNeeded || blocksScrollbar.getFirst() != shownFirstBlock
+            || linesScrollbar.getFirst() != shownFirstLine) {
+            rebuildNeeded = false;
+            initGui();
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        rebuildIfNeeded();
+        InfoTextListBox<?> box = getOpenBox();
+        if (box != null && box.click(mouseX, mouseY, mouseButton)) {
+            return;
+        }
+        if (mouseButton == 0) {
+            for (Scrollbar scrollbar : new Scrollbar[] { blocksScrollbar, linesScrollbar }) {
+                if (scrollbar.contains(mouseX, mouseY)) {
+                    scrollbar.grab(mouseX, mouseY);
+                    return;
+                }
+            }
+        }
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        if (renaming && nameField != null) {
+            nameField.mouseClicked(mouseX, mouseY, mouseButton);
+            if (!nameField.isFocused()) {
+                finishRename(true);
+            }
+        }
+        for (GuiTextField field : lineFields) {
+            field.mouseClicked(mouseX, mouseY, mouseButton);
+        }
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) {
+        rebuildIfNeeded();
+        if (renaming && nameField != null) {
+            if (keyCode == Keyboard.KEY_ESCAPE) {
+                finishRename(false);
+            } else if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
+                finishRename(true);
+            } else {
+                nameField.textboxKeyTyped(typedChar, keyCode);
+            }
+            return;
+        }
+        if (keyCode == Keyboard.KEY_ESCAPE) {
+            close();
+            return;
+        }
+        InfoTextBlock block = getSelected();
+        if (block == null) {
+            return;
+        }
+        for (int i = 0; i < lineFields.size(); i++) {
+            GuiTextField field = lineFields.get(i);
+            if (!field.isFocused()) {
+                continue;
+            }
+            int line = shownFirstLine + i;
+            // Enter starts a new line below, like in a text editor
+            if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
+                if (!canAddLine(block)) {
+                    return;
+                }
+                block.lines.add(line + 1, "");
+                focusLine = line + 1;
+                HudLayout.markChanged();
+                rebuildNeeded = true;
+            } else if (field.textboxKeyTyped(typedChar, keyCode)) {
+                block.lines.set(line, field.getText());
+                HudLayout.markChanged();
+            }
+            return;
+        }
+    }
+
+    /** Null when the button is not a panel tab. */
+    private static Panel getPanel(GuiButton button) {
+        int index = button.id - BUTTON_PANEL;
+        return index >= 0 && index < PANELS.length ? PANELS[index] : null;
+    }
+
+    private static boolean isBlockButton(GuiButton button) {
+        return button.id >= BUTTON_BLOCK && button.id < BUTTON_LINE;
+    }
+
+    @Override
+    public void handleMouseInput() {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel == 0) {
+            return;
+        }
+        int steps = wheel > 0 ? -1 : 1;
+        int mouseX = GuiHelpers.getEventMouseX(width);
+        InfoTextListBox<?> box = getOpenBox();
+        if (mouseX < rightX - GAP) {
+            blocksScrollbar.scroll(steps);
+        } else if (box != null && box.contains(mouseX, GuiHelpers.getEventMouseY(height))) {
+            box.scroll(steps);
+        } else {
+            linesScrollbar.scroll(steps);
+        }
+    }
+
+    @Override
+    public void updateScreen() {
+        if (renaming && nameField != null) {
+            nameField.updateCursorCounter();
+        }
+        for (GuiTextField field : lineFields) {
+            field.updateCursorCounter();
+        }
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        blocksScrollbar.updateDrag(mouseY);
+        linesScrollbar.updateDrag(mouseY);
+        rebuildIfNeeded();
+        drawDefaultBackground();
+        drawCenteredString(fontRendererObj, translate("title"), width / 2, TITLE_Y, ColorUtils.text.getColor());
+        int dividerX = rightX - GAP;
+        Gui.drawRect(dividerX, TOP, dividerX + 1, height - BOTTOM_HEIGHT, ColorUtils.sectionHeader.getColor());
+        blocksScrollbar.draw(mouseX, mouseY);
+
+        InfoTextBlock block = getSelected();
+        if (block == null) {
+            drawCenteredString(
+                fontRendererObj,
+                translate("empty"),
+                rightX + rightWidth / 2,
+                height / 2,
+                ColorUtils.textState.getColor());
+        } else {
+            if (renaming && nameField != null) {
+                nameField.drawTextBox();
+            } else {
+                fontRendererObj.drawString(
+                    shownTitle,
+                    rightX,
+                    GuiHelpers.getTextY(fontRendererObj, TOP),
+                    ColorUtils.text.getColor());
+            }
+            Gui.drawRect(
+                separatorX,
+                TOP,
+                separatorX + 1,
+                TOP + GuiHelpers.BUTTON_HEIGHT,
+                ColorUtils.sectionHeader.getColor());
+            for (GuiTextField field : lineFields) {
+                field.drawTextBox();
+            }
+            linesScrollbar.draw(mouseX, mouseY);
+            drawPreview(block);
+            drawPanel(mouseX, mouseY);
+        }
+        super.drawScreen(mouseX, mouseY, partialTicks);
+        List<String> tooltip = getButtonTooltip();
+        InfoTextListBox<?> box = getOpenBox();
+        if (tooltip == null && box != null) {
+            tooltip = box.getTooltip(mouseX, mouseY);
+        }
+        if (tooltip != null) {
+            drawHoveringText(tooltip, mouseX, mouseY, fontRendererObj);
+        }
+    }
+
+    /** Null when the hovered button has no tooltip. Uses the hover vanilla saved while drawing the buttons. */
+    private List<String> getButtonTooltip() {
+        for (Object object : buttonList) {
+            GuiButton button = (GuiButton) object;
+            if (!button.func_146115_a()) {
+                continue;
+            }
+            if (isBlockButton(button)) {
+                String id = blockIds.get(button.id - BUTTON_BLOCK);
+                return GuiHelpers.getCutTooltip(button.displayString, getBlockName(id));
+            }
+            if (button.id == BUTTON_RENAME) {
+                return GuiHelpers.getTooltip("dashboard.info_text.rename");
+            }
+            if (button.id == BUTTON_ADD_LINE) {
+                return GuiHelpers.getTooltip("dashboard.info_text.add_line");
+            }
+            if (getPanel(button) != null) {
+                String key = getPanel(button).getKey();
+                List<String> lines = new ArrayList<>();
+                lines.add(translate(key + ".tooltip"));
+                GuiHelpers.addGrayLines(lines, translate(key + ".tooltip.content"));
+                return lines;
+            }
+            if (button.id >= BUTTON_LINE) {
+                return GuiHelpers.getTooltip(switch ((button.id - BUTTON_LINE) % 3) {
+                    case LINE_UP -> "dashboard.info_text.line_up";
+                    case LINE_DOWN -> "dashboard.info_text.line_down";
+                    default -> "dashboard.info_text.line_remove";
+                });
+            }
+        }
+        return null;
+    }
+
+    /** Drawn by the same code as on the HUD, so it always looks the same. Shows the same lines as the text boxes. */
+    private void drawPreview(InfoTextBlock block) {
+        fontRendererObj.drawString(
+            translate("preview"),
+            rightX,
+            GuiHelpers.getTextY(fontRendererObj, previewTop - ROW_HEIGHT),
+            ColorUtils.textState.getColor());
+        Gui.drawRect(
+            rightX,
+            previewTop,
+            rightX + previewWidth,
+            height - BOTTOM_HEIGHT,
+            ColorUtils.barSettings.getColor());
+        int textTop = previewTop + PREVIEW_PADDING;
+        GuiHelpers.startClip(rightX, textTop, previewWidth, previewLines * InfoText.LINE_HEIGHT);
+        InfoText.draw(
+            block,
+            InfoText.measure(block, rightX + PREVIEW_PADDING, textTop - shownFirstLine * InfoText.LINE_HEIGHT));
+        GuiHelpers.endClip();
+    }
+
+    private void drawPanel(int mouseX, int mouseY) {
+        InfoTextListBox<?> box = getOpenBox();
+        if (box == null) {
+            return;
+        }
+        Gui.drawRect(
+            getPanelX(),
+            previewTop,
+            rightX + rightWidth,
+            height - BOTTOM_HEIGHT,
+            ColorUtils.barSettings.getColor());
+        box.draw(mouseX, mouseY);
+    }
+
+    private int getPanelX() {
+        return rightX + previewWidth + GAP;
+    }
+
+    /** Null while no panel is open, or no block is chosen to write in. */
+    private InfoTextListBox<?> getOpenBox() {
+        if (openPanel == null || tagsBox == null || getSelected() == null) {
+            return null;
+        }
+        return switch (openPanel) {
+            case TAGS -> tagsBox;
+            case PRESET_LINES -> presetsBox;
+        };
+    }
+
+    /** At the cursor of the line being typed in, or as a new line when none is. */
+    private void insertTag(String tag) {
+        InfoTextBlock block = getSelected();
+        for (int i = 0; i < lineFields.size(); i++) {
+            GuiTextField field = lineFields.get(i);
+            if (field.isFocused()) {
+                field.writeText(tag);
+                block.lines.set(shownFirstLine + i, field.getText());
+                HudLayout.markChanged();
+                return;
+            }
+        }
+        addLine(block, block.lines.size(), tag);
+    }
+
+    /** Fills the line being typed in when it is empty, or goes below it, or at the end when none is typed in. */
+    private void insertPreset(String preset) {
+        InfoTextBlock block = getSelected();
+        int line = getFocusedLine();
+        if (line >= 0 && block.lines.get(line)
+            .isEmpty()) {
+            block.lines.set(line, preset);
+            focusLine = line;
+            HudLayout.markChanged();
+            rebuildNeeded = true;
+        } else {
+            addLine(block, line >= 0 ? line + 1 : block.lines.size(), preset);
+        }
+    }
+
+    private void addLine(InfoTextBlock block, int index, String text) {
+        if (canAddLine(block)) {
+            block.lines.add(index, text);
+            focusLine = index;
+            HudLayout.markChanged();
+            rebuildNeeded = true;
+        }
+    }
+
+    /** The boxes below the lines, one per tab, only one open at a time. */
+    private enum Panel {
+
+        TAGS,
+        PRESET_LINES;
+
+        private String getKey() {
+            return "panel." + name().toLowerCase(Locale.ROOT);
+        }
+
+        private String getLabel() {
+            return translate(getKey());
+        }
+    }
+
+    private void close() {
+        finishRename(true);
+        HudLayout.save();
+        mc.displayGuiScreen(parent);
+    }
+
+    @Override
+    public void onGuiClosed() {
+        Keyboard.enableRepeatEvents(false);
+        finishRename(true);
+        HudLayout.save();
+    }
+
+    @Override
+    public boolean doesGuiPauseGame() {
+        return parent.doesGuiPauseGame();
+    }
+}

@@ -21,11 +21,15 @@ public final class Icons {
     public static final int PREVIEW = 0;
     public static final int ARROW_RIGHT = 1;
     public static final int ARROW_LEFT = 2;
-    public static final int RESET = 3;
-    public static final int REMOVE = 4;
-    public static final int HELD = 5;
-    public static final int HELP = 6;
-    public static final int MORE_SETTINGS = 7;
+    public static final int ARROW_UP = 3;
+    public static final int ARROW_DOWN = 4;
+    public static final int RESET = 5;
+    public static final int REMOVE = 6;
+    public static final int HELD = 7;
+    public static final int HELP = 8;
+    public static final int MORE_SETTINGS = 9;
+    public static final int ADD_LINE = 10;
+    public static final int RENAME = 11;
 
     public static final int SMALL_TICK_BOX = 0;
     public static final int SMALL_TICK_BOX_TICKED = 1;

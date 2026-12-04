@@ -70,7 +70,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             StatusEffects.MAX_PULSE_SECONDS / StatusEffects.PULSE_STEP_SECONDS,
             DashboardConfig.statusEffectPulseSeconds / StatusEffects.PULSE_STEP_SECONDS,
             this);
-        pulseSlider.displayString = getPulseLabel();
+        ButtonFit.setLabel(pulseSlider, getPulseLabel(), false);
         textGapSlider = addSlider(
             BUTTON_TEXT_GAP,
             leftX,
@@ -123,57 +123,57 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
     }
 
     private static void updateButton(GuiButton button) {
+        String label = null;
         if (button.id == BUTTON_TEXT_GAP) {
             button.enabled = DashboardConfig.statusEffectIcon && isTextShown();
         } else if (button.id == BUTTON_TEXT_OUTLINE) {
-            button.displayString = getName(button.id) + ": "
-                + GuiHelpers.getOnOff(DashboardConfig.statusEffectTextOutline);
+            label = getName(button.id) + ": " + GuiHelpers.getOnOff(DashboardConfig.statusEffectTextOutline);
             button.enabled = isTextShown();
         } else if (button.id == BUTTON_TEXT_SIZE) {
-            button.displayString = getName(button.id) + ": " + StatusEffects.getTextSize() + "%";
+            label = getName(button.id) + ": " + StatusEffects.getTextSize() + "%";
             button.enabled = isTextShown();
         } else if (button.id == BUTTON_STACK) {
             String stack = DashboardConfig.statusEffectHorizontal ? "horizontal" : "vertical";
-            button.displayString = getName(button.id) + ": "
+            label = getName(button.id) + ": "
                 + StatCollector.translateToLocal("dashboard.status_effects.stack." + stack);
         } else if (button.id == BUTTON_GROUP) {
-            button.displayString = getName(button.id) + ": " + GuiHelpers.getOnOff(DashboardConfig.statusEffectGroup);
+            label = getName(button.id) + ": " + GuiHelpers.getOnOff(DashboardConfig.statusEffectGroup);
         } else if (button.id == BUTTON_PERMANENT) {
             String permanent = DashboardConfig.statusEffectPermanent ? "show" : "hide";
-            button.displayString = getName(button.id) + ": "
+            label = getName(button.id) + ": "
                 + StatCollector.translateToLocal("dashboard.status_effects.permanent." + permanent);
         } else if (button.id == BUTTON_SORT) {
             String sort = SORT_NAMES[getSortIndex()];
-            button.displayString = getName(button.id) + ": "
-                + StatCollector.translateToLocal("dashboard.status_effects.sort." + sort);
+            label = getName(button.id) + ": " + StatCollector.translateToLocal("dashboard.status_effects.sort." + sort);
         } else if (button.id == BUTTON_LEVEL) {
-            button.displayString = getName(button.id) + ": "
+            label = getName(button.id) + ": "
                 + StatCollector.translateToLocal(
                     "dashboard.status_effects.level." + LEVEL_NAMES[DashboardConfig.statusEffectLevel]);
         } else if (button.id == BUTTON_LEVEL_CORNER) {
-            button.displayString = getName(button.id) + ": "
+            label = getName(button.id) + ": "
                 + StatCollector.translateToLocal(
                     "dashboard.status_effects.level_corner." + CORNER_NAMES[DashboardConfig.statusEffectLevelCorner]);
             button.enabled = StatusEffects.isLevelOnIcon();
         } else if (button.id == BUTTON_LEVEL_ONE) {
-            button.displayString = getName(button.id) + ": "
-                + GuiHelpers.getOnOff(DashboardConfig.statusEffectShowLevelOne);
+            label = getName(button.id) + ": " + GuiHelpers.getOnOff(DashboardConfig.statusEffectShowLevelOne);
             button.enabled = DashboardConfig.statusEffectLevel != StatusEffects.LEVEL_HIDDEN;
         } else if (button.id == BUTTON_LEVEL_OUTLINE) {
-            button.displayString = getName(button.id) + ": "
-                + GuiHelpers.getOnOff(DashboardConfig.statusEffectLevelOutline);
+            label = getName(button.id) + ": " + GuiHelpers.getOnOff(DashboardConfig.statusEffectLevelOutline);
             button.enabled = StatusEffects.isLevelOnIcon();
         } else if (button.id == BUTTON_LEVEL_SIZE) {
-            button.displayString = getName(button.id) + ": " + StatusEffects.getLevelSize() + "%";
+            label = getName(button.id) + ": " + StatusEffects.getLevelSize() + "%";
             button.enabled = StatusEffects.isLevelOnIcon();
         } else if (button.id == BUTTON_LEVEL_STYLE) {
             String style = DashboardConfig.statusEffectRomanLevel ? "roman" : "plain";
-            button.displayString = getName(button.id) + ": "
+            label = getName(button.id) + ": "
                 + StatCollector.translateToLocal("dashboard.status_effects.level_style." + style);
             button.enabled = DashboardConfig.statusEffectLevel != StatusEffects.LEVEL_HIDDEN;
         } else if (button.id >= BUTTON_BACKGROUND && button.id <= BUTTON_TIME) {
-            button.displayString = getName(button.id) + ": " + GuiHelpers.getOnOff(isOn(button.id));
+            label = getName(button.id) + ": " + GuiHelpers.getOnOff(isOn(button.id));
             button.enabled = !isLastShownPart(button.id);
+        }
+        if (label != null) {
+            ButtonFit.setLabel(button, label, false);
         }
     }
 
@@ -329,7 +329,7 @@ final class StatusEffectsSection extends CustomizeSection implements GuiSlider.I
             DashboardConfig.statusEffectTextGap = slider.getValueInt();
         } else {
             DashboardConfig.statusEffectPulseSeconds = slider.getValueInt() * StatusEffects.PULSE_STEP_SECONDS;
-            slider.displayString = getPulseLabel();
+            ButtonFit.setLabel(slider, getPulseLabel(), false);
         }
         changed = true;
         resetButton.enabled = !isDefault();
