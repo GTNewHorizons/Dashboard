@@ -1,0 +1,110 @@
+package com.gtnewhorizons.dashboard.client;
+
+import net.minecraft.client.gui.Gui;
+
+import com.gtnewhorizons.dashboard.api.HudBounds;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/**
+ * Snaps a dragged element to other elements: lining up their edges and centers, or sitting right next to them. Each
+ * axis takes the closest spot within the snap distance, or stays where it is, and remembers the line it lined up with.
+ */
+@SideOnly(Side.CLIENT)
+final class ElementSnap {
+
+    private final HudBounds moving;
+    private final int distance;
+    private int x;
+    private int y;
+    private int distanceX;
+    private int distanceY;
+    private int lineX;
+    private int lineY;
+    private HudBounds otherX;
+    private HudBounds otherY;
+
+    /** moving is where the element would be without snapping. */
+    ElementSnap(HudBounds moving, int distance) {
+        this.moving = moving;
+        this.distance = distance;
+        x = moving.x;
+        y = moving.y;
+        distanceX = distance + 1;
+        distanceY = distance + 1;
+    }
+
+    /**
+     * Side by side only counts when the elements are level with each other, so far away elements do not pull it over.
+     */
+    void consider(HudBounds other) {
+        boolean levelY = moving.y < other.getBottom() + distance && moving.getBottom() > other.y - distance;
+        boolean levelX = moving.x < other.getRight() + distance && moving.getRight() > other.x - distance;
+        considerX(other.x, other.x - 1, other);
+        considerX(other.getRight() - moving.width, other.getRight(), other);
+        considerX(other.x + (other.width - moving.width) / 2, other.x + other.width / 2, other);
+        if (levelY) {
+            considerX(other.getRight() + 1, other.getRight(), other);
+            considerX(other.x - moving.width - 1, other.x - 1, other);
+        }
+        considerY(other.y, other.y - 1, other);
+        considerY(other.getBottom() - moving.height, other.getBottom(), other);
+        considerY(other.y + (other.height - moving.height) / 2, other.y + other.height / 2, other);
+        if (levelX) {
+            considerY(other.getBottom() + 1, other.getBottom(), other);
+            considerY(other.y - moving.height - 1, other.y - 1, other);
+        }
+    }
+
+    private void considerX(int spot, int line, HudBounds other) {
+        int gap = Math.abs(moving.x - spot);
+        if (gap < distanceX) {
+            distanceX = gap;
+            x = spot;
+            lineX = line;
+            otherX = other;
+        }
+    }
+
+    private void considerY(int spot, int line, HudBounds other) {
+        int gap = Math.abs(moving.y - spot);
+        if (gap < distanceY) {
+            distanceY = gap;
+            y = spot;
+            lineY = line;
+            otherY = other;
+        }
+    }
+
+    int getX() {
+        return x;
+    }
+
+    int getY() {
+        return y;
+    }
+
+    boolean snappedX() {
+        return distanceX <= distance;
+    }
+
+    boolean snappedY() {
+        return distanceY <= distance;
+    }
+
+    /** A line along the edge it lined up with, from one element to the other, where an axis snapped. */
+    void drawGuides() {
+        int color = ColorUtils.avoidLine.getColor();
+        if (snappedX()) {
+            int top = Math.min(y, otherX.y) - 1;
+            int bottom = Math.max(y + moving.height, otherX.getBottom()) + 1;
+            Gui.drawRect(lineX, top, lineX + 1, bottom, color);
+        }
+        if (snappedY()) {
+            int left = Math.min(x, otherY.x) - 1;
+            int right = Math.max(x + moving.width, otherY.getRight()) + 1;
+            Gui.drawRect(left, lineY, right, lineY + 1, color);
+        }
+    }
+}

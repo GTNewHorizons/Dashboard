@@ -87,6 +87,7 @@ public class GuiHudEditor extends GuiScreen {
     private HudElement avoidingElement;
     private int grabOffsetX;
     private int grabOffsetY;
+    private ElementSnap elementSnap;
     /** How far the menu was dragged from its default spot. Not saved. */
     private int menuOffsetX;
     private int menuOffsetY;
@@ -318,6 +319,9 @@ public class GuiHudEditor extends GuiScreen {
 
         HudElement focused = hoveredInList != null ? hoveredInList : highlighted;
         drawElementBoxes(focused);
+        if (draggedElement != null && elementSnap != null) {
+            elementSnap.drawGuides();
+        }
         if (attachingElement != null) {
             drawLinkLine(attachingElement, mouseX, mouseY, ColorUtils.attachLine.getColor());
         } else if (avoidingElement != null) {
@@ -1040,11 +1044,39 @@ public class GuiHudEditor extends GuiScreen {
         HudBounds bounds = HudLayout.getBounds(draggedElement, width, height);
         int x = mouseX - grabOffsetX;
         int y = mouseY - grabOffsetY;
+        boolean snappedX = false;
+        boolean snappedY = false;
+        elementSnap = null;
+        if (HudEditorKeybind.isHeld(HudEditorKeybind.SNAP)) {
+            elementSnap = new ElementSnap(new HudBounds(x, y, bounds.width, bounds.height), SNAP_DISTANCE);
+            for (ElementBox box : boxes) {
+                if (!movesWithDragged(box.element)) {
+                    elementSnap.consider(box.bounds);
+                }
+            }
+            x = elementSnap.getX();
+            y = elementSnap.getY();
+            snappedX = elementSnap.snappedX();
+            snappedY = elementSnap.snappedY();
+        }
         if (!HudEditorKeybind.isHeld(HudEditorKeybind.FREE_MOVE_MODIFIER)) {
-            x = snap(x, bounds.width, width);
-            y = snap(y, bounds.height, height);
+            x = snappedX ? x : snap(x, bounds.width, width);
+            y = snappedY ? y : snap(y, bounds.height, height);
         }
         HudLayout.moveTo(draggedElement, x, y, width, height);
+    }
+
+    /** The dragged element itself, or one attached to it, directly or through others. */
+    private boolean movesWithDragged(HudElement element) {
+        HudElement follows = element;
+        // A chain without a loop is never longer than all boxes
+        for (int depth = 0; follows != null && depth <= boxes.size(); depth++) {
+            if (follows == draggedElement) {
+                return true;
+            }
+            follows = HudLayout.getAttachedTo(follows);
+        }
+        return false;
     }
 
     /**

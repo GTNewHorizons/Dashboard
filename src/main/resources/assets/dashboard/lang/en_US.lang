@@ -10,6 +10,7 @@ key.categories.dashboard_editor=Dashboard Editor
 key.dashboard.reset=Reset
 key.dashboard.lock=Lock
 key.dashboard.attach=Attach
+key.dashboard.snap=Snap to Elements (hold)
 key.dashboard.avoid=Choose What to Avoid
 key.dashboard.avoid_direction=Change Avoid Direction
 key.dashboard.hide_menu=Hide Editor Menu

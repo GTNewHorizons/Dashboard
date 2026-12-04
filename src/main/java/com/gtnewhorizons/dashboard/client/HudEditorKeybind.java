@@ -51,6 +51,11 @@ public final class HudEditorKeybind {
         Keyboard.KEY_A,
         "key.categories.dashboard_editor");
 
+    public static final KeyBinding SNAP = new KeyBinding(
+        "key.dashboard.snap",
+        Keyboard.KEY_S,
+        "key.categories.dashboard_editor");
+
     public static final KeyBinding AVOID = new KeyBinding(
         "key.dashboard.avoid",
         Keyboard.KEY_V,
@@ -90,6 +95,7 @@ public final class HudEditorKeybind {
         ClientRegistry.registerKeyBinding(RESET);
         ClientRegistry.registerKeyBinding(LOCK);
         ClientRegistry.registerKeyBinding(ATTACH);
+        ClientRegistry.registerKeyBinding(SNAP);
         ClientRegistry.registerKeyBinding(AVOID);
         ClientRegistry.registerKeyBinding(AVOID_DIRECTION);
         ClientRegistry.registerKeyBinding(HIDE_MENU);
