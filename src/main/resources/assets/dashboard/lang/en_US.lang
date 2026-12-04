@@ -136,6 +136,10 @@ dashboard.preview.scoreboard=Scores
 ## Inventory (added by Dashboard)
 dashboard.element.inventory=Inventory
 dashboard.element.inventory.description=Your 27 inventory slots on a see-through background.\n§6[%s]+scroll§7 to change how see-through it is.\nHidden by default.
+dashboard.element.armor.helmet=Armor: Helmet
+dashboard.element.armor.chestplate=Armor: Chestplate
+dashboard.element.armor.leggings=Armor: Leggings
+dashboard.element.armor.boots=Armor: Boots
 
 ## Item Pickups (added by Dashboard)
 dashboard.element.pickup_feed=Item Pickups

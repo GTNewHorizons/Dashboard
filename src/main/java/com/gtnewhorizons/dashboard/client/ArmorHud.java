@@ -1,0 +1,183 @@
+package com.gtnewhorizons.dashboard.client;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemArmor;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+
+import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
+import com.gtnewhorizons.dashboard.api.HudBounds;
+import com.gtnewhorizons.dashboard.api.HudElement;
+import com.gtnewhorizons.dashboard.api.HudRegistry;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/** The worn armor, one element per piece, each in a hotbar-like slot. */
+@SideOnly(Side.CLIENT)
+@EventBusSubscriber(side = Side.CLIENT)
+public final class ArmorHud {
+
+    static final int SLOT_SIZE = 22;
+    private static final int BODY_U = 21;
+    private static final int BODY_V = 1;
+    private static final int BODY_SIZE = 20;
+    private static final int OUTLINE_U = 22;
+    private static final int OUTLINE_V = 0;
+    private static final float TEXTURE_SIZE = 256;
+    private static final int ITEM_OFFSET = 3;
+    private static final int HOTBAR_GAP = 4;
+    private static final int JOIN_OVERLAP = SLOT_SIZE - BODY_SIZE;
+    private static final int LEFT = 0;
+    private static final int RIGHT = 1;
+    private static final int TOP = 2;
+    private static final int BOTTOM = 3;
+
+    private ArmorHud() {}
+
+    public static void register() {
+        for (Piece piece : Piece.values()) {
+            PreviewDrawing
+                .setImitation(piece.element, (screenWidth, screenHeight) -> draw(piece, screenWidth, screenHeight));
+            HudRegistry.register(piece.element);
+            if (piece != Piece.HELMET) {
+                HudLayout.attachByDefault(piece.element, Piece.HELMET.element);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderOverlay(RenderGameOverlayEvent.Post event) {
+        if (event.type != RenderGameOverlayEvent.ElementType.ALL || Minecraft.getMinecraft().thePlayer == null) {
+            return;
+        }
+        int screenWidth = event.resolution.getScaledWidth();
+        int screenHeight = event.resolution.getScaledHeight();
+        for (Piece piece : Piece.values()) {
+            HudRegistry.render(piece.element, () -> draw(piece, screenWidth, screenHeight));
+        }
+    }
+
+    /** For snapping side by side: armor slots overlap so they join, other elements keep 1 pixel apart. */
+    static int getSideGap(HudElement element, HudElement other) {
+        return isPiece(element) && isPiece(other) ? -JOIN_OVERLAP : 1;
+    }
+
+    private static boolean isPiece(HudElement element) {
+        for (Piece piece : Piece.values()) {
+            if (piece.element == element) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** In a joined row at the bottom, left of the hotbar, helmet first. */
+    private static HudBounds getDefaultBounds(int place, int screenWidth, int screenHeight) {
+        int rowWidth = BODY_SIZE * Piece.values().length + JOIN_OVERLAP;
+        int rowX = screenWidth / 2 - PreviewDrawing.HOTBAR_WIDTH / 2 - HOTBAR_GAP - rowWidth;
+        return new HudBounds(rowX + place * BODY_SIZE, screenHeight - SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
+    }
+
+    private static void draw(Piece piece, int screenWidth, int screenHeight) {
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        if (player == null) {
+            return;
+        }
+        HudBounds bounds = piece.element.getDefaultBounds(screenWidth, screenHeight);
+        drawSlot(bounds.x, bounds.y, findJoins(piece, screenWidth, screenHeight));
+        ItemStack stack = player.inventory.armorInventory[piece.inventorySlot];
+        int itemX = bounds.x + ITEM_OFFSET;
+        int itemY = bounds.y + ITEM_OFFSET;
+        if (stack != null) {
+            PreviewDrawing.drawItem(stack, itemX, itemY);
+        } else {
+            PreviewDrawing.drawItemIcon(ItemArmor.func_94602_b(piece.armorType), itemX, itemY);
+        }
+    }
+
+    /** Which sides another shown armor slot is joined to, from where they are placed. */
+    private static boolean[] findJoins(Piece piece, int screenWidth, int screenHeight) {
+        boolean[] joins = new boolean[4];
+        HudBounds own = HudLayout.getBounds(piece.element, screenWidth, screenHeight);
+        for (Piece other : Piece.values()) {
+            if (other == piece || !HudLayout.isVisible(other.element)) {
+                continue;
+            }
+            HudBounds bounds = HudLayout.getBounds(other.element, screenWidth, screenHeight);
+            if (bounds.width != own.width || bounds.height != own.height) {
+                continue;
+            }
+            if (bounds.y == own.y) {
+                joins[LEFT] |= bounds.getRight() - own.x == JOIN_OVERLAP;
+                joins[RIGHT] |= own.getRight() - bounds.x == JOIN_OVERLAP;
+            }
+            if (bounds.x == own.x) {
+                joins[TOP] |= bounds.getBottom() - own.y == JOIN_OVERLAP;
+                joins[BOTTOM] |= own.getBottom() - bounds.y == JOIN_OVERLAP;
+            }
+        }
+        return joins;
+    }
+
+    /** A hotbar slot from widgets.png. Joined sides have no outline, so joined slots look like one strip. */
+    private static void drawSlot(int x, int y, boolean[] joins) {
+        PreviewDrawing.bindTexture(PreviewDrawing.HOTBAR_TEXTURE);
+        PreviewDrawing.drawTexture(x + 1, y + 1, BODY_U, BODY_V, BODY_SIZE, BODY_SIZE);
+        int right = x + SLOT_SIZE - 1;
+        int bottom = y + SLOT_SIZE - 1;
+        if (!joins[TOP]) {
+            drawOutline(x + 1, y, BODY_SIZE, 1);
+        }
+        if (!joins[BOTTOM]) {
+            drawOutline(x + 1, bottom, BODY_SIZE, 1);
+        }
+        if (!joins[LEFT]) {
+            drawOutline(x, y + 1, 1, BODY_SIZE);
+        }
+        if (!joins[RIGHT]) {
+            drawOutline(right, y + 1, 1, BODY_SIZE);
+        }
+        drawCorner(x, y, joins[TOP], joins[LEFT]);
+        drawCorner(right, y, joins[TOP], joins[RIGHT]);
+        drawCorner(x, bottom, joins[BOTTOM], joins[LEFT]);
+        drawCorner(right, bottom, joins[BOTTOM], joins[RIGHT]);
+    }
+
+    private static void drawCorner(int x, int y, boolean joinedOneWay, boolean joinedOtherWay) {
+        if (!joinedOneWay && !joinedOtherWay) {
+            drawOutline(x, y, 1, 1);
+        }
+    }
+
+    /** The outline pixel stretched into a line. */
+    private static void drawOutline(int x, int y, int width, int height) {
+        Gui.func_152125_a(x, y, OUTLINE_U, OUTLINE_V, 1, 1, width, height, TEXTURE_SIZE, TEXTURE_SIZE);
+    }
+
+    /** In order from the top, with where each sits in the player's armor slots and its empty slot icon. */
+    private enum Piece {
+
+        HELMET("helmet", 3, 0),
+        CHESTPLATE("chestplate", 2, 1),
+        LEGGINGS("leggings", 1, 2),
+        BOOTS("boots", 0, 3);
+
+        private final HudElement element;
+        private final int inventorySlot;
+        private final int armorType;
+
+        Piece(String name, int inventorySlot, int armorType) {
+            this.inventorySlot = inventorySlot;
+            this.armorType = armorType;
+            element = new HudElement(
+                "dashboard:armor_" + name,
+                "dashboard.element.armor." + name,
+                (screenWidth, screenHeight) -> getDefaultBounds(armorType, screenWidth, screenHeight))
+                    .setHiddenByDefault();
+        }
+    }
+}

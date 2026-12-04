@@ -38,22 +38,23 @@ final class ElementSnap {
     /**
      * Side by side only counts when the elements are level with each other, so far away elements do not pull it over.
      */
-    void consider(HudBounds other) {
+    void consider(HudBounds other, int sideGap) {
         boolean levelY = moving.y < other.getBottom() + distance && moving.getBottom() > other.y - distance;
         boolean levelX = moving.x < other.getRight() + distance && moving.getRight() > other.x - distance;
+        int lineShift = sideGap > 0 ? 0 : 1;
         considerX(other.x, other.x - 1, other);
         considerX(other.getRight() - moving.width, other.getRight(), other);
         considerX(other.x + (other.width - moving.width) / 2, other.x + other.width / 2, other);
         if (levelY) {
-            considerX(other.getRight() + 1, other.getRight(), other);
-            considerX(other.x - moving.width - 1, other.x - 1, other);
+            considerX(other.getRight() + sideGap, other.getRight() - lineShift, other);
+            considerX(other.x - moving.width - sideGap, other.x - 1 + lineShift, other);
         }
         considerY(other.y, other.y - 1, other);
         considerY(other.getBottom() - moving.height, other.getBottom(), other);
         considerY(other.y + (other.height - moving.height) / 2, other.y + other.height / 2, other);
         if (levelX) {
-            considerY(other.getBottom() + 1, other.getBottom(), other);
-            considerY(other.y - moving.height - 1, other.y - 1, other);
+            considerY(other.getBottom() + sideGap, other.getBottom() - lineShift, other);
+            considerY(other.y - moving.height - sideGap, other.y - 1 + lineShift, other);
         }
     }
 

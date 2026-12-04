@@ -1052,7 +1052,7 @@ public class GuiHudEditor extends GuiScreen {
             elementSnap = new ElementSnap(new HudBounds(x, y, bounds.width, bounds.height), SNAP_DISTANCE);
             for (ElementBox box : boxes) {
                 if (!movesWithDragged(box.element)) {
-                    elementSnap.consider(box.bounds);
+                    elementSnap.consider(box.bounds, ArmorHud.getSideGap(draggedElement, box.element));
                 }
             }
             x = elementSnap.getX();
