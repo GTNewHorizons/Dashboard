@@ -140,6 +140,7 @@ dashboard.element.armor.helmet=Armor: Helmet
 dashboard.element.armor.chestplate=Armor: Chestplate
 dashboard.element.armor.leggings=Armor: Leggings
 dashboard.element.armor.boots=Armor: Boots
+dashboard.element.armor.description=\nArmor slots placed right next to each other join into one strip.\n§6Hold [%s]§7 while dragging to snap it into place.\n§6[%s]§7 to attach it to another piece, so they move together.\nHidden by default.
 
 ## Item Pickups (added by Dashboard)
 dashboard.element.pickup_feed=Item Pickups

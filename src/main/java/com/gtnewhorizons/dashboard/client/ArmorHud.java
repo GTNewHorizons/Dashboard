@@ -29,7 +29,7 @@ public final class ArmorHud {
     private static final int OUTLINE_V = 0;
     private static final float TEXTURE_SIZE = 256;
     private static final int ITEM_OFFSET = 3;
-    private static final int HOTBAR_GAP = 4;
+    private static final int HOTBAR_GAP = 46;
     private static final int JOIN_OVERLAP = SLOT_SIZE - BODY_SIZE;
     private static final int LEFT = 0;
     private static final int RIGHT = 1;
@@ -177,7 +177,11 @@ public final class ArmorHud {
                 "dashboard:armor_" + name,
                 "dashboard.element.armor." + name,
                 (screenWidth, screenHeight) -> getDefaultBounds(armorType, screenWidth, screenHeight))
-                    .setHiddenByDefault();
+                    .setHiddenByDefault()
+                    .setDescription(
+                        "dashboard.element.armor.description",
+                        HudEditorKeybind.SNAP.getKeyDescription(),
+                        HudEditorKeybind.ATTACH.getKeyDescription());
         }
     }
 }
