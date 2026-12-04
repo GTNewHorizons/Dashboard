@@ -40,11 +40,12 @@ public final class ArmorHud {
     private static final int TEXT_GAP = 1;
     private static final int SAMPLE_CURRENT = 200;
     private static final int SAMPLE_MAX = 240;
+    private static final Piece[] PIECES = Piece.values();
 
     private ArmorHud() {}
 
     public static void register() {
-        for (Piece piece : Piece.values()) {
+        for (Piece piece : PIECES) {
             PreviewDrawing
                 .setImitation(piece.element, (screenWidth, screenHeight) -> draw(piece, screenWidth, screenHeight));
             PreviewDrawing.setImitation(
@@ -62,10 +63,9 @@ public final class ArmorHud {
 
     /** The durability text elements, helmet first. */
     static HudElement[] getDurabilityElements() {
-        Piece[] pieces = Piece.values();
-        HudElement[] elements = new HudElement[pieces.length];
-        for (int i = 0; i < pieces.length; i++) {
-            elements[i] = pieces[i].durability;
+        HudElement[] elements = new HudElement[PIECES.length];
+        for (int i = 0; i < PIECES.length; i++) {
+            elements[i] = PIECES[i].durability;
         }
         return elements;
     }
@@ -77,7 +77,7 @@ public final class ArmorHud {
         }
         int screenWidth = event.resolution.getScaledWidth();
         int screenHeight = event.resolution.getScaledHeight();
-        for (Piece piece : Piece.values()) {
+        for (Piece piece : PIECES) {
             HudRegistry.render(piece.element, () -> draw(piece, screenWidth, screenHeight));
             HudRegistry.render(piece.durability, () -> drawDurability(piece, screenWidth, screenHeight, false));
         }
@@ -89,7 +89,7 @@ public final class ArmorHud {
     }
 
     private static boolean isPiece(HudElement element) {
-        for (Piece piece : Piece.values()) {
+        for (Piece piece : PIECES) {
             if (piece.element == element) {
                 return true;
             }
@@ -99,7 +99,7 @@ public final class ArmorHud {
 
     /** In a joined row at the bottom, left of the hotbar, helmet first. */
     private static HudBounds getDefaultBounds(int place, int screenWidth, int screenHeight) {
-        int rowWidth = BODY_SIZE * Piece.values().length + JOIN_OVERLAP;
+        int rowWidth = BODY_SIZE * PIECES.length + JOIN_OVERLAP;
         int rowX = screenWidth / 2 - PreviewDrawing.HOTBAR_WIDTH / 2 - HOTBAR_GAP - rowWidth;
         return new HudBounds(rowX + place * BODY_SIZE, screenHeight - SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
     }
@@ -123,17 +123,21 @@ public final class ArmorHud {
         }
     }
 
-    /** Centered above its slot, as wide as the text. */
     private static HudBounds getDurabilityBounds(Piece piece, int screenWidth, int screenHeight) {
+        return getDurabilityBounds(piece, screenWidth, screenHeight, getDurabilityText(piece, true));
+    }
+
+    /** Centered above its slot, as wide as the text. */
+    private static HudBounds getDurabilityBounds(Piece piece, int screenWidth, int screenHeight, String text) {
         HudBounds slot = getDefaultBounds(piece.armorType, screenWidth, screenHeight);
-        int width = Math.max(1, Minecraft.getMinecraft().fontRenderer.getStringWidth(getDurabilityText(piece, true)));
+        int width = Math.max(1, Minecraft.getMinecraft().fontRenderer.getStringWidth(text));
         return new HudBounds(slot.x + (slot.width - width) / 2, slot.y - TEXT_GAP - TEXT_HEIGHT, width, TEXT_HEIGHT);
     }
 
     private static void drawDurability(Piece piece, int screenWidth, int screenHeight, boolean preview) {
         String text = getDurabilityText(piece, preview);
         if (text != null) {
-            HudBounds bounds = getDurabilityBounds(piece, screenWidth, screenHeight);
+            HudBounds bounds = getDurabilityBounds(piece, screenWidth, screenHeight, text);
             Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(text, bounds.x, bounds.y, 0xFFFFFF);
         }
     }
@@ -162,7 +166,7 @@ public final class ArmorHud {
     private static boolean[] findJoins(Piece piece, int screenWidth, int screenHeight) {
         boolean[] joins = new boolean[4];
         HudBounds own = HudLayout.getBounds(piece.element, screenWidth, screenHeight);
-        for (Piece other : Piece.values()) {
+        for (Piece other : PIECES) {
             if (other == piece || !HudLayout.isVisible(other.element)) {
                 continue;
             }
