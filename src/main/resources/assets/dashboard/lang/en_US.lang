@@ -452,6 +452,7 @@ dashboard.customize.screen_overlays=Screen Overlays
 dashboard.customize.hotbar=Hotbar
 dashboard.customize.rendering=Rendering
 dashboard.customize.scoreboard=Scoreboard
+dashboard.customize.armor=Armor
 dashboard.customize.placement=Placement
 dashboard.customize.avoid_overlap=Avoid Overlap
 dashboard.customize.avoid_overlap.on=On: elements move aside so they don't cover each other
@@ -470,6 +471,14 @@ dashboard.rendering.unknown=Unknown item
 dashboard.scoreboard.numbers=Numbers
 dashboard.scoreboard.numbers.title=Scoreboard Numbers
 dashboard.scoreboard.numbers.tooltip=The red score next to each name.\nHidden, the scoreboard gets narrower and only fits the names
+
+# Armor section
+dashboard.armor.background=Slot Background
+dashboard.armor.background.tooltip=A hotbar slot behind each armor piece
+dashboard.armor.empty_icon=Empty Slot Icon
+dashboard.armor.empty_icon.tooltip=The outline of the missing piece, in slots without armor
+dashboard.armor.damage_bar=Damage Bar
+dashboard.armor.damage_bar.tooltip=The small bar under damaged armor, like in the inventory
 
 # Hotbar section
 dashboard.hotbar.numbers=Slot Numbers
@@ -668,6 +677,12 @@ dashboard.config.editor.night_vision_flicker=Night Vision Flicker
 dashboard.config.editor.night_vision_flicker.tooltip=Flash the screen while night vision runs out
 dashboard.config.editor.scoreboard_numbers=Scoreboard Numbers
 dashboard.config.editor.scoreboard_numbers.tooltip=Show the red score numbers on the scoreboard
+dashboard.config.editor.armor_slot_background=Armor Slot Background
+dashboard.config.editor.armor_slot_background.tooltip=Draw a hotbar slot behind each armor piece
+dashboard.config.editor.armor_empty_icon=Armor Empty Slot Icon
+dashboard.config.editor.armor_empty_icon.tooltip=Show the empty slot icon in armor slots without armor
+dashboard.config.editor.armor_damage_bar=Armor Damage Bar
+dashboard.config.editor.armor_damage_bar.tooltip=Show the durability bar under damaged armor
 dashboard.config.editor.status_effect_sort_by_time=Sort Status Effects by Time
 dashboard.config.editor.status_effect_sort_by_time.tooltip=Sort status effects by time left instead of the order they were added
 dashboard.config.editor.status_effect_sort_by_level=Sort Status Effects by Level

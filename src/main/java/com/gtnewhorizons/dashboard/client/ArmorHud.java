@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
+import com.gtnewhorizons.dashboard.DashboardConfig;
 import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
@@ -88,13 +89,15 @@ public final class ArmorHud {
             return;
         }
         HudBounds bounds = piece.element.getDefaultBounds(screenWidth, screenHeight);
-        drawSlot(bounds.x, bounds.y, findJoins(piece, screenWidth, screenHeight));
+        if (DashboardConfig.armorSlotBackground) {
+            drawSlot(bounds.x, bounds.y, findJoins(piece, screenWidth, screenHeight));
+        }
         ItemStack stack = player.inventory.armorInventory[piece.inventorySlot];
         int itemX = bounds.x + ITEM_OFFSET;
         int itemY = bounds.y + ITEM_OFFSET;
         if (stack != null) {
-            PreviewDrawing.drawItem(stack, itemX, itemY);
-        } else {
+            PreviewDrawing.drawItem(stack, itemX, itemY, DashboardConfig.armorDamageBar);
+        } else if (DashboardConfig.armorEmptyIcon) {
             PreviewDrawing.drawItemIcon(ItemArmor.func_94602_b(piece.armorType), itemX, itemY);
         }
     }

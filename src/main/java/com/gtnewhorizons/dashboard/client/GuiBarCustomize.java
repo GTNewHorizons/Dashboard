@@ -257,7 +257,14 @@ public class GuiBarCustomize extends GuiScreen {
             lines.add(new CenteredLine(scoreboard.getNumbersButton()));
             addSectionEnd(scoreboard.getResetButton());
         }
-        sections.addAll(Arrays.asList(hotbar, statusEffects, screenOverlays, rendering, scoreboard));
+        ArmorSection armor = new ArmorSection(leftColumnX, rightColumnX, columnWidth, SECTION_BUTTON_WIDTH);
+        if (addHeader("dashboard.customize.armor")) {
+            for (GuiButton[] row : armor.getRows()) {
+                lines.add(new Line(null, row));
+            }
+            addSectionEnd(armor.getResetButton());
+        }
+        sections.addAll(Arrays.asList(hotbar, statusEffects, screenOverlays, rendering, scoreboard, armor));
 
         avoidOverlapButton = GuiHelpers.button(BUTTON_AVOID_OVERLAP, 0, columnWidth);
         avoidOverlapAutoButton = GuiHelpers.button(BUTTON_AVOID_OVERLAP_AUTO, 0, columnWidth);

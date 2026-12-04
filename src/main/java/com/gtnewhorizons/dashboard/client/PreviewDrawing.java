@@ -133,11 +133,18 @@ public final class PreviewDrawing {
 
     /** With its stack count, lit like in inventories, and the lighting turned off again after. */
     public static void drawItem(ItemStack stack, int x, int y) {
+        drawItem(stack, x, y, true);
+    }
+
+    /** Overlay: the stack count and damage bar. */
+    public static void drawItem(ItemStack stack, int x, int y, boolean overlay) {
         Minecraft mc = Minecraft.getMinecraft();
         RenderHelper.enableGUIStandardItemLighting();
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);
         ITEM_RENDERER.renderItemAndEffectIntoGUI(mc.fontRenderer, mc.getTextureManager(), stack, x, y);
-        ITEM_RENDERER.renderItemOverlayIntoGUI(mc.fontRenderer, mc.getTextureManager(), stack, x, y);
+        if (overlay) {
+            ITEM_RENDERER.renderItemOverlayIntoGUI(mc.fontRenderer, mc.getTextureManager(), stack, x, y);
+        }
         GL11.glDisable(GL12.GL_RESCALE_NORMAL);
         RenderHelper.disableStandardItemLighting();
     }
