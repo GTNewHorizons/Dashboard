@@ -16,6 +16,10 @@ final class ElementSnap {
 
     private final HudBounds moving;
     private final int distance;
+    private final int minX;
+    private final int minY;
+    private final int maxX;
+    private final int maxY;
     private int x;
     private int y;
     private int distanceX;
@@ -25,10 +29,17 @@ final class ElementSnap {
     private HudBounds otherX;
     private HudBounds otherY;
 
-    /** moving is where the element would be without snapping. */
-    ElementSnap(HudBounds moving, int distance) {
+    /**
+     * moving is where the element would be without snapping. Spots for its top left corner outside min and max are
+     * skipped, since the element could not get there.
+     */
+    ElementSnap(HudBounds moving, int distance, int minX, int minY, int maxX, int maxY) {
         this.moving = moving;
         this.distance = distance;
+        this.minX = minX;
+        this.minY = minY;
+        this.maxX = maxX;
+        this.maxY = maxY;
         x = moving.x;
         y = moving.y;
         distanceX = distance + 1;
@@ -60,7 +71,7 @@ final class ElementSnap {
 
     private void considerX(int spot, int line, HudBounds other) {
         int gap = Math.abs(moving.x - spot);
-        if (gap < distanceX) {
+        if (gap < distanceX && spot >= minX && spot <= maxX) {
             distanceX = gap;
             x = spot;
             lineX = line;
@@ -70,7 +81,7 @@ final class ElementSnap {
 
     private void considerY(int spot, int line, HudBounds other) {
         int gap = Math.abs(moving.y - spot);
-        if (gap < distanceY) {
+        if (gap < distanceY && spot >= minY && spot <= maxY) {
             distanceY = gap;
             y = spot;
             lineY = line;

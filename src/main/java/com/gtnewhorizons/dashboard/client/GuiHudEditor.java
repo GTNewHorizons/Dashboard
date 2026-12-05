@@ -1043,15 +1043,27 @@ public class GuiHudEditor extends GuiScreen {
 
     private void dragTo(int mouseX, int mouseY) {
         HudBounds bounds = HudLayout.getBounds(draggedElement, width, height);
+        // Elements following it move along, so the whole group has to stay on screen, not only the dragged one
+        HudBounds group = getGroupBounds(draggedElement);
+        int minX = bounds.x - group.x;
+        int minY = bounds.y - group.y;
+        int maxX = width - group.getRight() + bounds.x;
+        int maxY = height - group.getBottom() + bounds.y;
         int x = mouseX - grabOffsetX;
         int y = mouseY - grabOffsetY;
         boolean snappedX = false;
         boolean snappedY = false;
         elementSnap = null;
         if (HudEditorKeybind.isHeld(HudEditorKeybind.SNAP)) {
-            elementSnap = new ElementSnap(new HudBounds(x, y, bounds.width, bounds.height), SNAP_DISTANCE);
+            elementSnap = new ElementSnap(
+                new HudBounds(x, y, bounds.width, bounds.height),
+                SNAP_DISTANCE,
+                minX,
+                minY,
+                maxX,
+                maxY);
             for (ElementBox box : boxes) {
-                if (!movesWithDragged(box.element)) {
+                if (!follows(box.element, draggedElement)) {
                     elementSnap.consider(box.bounds, ArmorHud.getSideGap(draggedElement, box.element));
                 }
             }
@@ -1064,20 +1076,45 @@ public class GuiHudEditor extends GuiScreen {
             x = snappedX ? x : snap(x, bounds.width, width);
             y = snappedY ? y : snap(y, bounds.height, height);
         }
-        HudLayout.moveTo(draggedElement, x, y, width, height);
+        HudLayout.moveTo(
+            draggedElement,
+            Math.max(minX, Math.min(x, maxX)),
+            Math.max(minY, Math.min(y, maxY)),
+            width,
+            height);
     }
 
-    /** The dragged element itself, or one attached to it, directly or through others. */
-    private boolean movesWithDragged(HudElement element) {
+    /** The leader itself, or an element attached to it, directly or through others. */
+    private boolean follows(HudElement element, HudElement leader) {
         HudElement follows = element;
         // A chain without a loop is never longer than all boxes
         for (int depth = 0; follows != null && depth <= boxes.size(); depth++) {
-            if (follows == draggedElement) {
+            if (follows == leader) {
                 return true;
             }
             follows = HudLayout.getAttachedTo(follows);
         }
         return false;
+    }
+
+    /** Around the element and every element following it, as their boxes are now. */
+    private HudBounds getGroupBounds(HudElement leader) {
+        int left = Integer.MAX_VALUE;
+        int top = Integer.MAX_VALUE;
+        int right = Integer.MIN_VALUE;
+        int bottom = Integer.MIN_VALUE;
+        for (ElementBox box : boxes) {
+            if (follows(box.element, leader)) {
+                left = Math.min(left, box.bounds.x);
+                top = Math.min(top, box.bounds.y);
+                right = Math.max(right, box.bounds.getRight());
+                bottom = Math.max(bottom, box.bounds.getBottom());
+            }
+        }
+        if (left > right) {
+            return HudLayout.getBounds(leader, width, height);
+        }
+        return new HudBounds(left, top, right - left, bottom - top);
     }
 
     /**
@@ -1260,7 +1297,12 @@ public class GuiHudEditor extends GuiScreen {
             HudElement element = findElementUnderMouse();
             if (element != null && !HudLayout.isLocked(element)) {
                 HudBounds bounds = HudLayout.getBounds(element, width, height);
-                HudLayout.moveTo(element, bounds.x + nudgeX, bounds.y + nudgeY, width, height);
+                HudBounds group = getGroupBounds(element);
+                boolean fitsX = group.x + nudgeX >= 0 && group.getRight() + nudgeX <= width;
+                boolean fitsY = group.y + nudgeY >= 0 && group.getBottom() + nudgeY <= height;
+                if (fitsX && fitsY) {
+                    HudLayout.moveTo(element, bounds.x + nudgeX, bounds.y + nudgeY, width, height);
+                }
             }
             return;
         }
