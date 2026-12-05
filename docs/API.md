@@ -2,7 +2,7 @@
 
 How a mod makes its own HUD movable, resizable and hideable in Dashboard's HUD editor, without depending on Dashboard.
 
-Up to date with **Dashboard 1.0.26**. The [version table](#2-minimum-dashboard-version) shows which release added
+Up to date with **Dashboard 1.0.31**. The [version table](#2-minimum-dashboard-version) shows which release added
 what.
 
 The whole API is five classes in
@@ -80,7 +80,9 @@ Compiling against that same minimum makes it impossible to use newer API by acci
 | 1.0.20 | Lang keys for TaskNH, Akashic Tome and LootGames |
 | 1.0.21 to 1.0.22 | No API changes |
 | 1.0.23 | [Avoid Overlap](#avoid-overlap): `setAvoid`, `setAvoidSides`, `AvoidSide` and `setNeverMove` |
-| 1.0.24 to 1.0.26 | No API changes |
+| 1.0.24 to 1.0.29 | No API changes |
+| 1.0.30 | `setDisplayName`: a name worked out each time it is shown, for elements the player names |
+| 1.0.31 | No API changes. Botania's element names move into Botania's own lang file |
 
 ### 3. One helper class
 
@@ -258,7 +260,8 @@ public void onPostRenderGameOverlay(RenderGameOverlayEvent.Post e) {
   shows the raw key, like `dashboard.element.mymod.mana_bar`. So the mod's minimum version is the first release with
   its keys.
 - **Keys in the mod instead:** Minecraft merges every mod's lang files, so the same keys in the mod's own `en_US.lang`
-  work too, and need no Dashboard release. Fine for a mod that would rather not wait on Dashboard.
+  work too, and need no Dashboard release. Fine for a mod with many elements, like Botania, or one that would rather
+  not wait on Dashboard.
 
 ## Default bounds
 
