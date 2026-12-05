@@ -83,9 +83,18 @@ public final class ArmorHud {
         }
     }
 
-    /** For snapping side by side: armor slots overlap so they join, other elements keep 1 pixel apart. */
+    /**
+     * For snapping side by side: armor slots of the same size overlap so they join, other elements keep 1 pixel apart.
+     * Differently sized slots can not join, so they get the normal spacing.
+     */
     static int getSideGap(HudElement element, HudElement other) {
-        return isPiecePair(element, other) ? -JOIN_OVERLAP : 1;
+        boolean joinable = isPiecePair(element, other) && HudLayout.getScale(element) == HudLayout.getScale(other);
+        return joinable ? -getJoinOverlap(element) : 1;
+    }
+
+    /** Both outlines, as wide as they are drawn at the slot's size. */
+    private static int getJoinOverlap(HudElement element) {
+        return Math.round(JOIN_OVERLAP * HudLayout.getScale(element));
     }
 
     /** Two armor slots, which overlap on purpose where they join, so they never make room for each other. */
@@ -171,6 +180,7 @@ public final class ArmorHud {
     private static boolean[] findJoins(Piece piece, int screenWidth, int screenHeight) {
         boolean[] joins = new boolean[4];
         HudBounds own = HudLayout.getBounds(piece.element, screenWidth, screenHeight);
+        int overlap = getJoinOverlap(piece.element);
         for (Piece other : PIECES) {
             if (other == piece || !HudLayout.isVisible(other.element)) {
                 continue;
@@ -180,12 +190,12 @@ public final class ArmorHud {
                 continue;
             }
             if (bounds.y == own.y) {
-                joins[LEFT] |= bounds.getRight() - own.x == JOIN_OVERLAP;
-                joins[RIGHT] |= own.getRight() - bounds.x == JOIN_OVERLAP;
+                joins[LEFT] |= bounds.getRight() - own.x == overlap;
+                joins[RIGHT] |= own.getRight() - bounds.x == overlap;
             }
             if (bounds.x == own.x) {
-                joins[TOP] |= bounds.getBottom() - own.y == JOIN_OVERLAP;
-                joins[BOTTOM] |= own.getBottom() - bounds.y == JOIN_OVERLAP;
+                joins[TOP] |= bounds.getBottom() - own.y == overlap;
+                joins[BOTTOM] |= own.getBottom() - bounds.y == overlap;
             }
         }
         return joins;
