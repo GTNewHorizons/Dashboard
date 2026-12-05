@@ -50,7 +50,8 @@ public final class ArmorHud {
                 .setImitation(piece.element, (screenWidth, screenHeight) -> draw(piece, screenWidth, screenHeight));
             PreviewDrawing.setImitation(
                 piece.durability,
-                (screenWidth, screenHeight) -> drawDurability(piece, screenWidth, screenHeight, true));
+                (screenWidth,
+                    screenHeight) -> drawDurability(piece, screenWidth, screenHeight, getDurabilityText(piece, true)));
             HudRegistry.register(piece.element);
             HudRegistry.register(piece.durability);
             if (piece != Piece.HELMET) {
@@ -78,9 +79,20 @@ public final class ArmorHud {
         int screenWidth = event.resolution.getScaledWidth();
         int screenHeight = event.resolution.getScaledHeight();
         for (Piece piece : PIECES) {
-            HudRegistry.render(piece.element, () -> draw(piece, screenWidth, screenHeight));
-            HudRegistry.render(piece.durability, () -> drawDurability(piece, screenWidth, screenHeight, false));
+            if (hasSlotContent(piece)) {
+                HudRegistry.render(piece.element, () -> draw(piece, screenWidth, screenHeight));
+            }
+            String text = getDurabilityText(piece, false);
+            if (text != null) {
+                HudRegistry.render(piece.durability, () -> drawDurability(piece, screenWidth, screenHeight, text));
+            }
         }
+    }
+
+    /** Worn armor, the background or empty slot icon to show in its place. */
+    private static boolean hasSlotContent(Piece piece) {
+        return DashboardConfig.armorSlotBackground || DashboardConfig.armorEmptyIcon
+            || Minecraft.getMinecraft().thePlayer.inventory.armorInventory[piece.inventorySlot] != null;
     }
 
     /**
@@ -148,12 +160,9 @@ public final class ArmorHud {
         return new HudBounds(slot.x + (slot.width - width) / 2, slot.y - TEXT_GAP - TEXT_HEIGHT, width, TEXT_HEIGHT);
     }
 
-    private static void drawDurability(Piece piece, int screenWidth, int screenHeight, boolean preview) {
-        String text = getDurabilityText(piece, preview);
-        if (text != null) {
-            HudBounds bounds = getDurabilityBounds(piece, screenWidth, screenHeight, text);
-            Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(text, bounds.x, bounds.y, 0xFFFFFF);
-        }
+    private static void drawDurability(Piece piece, int screenWidth, int screenHeight, String text) {
+        HudBounds bounds = getDurabilityBounds(piece, screenWidth, screenHeight, text);
+        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(text, bounds.x, bounds.y, 0xFFFFFF);
     }
 
     /** Null for an empty slot or armor without durability, unless the sample is wanted then. */
