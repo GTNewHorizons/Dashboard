@@ -36,7 +36,7 @@ public class HudElementState {
     public boolean numberOn;
     public NumberStyle numberStyle;
     public Integer numberDecimals;
-    public int sizeStep;
+    public Integer sizeStep;
     public Float zoom;
     public float viewX;
     public float viewY;
@@ -58,7 +58,7 @@ public class HudElementState {
             && !numberOn
             && numberStyle == null
             && numberDecimals == null
-            && sizeStep == 0
+            && sizeStep == null
             && zoom == null
             && opacity == null
             && !locked

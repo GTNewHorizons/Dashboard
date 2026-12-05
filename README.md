@@ -42,6 +42,7 @@ Hover over an element, then:
 | Reset the see-through background | **Ctrl + R**                                           |
 | Lock it, so it can't be changed by accident | **L** (again to unlock)                     |
 | Attach it to another element   | **A**, then click the other element (**A** again to detach) |
+| Snap it to other elements      | Hold **S** while dragging                                |
 | Make room for another element  | **V**, then click the other element (**V** again to stop) |
 | Pick which way it makes room   | **B** (Down, Up, Right, Left, then back to automatic)    |
 | Zoom into an image             | **Scroll**, **middle-drag** to move around, **middle-click** to reset |
@@ -61,6 +62,12 @@ hotbar goes. Drag it to change how far from the other element it sits, it stays 
 
 The XP level number is attached to the XP bar from the start. Detach it with **A** if you want to place it on its own,
 **R** attaches it again.
+
+### Snapping
+
+While you drag an element, it snaps to the screen edges and the middle of the screen (hold **Shift** to stop that).
+Hold **S** to also snap it to other elements: it lines up with their edges or middles, or sits right next to them. A
+line shows which element it snapped to.
 
 ### Avoid Overlap
 
@@ -114,6 +121,8 @@ Customize are shared by all three.
   hurt shake, the nausea wobble and the night vision flicker.
 - **Rendering**: pick items that should look like an empty hand when held in first person.
 - **Scoreboard**: show or hide the red score numbers. Without them, the scoreboard only fits the names.
+- **Armor**: turn the armor slots' background, empty slot icons and damage bars on or off, show the durability
+  numbers of each piece and choose how they are written.
 - **Placement**: let elements make room for each other, see [Avoid Overlap](#avoid-overlap).
 
 Dashboard also adds an **Inventory** element: your 27 inventory slots on a see-through background, so you can see
@@ -122,6 +131,14 @@ It is hidden by default, turn it on in the editor, and **Ctrl + scroll** over it
 
 There is also an **Item Pickups** element: the items you pick up show for a moment at the side of the screen, like
 `+12 Cobblestone`, and more of the same item adds to its row. It works on servers too, and is hidden by default.
+
+The **Armor** elements show the armor you wear, one slot per piece, in the hotbar's look. The four pieces follow the
+helmet and sit in one joined strip next to the hotbar. Each piece can also show its durability above it, turned on in
+**Customize**, under **Armor**. They are hidden by default.
+
+With the slot background on, moved pieces can be joined again: hold **S** while dragging one next to another, and
+their slots connect into one strip, in a row or a column. Attach them with **A** too, so they stay joined when you move
+them.
 
 ## Supported Mods
 

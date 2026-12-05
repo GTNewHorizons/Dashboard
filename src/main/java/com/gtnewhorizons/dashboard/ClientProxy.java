@@ -5,6 +5,7 @@ import net.minecraft.client.resources.IReloadableResourceManager;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
+import com.gtnewhorizons.dashboard.client.ArmorHud;
 import com.gtnewhorizons.dashboard.client.BarNumbers;
 import com.gtnewhorizons.dashboard.client.BarThemes;
 import com.gtnewhorizons.dashboard.client.HudEditorKeybind;
@@ -41,6 +42,7 @@ public class ClientProxy extends CommonProxy {
         BarNumbers.register();
         StatusEffects.register();
         InventoryHud.register();
+        ArmorHud.register();
         PickupFeed.register();
         InfoText.register();
         IReloadableResourceManager resources = (IReloadableResourceManager) Minecraft.getMinecraft()
