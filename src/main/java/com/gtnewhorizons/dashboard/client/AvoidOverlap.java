@@ -99,7 +99,9 @@ final class AvoidOverlap {
             for (Map.Entry<HudElement, HudBounds> box : boxes.entrySet()) {
                 HudElement other = box.getKey();
                 HudBounds otherBounds = box.getValue();
-                if (other == element || !HudLayout.isVisible(other) || HudLayout.isAttachedPair(element, other)) {
+                if (other == element || !HudLayout.isVisible(other)
+                    || HudLayout.isAttachedPair(element, other)
+                    || ArmorHud.isPiecePair(element, other)) {
                     continue;
                 }
                 if (!showing || staysPut(other)
@@ -154,7 +156,8 @@ final class AvoidOverlap {
             if (other == element || !other.isDrawnNow()
                 || !HudLayout.isVisible(other)
                 || !makesWayFor(element, other, screenWidth, screenHeight)
-                || HudLayout.isAttachedPair(element, other)) {
+                || HudLayout.isAttachedPair(element, other)
+                || ArmorHud.isPiecePair(element, other)) {
                 continue;
             }
             if (inTheWay == null) {

@@ -7,7 +7,9 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.opengl.GL11;
@@ -26,7 +28,7 @@ public final class PreviewDrawing {
 
     public static final int HOTBAR_WIDTH = 182;
     public static final int HOTBAR_HEIGHT = 22;
-    private static final ResourceLocation HOTBAR_TEXTURE = new ResourceLocation("textures/gui/widgets.png");
+    static final ResourceLocation HOTBAR_TEXTURE = new ResourceLocation("textures/gui/widgets.png");
     private static final Gui GUI = new Gui();
     private static final RenderItem ITEM_RENDERER = new RenderItem();
 
@@ -123,13 +125,26 @@ public final class PreviewDrawing {
         GL11.glDepthMask(enabled);
     }
 
+    /** An icon from the item texture sheet, at item size, like the empty armor slot icons. */
+    public static void drawItemIcon(IIcon icon, int x, int y) {
+        bindTexture(TextureMap.locationItemsTexture);
+        GUI.drawTexturedModelRectFromIcon(x, y, icon, 16, 16);
+    }
+
     /** With its stack count, lit like in inventories, and the lighting turned off again after. */
     public static void drawItem(ItemStack stack, int x, int y) {
+        drawItem(stack, x, y, true);
+    }
+
+    /** Overlay: the stack count and damage bar. */
+    public static void drawItem(ItemStack stack, int x, int y, boolean overlay) {
         Minecraft mc = Minecraft.getMinecraft();
         RenderHelper.enableGUIStandardItemLighting();
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);
         ITEM_RENDERER.renderItemAndEffectIntoGUI(mc.fontRenderer, mc.getTextureManager(), stack, x, y);
-        ITEM_RENDERER.renderItemOverlayIntoGUI(mc.fontRenderer, mc.getTextureManager(), stack, x, y);
+        if (overlay) {
+            ITEM_RENDERER.renderItemOverlayIntoGUI(mc.fontRenderer, mc.getTextureManager(), stack, x, y);
+        }
         GL11.glDisable(GL12.GL_RESCALE_NORMAL);
         RenderHelper.disableStandardItemLighting();
     }

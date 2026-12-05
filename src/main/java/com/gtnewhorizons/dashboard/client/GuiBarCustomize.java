@@ -257,7 +257,18 @@ public class GuiBarCustomize extends GuiScreen {
             lines.add(new CenteredLine(scoreboard.getNumbersButton()));
             addSectionEnd(scoreboard.getResetButton());
         }
-        sections.addAll(Arrays.asList(hotbar, statusEffects, screenOverlays, rendering, scoreboard));
+        ArmorSection armor = new ArmorSection(leftColumnX, rightColumnX, columnWidth, SECTION_BUTTON_WIDTH);
+        if (addHeader("dashboard.customize.armor")) {
+            for (GuiButton[] row : armor.getSettingRows()) {
+                lines.add(new Line(null, row));
+            }
+            lines.add(new Line(null));
+            for (GuiButton[] row : armor.getDurabilityRows()) {
+                lines.add(new Line(null, row));
+            }
+            addSectionEnd(armor.getResetButton());
+        }
+        sections.addAll(Arrays.asList(hotbar, statusEffects, screenOverlays, rendering, scoreboard, armor));
 
         avoidOverlapButton = GuiHelpers.button(BUTTON_AVOID_OVERLAP, 0, columnWidth);
         avoidOverlapAutoButton = GuiHelpers.button(BUTTON_AVOID_OVERLAP_AUTO, 0, columnWidth);
@@ -693,7 +704,7 @@ public class GuiBarCustomize extends GuiScreen {
     }
 
     /** The title, then the value in gray, Mixed when null. */
-    private static List<String> getValueTooltip(String titleKey, String value) {
+    static List<String> getValueTooltip(String titleKey, String value) {
         String shown = value != null ? value : StatCollector.translateToLocal("dashboard.customize.mixed");
         return Arrays.asList(StatCollector.translateToLocal(titleKey), EnumChatFormatting.GRAY + shown);
     }

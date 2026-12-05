@@ -3,6 +3,7 @@ package com.gtnewhorizons.dashboard;
 import com.gtnewhorizon.gtnhlib.config.Config;
 import com.gtnewhorizons.dashboard.client.Crosshairs;
 import com.gtnewhorizons.dashboard.client.HotbarNumbers;
+import com.gtnewhorizons.dashboard.client.NumberStyle;
 import com.gtnewhorizons.dashboard.client.ScreenOverlays;
 import com.gtnewhorizons.dashboard.client.StatusEffects;
 
@@ -271,4 +272,24 @@ public class DashboardConfig {
     @Config.LangKey("dashboard.config.editor.scoreboard_numbers")
     @Config.DefaultBoolean(true)
     public static boolean scoreboardNumbers;
+
+    @Config.Comment("Draw a hotbar slot behind each armor piece")
+    @Config.LangKey("dashboard.config.editor.armor_slot_background")
+    @Config.DefaultBoolean(true)
+    public static boolean armorSlotBackground;
+
+    @Config.Comment("Show the empty slot icon in armor slots without armor")
+    @Config.LangKey("dashboard.config.editor.armor_empty_icon")
+    @Config.DefaultBoolean(true)
+    public static boolean armorEmptyIcon;
+
+    @Config.Comment("Show the durability bar under damaged armor")
+    @Config.LangKey("dashboard.config.editor.armor_damage_bar")
+    @Config.DefaultBoolean(true)
+    public static boolean armorDamageBar;
+
+    @Config.Comment("How the armor durability text is written")
+    @Config.LangKey("dashboard.config.editor.armor_durability_style")
+    @Config.DefaultEnum("PERCENT")
+    public static NumberStyle armorDurabilityStyle;
 }
