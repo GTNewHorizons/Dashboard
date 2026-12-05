@@ -238,16 +238,6 @@ dashboard.element.adventurebackpack.potion_icons.own_settings=Adventure Backpack
 dashboard.element.adventurebackpack.tanks=Backpack Tanks
 dashboard.element.adventurebackpack.tanks.own_settings=Adventure Backpack config > tanks
 
-## Botania
-dashboard.element.botania.mana_bar=Mana Bar
-dashboard.element.botania.mana_bar.own_settings=Botania config > manaBar.height
-dashboard.element.botania.flight_bar=Flügel Tiara Flight Bar
-dashboard.element.botania.flight_bar.own_settings=Botania config > flightBar.height
-dashboard.element.botania.boss_bar=Botania Boss Bar
-dashboard.element.botania.wand_mode=Wand Mode
-dashboard.element.botania.corporea_hint=Corporea Index Hint
-dashboard.element.botania.crosshair_info=Botania Crosshair Info
-
 ## Backhand
 dashboard.element.backhand.offhand_slot=Off-hand Slot
 dashboard.element.backhand.offhand_slot.own_settings=Backhand config > offhand hotbar slot X/Y offset
