@@ -126,8 +126,10 @@ public final class ArmorHud {
     /** In a joined row at the bottom, left of the hotbar, helmet first. */
     private static HudBounds getDefaultBounds(int place, int screenWidth, int screenHeight) {
         int rowWidth = BODY_SIZE * PIECES.length + JOIN_OVERLAP;
-        int rowX = Math.max(0, screenWidth / 2 - PreviewDrawing.HOTBAR_WIDTH / 2 - HOTBAR_GAP - rowWidth);
-        return new HudBounds(rowX + place * BODY_SIZE, screenHeight - SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
+        int hotbarLeft = screenWidth / 2 - PreviewDrawing.HOTBAR_WIDTH / 2;
+        int rowX = Math.max(0, hotbarLeft - HOTBAR_GAP - rowWidth);
+        int rowY = rowX + rowWidth > hotbarLeft ? screenHeight - SLOT_SIZE * 2 : screenHeight - SLOT_SIZE;
+        return new HudBounds(rowX + place * BODY_SIZE, rowY, SLOT_SIZE, SLOT_SIZE);
     }
 
     private static void draw(Piece piece, int screenWidth, int screenHeight) {
