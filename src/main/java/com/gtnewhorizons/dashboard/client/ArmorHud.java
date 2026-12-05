@@ -97,10 +97,11 @@ public final class ArmorHud {
 
     /**
      * For snapping side by side: armor slots of the same size overlap so they join, other elements keep 1 pixel apart.
-     * Differently sized slots can not join, so they get the normal spacing.
+     * Differently sized slots, or slots without a background, have nothing to join, so they get the normal spacing.
      */
     static int getSideGap(HudElement element, HudElement other) {
-        boolean joinable = isPiecePair(element, other) && HudLayout.getScale(element) == HudLayout.getScale(other);
+        boolean joinable = DashboardConfig.armorSlotBackground && isPiecePair(element, other)
+            && HudLayout.getScale(element) == HudLayout.getScale(other);
         return joinable ? -getJoinOverlap(element) : 1;
     }
 
