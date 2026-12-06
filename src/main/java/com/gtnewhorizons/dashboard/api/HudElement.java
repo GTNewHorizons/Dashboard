@@ -59,6 +59,7 @@ public final class HudElement {
     private AvoidSide[] avoidSides;
     private boolean neverMove;
     private String attachedByDefaultId;
+    private boolean lockedByDefault;
     private long lastRenderTime;
     private int lastRenderFrame = -2;
     private int shownSinceFrame;
@@ -200,6 +201,19 @@ public final class HudElement {
     /** Null when not set. */
     public String getAttachedByDefault() {
         return attachedByDefaultId;
+    }
+
+    /**
+     * Starts locked, so it can not be moved or resized by accident, and Avoid Overlap leaves it in place. The player
+     * can still unlock it in the editor.
+     */
+    public HudElement setLockedByDefault() {
+        this.lockedByDefault = true;
+        return this;
+    }
+
+    public boolean isLockedByDefault() {
+        return lockedByDefault;
     }
 
     /**

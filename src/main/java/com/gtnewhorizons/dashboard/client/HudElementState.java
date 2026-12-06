@@ -20,7 +20,8 @@ import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
  * An element attached to another one has that one's id in attachedTo, and its offset is the distance from that
  * element's top left corner instead, so it follows it around.
  * <p>
- * avoid and avoidFirstSide are the player's Avoid Overlap choice, null to use the mod's or the automatic one.
+ * avoid and avoidFirstSide are the player's Avoid Overlap choice, null to use the mod's or the automatic one. locked is
+ * null to use the element's default.
  */
 public class HudElementState {
 
@@ -41,7 +42,7 @@ public class HudElementState {
     public float viewX;
     public float viewY;
     public Integer opacity;
-    public boolean locked;
+    public Boolean locked;
     public String attachedTo;
     public boolean detached;
     public String[] avoid;
@@ -61,7 +62,7 @@ public class HudElementState {
             && sizeStep == null
             && zoom == null
             && opacity == null
-            && !locked
+            && locked == null
             && avoid == null
             && avoidFirstSide == null
             && infoText == null;

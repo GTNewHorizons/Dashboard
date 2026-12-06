@@ -211,13 +211,14 @@ public final class HudLayout {
         changed = true;
     }
 
+    /** The player's choice, or the element's default when they made none. */
     public static boolean isLocked(HudElement element) {
         HudElementState state = getStates().get(element.getId());
-        return state != null && state.locked;
+        return state != null && state.locked != null ? state.locked : element.isLockedByDefault();
     }
 
     public static void setLocked(HudElement element, boolean locked) {
-        getOrCreateState(element).locked = locked;
+        getOrCreateState(element).locked = locked == element.isLockedByDefault() ? null : locked;
         removeIfDefault(element);
         changed = true;
     }
