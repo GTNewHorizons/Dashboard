@@ -82,7 +82,7 @@ Compiling against that same minimum makes it impossible to use newer API by acci
 | 1.0.23 | [Avoid Overlap](#avoid-overlap): `setAvoid`, `setAvoidSides`, `AvoidSide` and `setNeverMove` |
 | 1.0.24 to 1.0.29 | No API changes |
 | 1.0.30 | `setDisplayName`: a name worked out each time it is shown, for elements the player names |
-| 1.0.31 | No API changes. Botania's element names removed |
+| 1.0.31 | `setAttachedByDefault` and `setLockedByDefault`. Botania's element names removed |
 
 ### 3. One helper class
 
@@ -238,6 +238,25 @@ public void onPostRenderGameOverlay(RenderGameOverlayEvent.Post e) {
 
 - **Id:** `modid:name`, like `mymod:mana_bar`. It is saved in the player's layout, so **never rename it**, or
   players lose where they put the element. A mod taking over from Dashboard's own hook must keep Dashboard's old id.
+- **Minecraft's own elements:** for `setAttachedByDefault` and `setAvoid`, these are the ids of the vanilla HUD:
+
+  | Id | Element |
+  |---|---|
+  | `minecraft:hotbar` | Hotbar |
+  | `minecraft:experience` | Experience bar |
+  | `minecraft:experience_level` | Experience level number |
+  | `minecraft:jump_bar` | Horse jump bar |
+  | `minecraft:boss_health` | Boss bar |
+  | `minecraft:health` | Health |
+  | `minecraft:armor` | Armor |
+  | `minecraft:food` | Food |
+  | `minecraft:air` | Air bubbles |
+  | `minecraft:mount_health` | Mount health |
+  | `minecraft:item_name` | Held item name |
+  | `minecraft:action_bar` | Action bar |
+  | `minecraft:scoreboard` | Scoreboard |
+  | `minecraft:achievement` | Achievement popup |
+  | `minecraft:chat` | Chat |
 - **Mod name:** taken from the part before `:`, matched to the mod id ignoring case. Use `setModId` only if that part
   is not the mod id.
 - **Lang keys usually live in Dashboard's `en_US.lang`.** The short constructor names an element
@@ -287,6 +306,8 @@ All return the element, so they can be chained.
 | `setActiveCheck(supplier)` | The element should not exist for now, like when its feature is turned off. While it returns false, the element is left out of the editor and `beginRender` returns false, so it is not drawn either |
 | `setHiddenByDefault()` | It is new HUD the player never had, which they turn on in the editor |
 | `setModNameAddon(text)` | Another mod draws this element, shown after the mod name |
+| `setAttachedByDefault(id)` | The element belongs on another one and should move with it, like a bar drawn above the hotbar. It follows that element until the player detaches it. The id is plain text, like in `setAvoid`, and an id nobody registered is ignored |
+| `setLockedByDefault()` | The element should not be moved by accident. It can not be moved or resized, and Avoid Overlap leaves it in place, until the player unlocks it in the editor |
 
 **When the element counts as showing:** `beginRender` and `shouldRender` mark it as drawn, and the editor shows the
 real element instead of the preview for half a second after that. So only call them when there is something to draw,

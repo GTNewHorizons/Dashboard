@@ -44,7 +44,6 @@ public final class HudLayout {
     public static final int MAX_SIZE_STEP = 5;
     public static final int LAYOUT_COUNT = 3;
     private static final int MAX_ATTACH_DEPTH = 16;
-    private static final Map<String, String> DEFAULT_ATTACHMENTS = new HashMap<>();
     private static final Map<String, Integer> DEFAULT_SIZE_STEPS = new HashMap<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting()
@@ -212,13 +211,14 @@ public final class HudLayout {
         changed = true;
     }
 
+    /** The player's choice, or the element's default when they made none. */
     public static boolean isLocked(HudElement element) {
         HudElementState state = getStates().get(element.getId());
-        return state != null && state.locked;
+        return state != null && state.locked != null ? state.locked : element.isLockedByDefault();
     }
 
     public static void setLocked(HudElement element, boolean locked) {
-        getOrCreateState(element).locked = locked;
+        getOrCreateState(element).locked = locked == element.isLockedByDefault() ? null : locked;
         removeIfDefault(element);
         changed = true;
     }
@@ -450,7 +450,7 @@ public final class HudLayout {
         } else if (state != null && state.detached) {
             return null;
         } else {
-            id = DEFAULT_ATTACHMENTS.get(element.getId());
+            id = element.getAttachedByDefault();
         }
         return id == null ? null : HudRegistry.getElement(id);
     }
@@ -458,11 +458,6 @@ public final class HudLayout {
     /** True when either one is attached to the other. */
     public static boolean isAttachedPair(HudElement element, HudElement other) {
         return getAttachedTo(element) == other || getAttachedTo(other) == element;
-    }
-
-    /** Follows the other element until the player detaches it, like the XP level number and the XP bar. */
-    static void attachByDefault(HudElement element, HudElement attachTo) {
-        DEFAULT_ATTACHMENTS.put(element.getId(), attachTo.getId());
     }
 
     /**
@@ -497,7 +492,7 @@ public final class HudLayout {
         HudBounds bounds = getBounds(element, screenWidth, screenHeight);
         HudElementState state = getOrCreateState(element);
         state.attachedTo = null;
-        state.detached = DEFAULT_ATTACHMENTS.containsKey(element.getId());
+        state.detached = element.getAttachedByDefault() != null;
         moveTo(element, bounds.x, bounds.y, screenWidth, screenHeight);
     }
 

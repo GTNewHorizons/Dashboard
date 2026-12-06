@@ -58,6 +58,8 @@ public final class HudElement {
     private String[] avoidIds = NO_IDS;
     private AvoidSide[] avoidSides;
     private boolean neverMove;
+    private String attachedByDefaultId;
+    private boolean lockedByDefault;
     private long lastRenderTime;
     private int lastRenderFrame = -2;
     private int shownSinceFrame;
@@ -184,6 +186,34 @@ public final class HudElement {
 
     public boolean isNeverMove() {
         return neverMove;
+    }
+
+    /**
+     * Follows this element until the player detaches it, like a number drawn on a bar: moving or resizing that one
+     * takes this one along. Passing an id instead of an element means the other mod does not have to be a dependency.
+     * An id nobody registered is ignored.
+     */
+    public HudElement setAttachedByDefault(String elementId) {
+        this.attachedByDefaultId = elementId;
+        return this;
+    }
+
+    /** Null when not set. */
+    public String getAttachedByDefault() {
+        return attachedByDefaultId;
+    }
+
+    /**
+     * Starts locked, so it can not be moved or resized by accident, and Avoid Overlap leaves it in place. The player
+     * can still unlock it in the editor.
+     */
+    public HudElement setLockedByDefault() {
+        this.lockedByDefault = true;
+        return this;
+    }
+
+    public boolean isLockedByDefault() {
+        return lockedByDefault;
     }
 
     /**
