@@ -55,9 +55,9 @@ public final class ArmorHud {
             HudRegistry.register(piece.element);
             HudRegistry.register(piece.durability);
             if (piece != Piece.HELMET) {
-                HudLayout.attachByDefault(piece.element, Piece.HELMET.element);
+                piece.element.setAttachedByDefault(Piece.HELMET.element.getId());
             }
-            HudLayout.attachByDefault(piece.durability, piece.element);
+            piece.durability.setAttachedByDefault(piece.element.getId());
             HudLayout.sizeByDefault(piece.durability, -1);
         }
     }
