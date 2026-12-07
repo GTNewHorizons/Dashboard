@@ -907,7 +907,7 @@ public class GuiHudEditor extends GuiScreen {
                 continue;
             }
             HudBounds bounds = HudLayout.getBounds(element, width, height);
-            boxes.add(new ElementBox(element, bounds, element.isCurrentlyShowing()));
+            boxes.add(new ElementBox(element, bounds, element.isDrawnNow()));
             boxBounds.put(element, bounds);
         }
         boxes.sort(PICK_PRIORITY);
