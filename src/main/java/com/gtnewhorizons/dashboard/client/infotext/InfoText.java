@@ -1,5 +1,6 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -31,9 +32,11 @@ public final class InfoText {
     public static final int LINE_HEIGHT = 10;
     private static final int MARGIN = 2;
     private static final int EMPTY_WIDTH = 40;
+    private static final int MAX_READ_LINES = 512;
 
     /** Every block seen in any layout, by element id. */
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
+    private static final Map<String, InfoTextLine> READ_LINES = new HashMap<>();
 
     private InfoText() {}
 
@@ -82,9 +85,22 @@ public final class InfoText {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         int width = 0;
         for (String line : text.lines) {
-            width = Math.max(width, font.getStringWidth(line));
+            width = Math.max(width, font.getStringWidth(getShownText(line)));
         }
         return new HudBounds(x, y, Math.max(width, 1), text.lines.size() * LINE_HEIGHT - 1);
+    }
+
+    /** The line with its parts in { } filled in. */
+    private static String getShownText(String line) {
+        InfoTextLine read = READ_LINES.get(line);
+        if (read == null) {
+            if (READ_LINES.size() >= MAX_READ_LINES) {
+                READ_LINES.clear();
+            }
+            read = InfoTextLine.read(line);
+            READ_LINES.put(line, read);
+        }
+        return read.getText();
     }
 
     /** Each line aligned inside the bounds. Also the editor's preview, so both always look the same. */
@@ -94,7 +110,7 @@ public final class InfoText {
         }
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         for (int i = 0; i < text.lines.size(); i++) {
-            String line = text.lines.get(i);
+            String line = getShownText(text.lines.get(i));
             int x = switch (text.alignment) {
                 case CENTER -> bounds.x + (bounds.width - font.getStringWidth(line)) / 2;
                 case RIGHT -> bounds.getRight() - font.getStringWidth(line);
