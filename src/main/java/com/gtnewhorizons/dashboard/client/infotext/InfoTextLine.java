@@ -51,27 +51,35 @@ final class InfoTextLine {
     private static void addText(List<Piece> pieces, StringBuilder text) {
         if (text.length() > 0) {
             String finished = text.toString();
-            pieces.add(out -> out.append(finished));
+            pieces.add((out, tick) -> out.append(finished));
             text.setLength(0);
         }
     }
 
-    /** Null when the part was never closed. Nothing is known yet, so every part is broken. */
+    /** Null when the part was never closed. A tag, or broken when there is no such tag. */
     private static Piece readPart(String part) {
-        return out -> out.append(BROKEN);
+        InfoTag tag = part != null ? InfoTags.find(part.trim()) : null;
+        if (tag == null) {
+            return (out, tick) -> out.append(BROKEN);
+        }
+        return (out, tick) -> {
+            Object value = tag.getValue(tick);
+            out.append(value != null ? value : BROKEN);
+        };
     }
 
     /** The line as it is drawn right now. */
     String getText() {
+        int tick = InfoTags.getTick();
         StringBuilder out = new StringBuilder();
         for (Piece piece : pieces) {
-            piece.appendTo(out);
+            piece.appendTo(out, tick);
         }
         return out.toString();
     }
 
     private interface Piece {
 
-        void appendTo(StringBuilder out);
+        void appendTo(StringBuilder out, int tick);
     }
 }

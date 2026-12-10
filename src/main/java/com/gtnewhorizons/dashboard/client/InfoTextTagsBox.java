@@ -1,12 +1,16 @@
 package com.gtnewhorizons.dashboard.client;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+
+import com.gtnewhorizons.dashboard.client.infotext.InfoTag;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTags;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -18,10 +22,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     private static final int ENTRY_PADDING = 3;
     private static final int ENTRY_GAP = 3;
 
-    // TODO: Placeholder groups until the tag registry: the group's name, then its tags
     // TODO: Searchbox
-    private static final String[][] GROUPS = { { "position", "x", "y", "z", "chunk" },
-        { "world", "biome", "dimension" }, { "time", "day", "time" }, { "player", "fps", "username" } };
 
     private final List<Row> rows = new ArrayList<>();
 
@@ -30,23 +31,29 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
         super(font, onPick);
     }
 
-    /** Entries fill each row and wrap to the next one when out of room. */
+    /** Each group under its heading, its entries filling each row and wrapping to the next one when out of room. */
     @Override
     void buildRows() {
         rows.clear();
+        Map<String, List<InfoTag>> groups = new LinkedHashMap<>();
+        for (InfoTag tag : InfoTags.getAll()) {
+            groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
+                .add(tag);
+        }
         int left = bounds.x + PADDING;
-        for (String[] group : GROUPS) {
-            rows.add(new Row(translate("group." + group[0])));
+        for (Map.Entry<String, List<InfoTag>> group : groups.entrySet()) {
+            rows.add(new Row(translate("group." + group.getKey())));
             Row row = new Row(null);
             int entryX = left;
-            for (String name : Arrays.copyOfRange(group, 1, group.length)) {
-                int entryWidth = font.getStringWidth("{" + name + "}") + ENTRY_PADDING * 2;
+            for (InfoTag tag : group.getValue()) {
+                String text = InfoTags.getShortestTag(tag);
+                int entryWidth = font.getStringWidth(text) + ENTRY_PADDING * 2;
                 if (entryX + entryWidth > getRowsRight() && !row.entries.isEmpty()) {
                     rows.add(row);
                     row = new Row(null);
                     entryX = left;
                 }
-                row.entries.add(new TagEntry(name, entryX, entryWidth));
+                row.entries.add(new TagEntry(tag, text, entryX, entryWidth));
                 entryX += entryWidth + ENTRY_GAP;
             }
             rows.add(row);
@@ -72,7 +79,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
                 rowY + ROW_HEIGHT - 1,
                 ColorUtils.sectionHeader.getColor());
             font.drawStringWithShadow(
-                entry.getTag(),
+                entry.text,
                 entry.x + ENTRY_PADDING,
                 rowY + 2,
                 (entry == hovered ? ColorUtils.buttonTextHovered : ColorUtils.buttonText).getColor());
@@ -91,12 +98,12 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     @Override
     String getText(TagEntry entry) {
-        return entry.getTag();
+        return entry.text;
     }
 
     @Override
     String getTooltipKey(TagEntry entry) {
-        return "dashboard.info_text.tag." + entry.name;
+        return entry.tag.getTooltipKey();
     }
 
     /** A group's heading, or a row of its tags. */
@@ -112,18 +119,16 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     static final class TagEntry {
 
-        private final String name;
+        private final InfoTag tag;
+        private final String text;
         private final int x;
         private final int width;
 
-        private TagEntry(String name, int x, int width) {
-            this.name = name;
+        private TagEntry(InfoTag tag, String text, int x, int width) {
+            this.tag = tag;
+            this.text = text;
             this.x = x;
             this.width = width;
-        }
-
-        private String getTag() {
-            return "{" + name + "}";
         }
     }
 }
