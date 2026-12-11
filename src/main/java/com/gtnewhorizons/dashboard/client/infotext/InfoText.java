@@ -78,20 +78,28 @@ public final class InfoText {
             : elementId.substring(ID_PREFIX.length());
     }
 
-    /** As wide as the longest line and as tall as the lines, at the given top left corner. */
+    /** As wide as the longest shown line and as tall as the shown lines, at the given top left corner. */
     public static HudBounds measure(InfoTextBlock text, int x, int y) {
-        if (text == null || text.lines == null || text.lines.isEmpty()) {
+        if (text == null || text.lines == null) {
             return new HudBounds(x, y, EMPTY_WIDTH, LINE_HEIGHT - 1);
         }
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         int width = 0;
+        int shownLines = 0;
         for (String line : text.lines) {
-            width = Math.max(width, font.getStringWidth(getShownText(line)));
+            String shown = getShownText(line);
+            if (shown != null) {
+                width = Math.max(width, font.getStringWidth(shown));
+                shownLines++;
+            }
         }
-        return new HudBounds(x, y, Math.max(width, 1), text.lines.size() * LINE_HEIGHT - 1);
+        if (shownLines == 0) {
+            return new HudBounds(x, y, EMPTY_WIDTH, LINE_HEIGHT - 1);
+        }
+        return new HudBounds(x, y, Math.max(width, 1), shownLines * LINE_HEIGHT - 1);
     }
 
-    /** The line with its parts in { } filled in. */
+    /** The line with its parts in { } filled in, or null while an if leaves it empty. */
     private static String getShownText(String line) {
         InfoTextLine read = READ_LINES.get(line);
         if (read == null) {
@@ -104,20 +112,25 @@ public final class InfoText {
         return read.getText();
     }
 
-    /** Each line aligned inside the bounds. Also the editor's preview, so both always look the same. */
+    /** Each shown line aligned inside the bounds. Also the editor's preview, so both always look the same. */
     public static void draw(InfoTextBlock text, HudBounds bounds) {
         if (text == null || text.lines == null) {
             return;
         }
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
-        for (int i = 0; i < text.lines.size(); i++) {
-            String line = getShownText(text.lines.get(i));
+        int y = bounds.y;
+        for (String typed : text.lines) {
+            String line = getShownText(typed);
+            if (line == null) {
+                continue;
+            }
             int x = switch (text.alignment) {
                 case CENTER -> bounds.x + (bounds.width - font.getStringWidth(line)) / 2;
                 case RIGHT -> bounds.getRight() - font.getStringWidth(line);
                 default -> bounds.x;
             };
-            font.drawStringWithShadow(line, x, bounds.y + i * LINE_HEIGHT, 0xFFFFFF);
+            font.drawStringWithShadow(line, x, y, 0xFFFFFF);
+            y += LINE_HEIGHT;
         }
     }
 
