@@ -41,6 +41,7 @@ public final class InfoText {
     private InfoText() {}
 
     public static void register() {
+        VanillaInfoTags.register();
         HudRegistry.addLayoutListener(InfoText::refresh);
         refresh();
     }

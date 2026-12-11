@@ -16,12 +16,20 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
 
     // TODO: Placeholder lines until real presets. A group's heading, then its lines
     // TODO: Searchbox
-    private static final Preset[] PRESETS = { Preset.heading("position"),
-        new Preset("position", "X: {x}  Y: {y}  Z: {z}"), new Preset("chunk", "Chunk: {chunk}"),
-        Preset.heading("world"), new Preset("biome", "Biome: {biome}"),
-        new Preset("dimension", "Dimension: {dimension}"), Preset.heading("time"),
-        new Preset("day_time", "Day {day}, {time}"), Preset.heading("player"), new Preset("fps", "FPS: {fps}"),
-        new Preset("player", "Player: {username}") };
+    private static final Preset[] PRESETS = {
+        // spotless:off
+        Preset.heading("position"), 
+            Preset.line("X: {x}  Y: {y}  Z: {z}"),
+            Preset.line("Chunk: {chunk_x}, {chunk_z}"), 
+        Preset.heading("world"), 
+            Preset.line("Biome: {biome}"),
+            Preset.line("Dimension: {dimension}"), 
+        Preset.heading("time"), 
+            Preset.line("Day {day}, {time_24}"),
+        Preset.heading("player"), 
+            Preset.line("FPS: {fps}"), 
+            Preset.line("Player: {username}") };
+        // spotless:on
 
     private final String[] shownTexts = new String[PRESETS.length];
 
@@ -35,7 +43,7 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
         int lineWidth = getRowsRight() - bounds.x - PADDING - TEXT_PADDING * 2;
         for (int row = 0; row < PRESETS.length; row++) {
             Preset preset = PRESETS[row];
-            shownTexts[row] = preset.isHeading() ? translate("group." + preset.name)
+            shownTexts[row] = preset.isHeading() ? translate("group." + preset.group)
                 : GuiHelpers.fitToWidth(font, preset.line, lineWidth);
         }
     }
@@ -72,23 +80,23 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
         return preset.line;
     }
 
-    @Override
-    String getTooltipKey(Preset preset) {
-        return "dashboard.info_text.preset." + preset.name;
-    }
-
+    /** A group's heading, or a line to click. */
     static final class Preset {
 
-        private final String name;
+        private final String group;
         private final String line;
 
-        private Preset(String name, String line) {
-            this.name = name;
+        private Preset(String group, String line) {
+            this.group = group;
             this.line = line;
         }
 
         private static Preset heading(String group) {
             return new Preset(group, null);
+        }
+
+        private static Preset line(String line) {
+            return new Preset(null, line);
         }
 
         private boolean isHeading() {

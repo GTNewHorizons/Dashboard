@@ -48,7 +48,9 @@ abstract class InfoTextListBox<T> {
 
     abstract String getText(T item);
 
-    abstract String getTooltipKey(T item);
+    String getTooltipKey(T item) {
+        return null;
+    }
 
     void place(int x, int y, int width, int height) {
         bounds = new HudBounds(x, y, width, height);
@@ -110,10 +112,11 @@ abstract class InfoTextListBox<T> {
         scrollbar.scroll(steps);
     }
 
-    /** Null when the mouse is not on an item. */
+    /** Null when the mouse is not on an item, or the item has no tooltip. */
     List<String> getTooltip(int mouseX, int mouseY) {
         T item = getHoveredItem(mouseX, mouseY);
-        return item != null ? GuiHelpers.getTooltip(getTooltipKey(item)) : null;
+        String key = item != null ? getTooltipKey(item) : null;
+        return key != null ? GuiHelpers.getTooltip(key) : null;
     }
 
     /** Leaves out the scrollbar and the 1 pixel gap under each row. */
