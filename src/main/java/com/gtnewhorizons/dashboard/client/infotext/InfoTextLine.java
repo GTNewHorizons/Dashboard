@@ -108,7 +108,7 @@ final class InfoTextLine {
     }
 
     /** Like "if y < 40": the word, then a space or the end. */
-    private static boolean startsWithWord(String part, String word) {
+    static boolean startsWithWord(String part, String word) {
         return part.startsWith(word) && (part.length() == word.length() || part.charAt(word.length()) == ' ');
     }
 
@@ -125,7 +125,7 @@ final class InfoTextLine {
         return markMistakes ? MARKED_BROKEN : BROKEN;
     }
 
-    private static boolean isBrace(char character) {
+    static boolean isBrace(char character) {
         return character == '{' || character == '}';
     }
 
