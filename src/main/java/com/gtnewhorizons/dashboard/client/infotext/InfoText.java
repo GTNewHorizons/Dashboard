@@ -8,8 +8,11 @@ import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+
+import org.lwjgl.opengl.GL11;
 
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizons.dashboard.api.HudBounds;
@@ -89,9 +92,9 @@ public final class InfoText {
         int width = 0;
         int shownLines = 0;
         for (String line : text.lines) {
-            String shown = getRead(line).getText(false);
+            InfoTextLine.Shown shown = getRead(line).getShown(false);
             if (shown != null) {
-                width = Math.max(width, font.getStringWidth(shown));
+                width = Math.max(width, font.getStringWidth(shown.getText()));
                 shownLines++;
             }
         }
@@ -142,18 +145,32 @@ public final class InfoText {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         int y = bounds.y;
         for (String typed : text.lines) {
-            String line = getRead(typed).getText(markMistakes);
-            if (line == null) {
+            InfoTextLine.Shown shown = getRead(typed).getShown(markMistakes);
+            if (shown == null) {
                 continue;
             }
+            String line = shown.getText();
             int x = switch (text.alignment) {
                 case CENTER -> bounds.x + (bounds.width - font.getStringWidth(line)) / 2;
                 case RIGHT -> bounds.getRight() - font.getStringWidth(line);
                 default -> bounds.x;
             };
             font.drawStringWithShadow(line, x, y, 0xFFFFFF);
+            for (int i = 0; i < shown.getIconCount(); i++) {
+                int iconX = x + font.getStringWidth(line.substring(0, shown.getIconPlace(i)));
+                drawIcon(shown.getIcon(i), iconX, y);
+            }
             y += LINE_HEIGHT;
         }
+    }
+
+    /** Icon at half size, so it fits a text line. */
+    private static void drawIcon(ItemStack stack, int x, int y) {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x, y, 0);
+        GL11.glScalef(0.5F, 0.5F, 1);
+        PreviewDrawing.drawItem(stack, 0, 0, false);
+        GL11.glPopMatrix();
     }
 
     private static final class Block {

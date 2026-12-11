@@ -5,8 +5,11 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 
+import cpw.mods.fml.common.registry.GameData;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -19,6 +22,8 @@ final class InfoTextLine {
 
     static final String BROKEN = "{?}";
     private static final String MARKED_BROKEN = EnumChatFormatting.RED + BROKEN + EnumChatFormatting.RESET;
+    /** Room left in the text for an icon, about as wide as a half size item. */
+    private static final String ICON_ROOM = "  ";
 
     private final List<Piece> pieces;
     private final List<InfoTextMistake> mistakes;
@@ -75,6 +80,12 @@ final class InfoTextLine {
                     } else {
                         openIfs.pop();
                     }
+                } else if (part != null && part.startsWith("icon:")) {
+                    target.add(
+                        readIcon(
+                            part.substring("icon:".length())
+                                .trim(),
+                            mistakes));
                 } else {
                     target.add(readPart(part, mistakes));
                 }
@@ -100,7 +111,7 @@ final class InfoTextLine {
 
     private static Piece brokenPiece(List<InfoTextMistake> mistakes, InfoTextMistake mistake) {
         mistakes.add(mistake);
-        return (out, tick, markMistakes) -> out.append(getBroken(markMistakes));
+        return (out, tick, markMistakes) -> out.text.append(getBroken(markMistakes));
     }
 
     private static Piece brokenPiece(List<InfoTextMistake> mistakes, String key) {
@@ -118,7 +129,7 @@ final class InfoTextLine {
     private static void addText(List<Piece> pieces, StringBuilder text) {
         if (text.length() > 0) {
             String finished = text.toString();
-            pieces.add((out, tick, markMistakes) -> out.append(finished));
+            pieces.add((out, tick, markMistakes) -> out.text.append(finished));
             text.setLength(0);
         }
     }
@@ -152,35 +163,97 @@ final class InfoTextLine {
         return (out, tick, markMistakes) -> appendValue(out, shownAs.apply(expression.evaluate(tick)));
     }
 
-    private static void appendValue(StringBuilder out, String text) {
-        out.append(text != null ? text : BROKEN);
+    private static void appendValue(Shown out, String text) {
+        out.text.append(text != null ? text : BROKEN);
+    }
+
+    /** An item by its id, like minecraft:clock, with its meta after another colon, like minecraft:wool:14. */
+    private static Piece readIcon(String name, List<InfoTextMistake> mistakes) {
+        ItemStack stack = findItem(name);
+        if (stack == null) {
+            return brokenPiece(mistakes, new InfoTextMistake("unknown_item", name));
+        }
+        return (out, tick, markMistakes) -> out.addIcon(stack);
+    }
+
+    /** Null when no item has that id. Ids without a mod, like clock, are Minecraft's. */
+    private static ItemStack findItem(String name) {
+        String id = name;
+        int meta = 0;
+        int lastColon = name.lastIndexOf(':');
+        if (lastColon > 0 && lastColon < name.length() - 1
+            && name.substring(lastColon + 1)
+                .chars()
+                .allMatch(Character::isDigit)) {
+            try {
+                meta = Integer.parseInt(name.substring(lastColon + 1));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            id = name.substring(0, lastColon);
+        }
+        if (id.indexOf(':') < 0) {
+            id = "minecraft:" + id;
+        }
+        Item item = GameData.getItemRegistry()
+            .getObject(id);
+        return item != null ? new ItemStack(item, 1, meta) : null;
     }
 
     /**
      * The line as it is drawn right now, or null while an if leaves it empty. Marking makes the {?} of mistakes red.
      */
-    String getText(boolean markMistakes) {
-        int tick = InfoTags.getTick();
-        StringBuilder out = new StringBuilder();
-        appendAll(pieces, out, tick, markMistakes);
-        String text = out.toString();
-        return hasIf && EnumChatFormatting.getTextWithoutFormattingCodes(text)
-            .isEmpty() ? null : text;
+    Shown getShown(boolean markMistakes) {
+        Shown out = new Shown();
+        appendAll(pieces, out, InfoTags.getTick(), markMistakes);
+        return hasIf && out.icons.isEmpty()
+            && EnumChatFormatting.getTextWithoutFormattingCodes(out.text.toString())
+                .isEmpty() ? null : out;
     }
 
     List<InfoTextMistake> getMistakes() {
         return mistakes;
     }
 
-    private static void appendAll(List<Piece> pieces, StringBuilder out, int tick, boolean markMistakes) {
+    private static void appendAll(List<Piece> pieces, Shown out, int tick, boolean markMistakes) {
         for (Piece piece : pieces) {
             piece.appendTo(out, tick, markMistakes);
         }
     }
 
+    /** A line as drawn: its text, with room left at each icon's place. */
+    static final class Shown {
+
+        private final StringBuilder text = new StringBuilder();
+        private final List<ItemStack> icons = new ArrayList<>(0);
+        private final List<Integer> iconPlaces = new ArrayList<>(0);
+
+        private void addIcon(ItemStack stack) {
+            icons.add(stack);
+            iconPlaces.add(text.length());
+            text.append(ICON_ROOM);
+        }
+
+        String getText() {
+            return text.toString();
+        }
+
+        int getIconCount() {
+            return icons.size();
+        }
+
+        ItemStack getIcon(int index) {
+            return icons.get(index);
+        }
+
+        int getIconPlace(int index) {
+            return iconPlaces.get(index);
+        }
+    }
+
     private interface Piece {
 
-        void appendTo(StringBuilder out, int tick, boolean markMistakes);
+        void appendTo(Shown out, int tick, boolean markMistakes);
     }
 
     /** An {if} block with its {else_if} and {else} parts. Shows the first part whose check is true. */
@@ -212,16 +285,16 @@ final class InfoTextLine {
         }
 
         @Override
-        public void appendTo(StringBuilder out, int tick, boolean markMistakes) {
+        public void appendTo(Shown out, int tick, boolean markMistakes) {
             if (broken) {
-                out.append(getBroken(markMistakes));
+                out.text.append(getBroken(markMistakes));
                 return;
             }
             for (int i = 0; i < checks.size(); i++) {
                 Object result = checks.get(i)
                     .evaluate(tick);
                 if (!(result instanceof Boolean)) {
-                    out.append(result == null ? BROKEN : getBroken(markMistakes));
+                    out.text.append(result == null ? BROKEN : getBroken(markMistakes));
                     return;
                 }
                 if ((Boolean) result) {

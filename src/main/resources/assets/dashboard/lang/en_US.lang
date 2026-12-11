@@ -180,7 +180,7 @@ dashboard.info_text.group.formats=Number formats
 
 ### Tags
 dashboard.info_text.panel.tags.tooltip=Live values for your lines
-dashboard.info_text.panel.tags.tooltip.content=§6Click§7 a tag to add it where you are typing\n§6Shift+click§7 a tag to copy it\nFormat numbers after a |, like §6{x|round}§7 or §6{x|decimals=1}\n§7Formats: round, floor, decimals=N, short, separators, percent
+dashboard.info_text.panel.tags.tooltip.content=§6Click§7 a tag to add it where you are typing\n§6Shift+click§7 a tag to copy it\nFormat numbers after a |, like §6{x|round}§7 or §6{x|decimals=1}§7
 
 dashboard.info_text.tag.minecraft.x=Your X position
 dashboard.info_text.tag.minecraft.y=Your Y position (height)
@@ -246,6 +246,7 @@ dashboard.info_text.mistake.ends_early=Something is missing at the end of a { }
 dashboard.info_text.mistake.missing_bracket=A ( is never closed with )
 dashboard.info_text.mistake.not_a_number=Not a number: %s
 dashboard.info_text.mistake.unknown_tag=Unknown tag: %s
+dashboard.info_text.mistake.unknown_item=Unknown item for an icon: %s
 dashboard.info_text.mistake.unclosed_part=A { is never closed with }
 dashboard.info_text.mistake.else_without_if={else} or {else_if} without an {if} before it
 dashboard.info_text.mistake.after_else=Nothing more can follow {else} in the same {if}
