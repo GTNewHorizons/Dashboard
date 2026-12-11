@@ -262,9 +262,13 @@ public class GuiInfoTextEditor extends GuiScreen {
                 Math.max(SMALL_BUTTON, fieldWidth - indent),
                 GuiHelpers.BUTTON_HEIGHT);
             GuiTextField rowBox = withText(
-                syntaxHighlight
-                    ? new InfoTextField(fontRendererObj, bounds.x, y, bounds.width, GuiHelpers.BUTTON_HEIGHT)
-                    : new GuiTextField(fontRendererObj, bounds.x, y, bounds.width, GuiHelpers.BUTTON_HEIGHT),
+                new InfoTextField(
+                    fontRendererObj,
+                    bounds.x,
+                    y,
+                    bounds.width,
+                    GuiHelpers.BUTTON_HEIGHT,
+                    syntaxHighlight),
                 lineRows.get(place.line)
                     .get(place.row));
             rowBox.setFocused(place.line == keptLine && place.row == keptRow);

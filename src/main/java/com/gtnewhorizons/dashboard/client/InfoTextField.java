@@ -2,7 +2,10 @@ package com.gtnewhorizons.dashboard.client;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
+
+import org.lwjgl.input.Keyboard;
 
 import com.gtnewhorizon.gtnhlib.color.ColorResource;
 import com.gtnewhorizons.dashboard.client.infotext.InfoTextHighlight;
@@ -12,23 +15,72 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * A text box for Info Text lines that colors tags, ifs, formats and mistakes. Draws like the vanilla one, with the text
- * cut into colored pieces.
+ * A text box for Info Text lines. Fills in braces while typing, and can color tags, ifs, formats and mistakes, drawn
+ * like the vanilla box with the text cut into colored pieces.
  */
 @SideOnly(Side.CLIENT)
 final class InfoTextField extends GuiTextField {
 
     private final FontRenderer font;
+    private final boolean highlighted;
     private String kindsText;
     private InfoTextHighlight.Kind[] kinds;
 
-    InfoTextField(FontRenderer font, int x, int y, int width, int height) {
+    InfoTextField(FontRenderer font, int x, int y, int width, int height, boolean highlighted) {
         super(font, x, y, width, height);
         this.font = font;
+        this.highlighted = highlighted;
+    }
+
+    /**
+     * Typing { writes {} with the cursor inside, or wraps the selected text. Typing } steps over the } after the
+     * cursor, and Backspace in an empty {} removes both.
+     */
+    @Override
+    public boolean textboxKeyTyped(char typedChar, int keyCode) {
+        if (!isFocused()) {
+            return false;
+        }
+        String before = getText();
+        int cursor = getCursorPosition();
+        int start = Math.min(cursor, getSelectionEnd());
+        String selected = getSelectedText();
+        if (selected.isEmpty() && keyCode == Keyboard.KEY_BACK
+            && !GuiScreen.isCtrlKeyDown()
+            && cursor > 0
+            && cursor < before.length()
+            && before.charAt(cursor - 1) == '{'
+            && before.charAt(cursor) == '}') {
+            setCursorPosition(cursor + 1);
+            deleteFromCursor(-2);
+            return true;
+        }
+        // Vanilla types first, then the brace is fixed up from what really landed: lwjgl3ify hands typed text to
+        // the box apart from the key, and it is only taken through vanilla's typing
+        boolean changed = super.textboxKeyTyped(typedChar, keyCode);
+        String after = getText();
+        boolean typedOne = getCursorPosition() == start + 1
+            && after.length() == before.length() - selected.length() + 1;
+        if (!typedOne) {
+            return changed;
+        }
+        char typed = after.charAt(start);
+        if (typed == '{' && after.length() + selected.length() + 1 <= getMaxStringLength()) {
+            writeText(selected + "}");
+            setCursorPosition(start + 1 + selected.length());
+            setSelectionPos(start + 1);
+        } else if (typed == '}' && selected.isEmpty() && cursor < before.length() && before.charAt(cursor) == '}') {
+            deleteFromCursor(1);
+        }
+        return changed;
     }
 
     @Override
     public void drawTextBox() {
+        if (!highlighted) {
+            super.drawTextBox();
+            return;
+        }
         if (!getVisible()) {
             return;
         }
