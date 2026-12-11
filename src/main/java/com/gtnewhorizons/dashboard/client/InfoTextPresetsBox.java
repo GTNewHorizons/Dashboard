@@ -16,21 +16,43 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
 
     private static final int TEXT_PADDING = 3;
 
-    // TODO: Placeholder lines until real presets. A group's heading, then its lines
+    // A group's heading, then its lines
     // TODO: Searchbox
     private static final Preset[] PRESETS = {
         // spotless:off
-        Preset.heading("position"), 
+        Preset.heading("position"),
             Preset.line("X: {x}  Y: {y}  Z: {z}"),
-            Preset.line("Chunk: {chunk_x}, {chunk_z}"), 
-        Preset.heading("world"), 
+            Preset.line("Chunk: {chunk_x}, {chunk_z}"),
+            Preset.line("Facing: {facing}"),
+            Preset.line("Speed: {speed|decimals=1} blocks/s"),
+        Preset.heading("world"),
             Preset.line("Biome: {biome}"),
-            Preset.line("Dimension: {dimension}"), 
-        Preset.heading("time"), 
+            Preset.line("Dimension: {dimension}"),
+            Preset.line("Light: {light}{if light < 8} (mobs can spawn at night){end_if}"),
+            Preset.line("Sky light: {sky_light}"),
+            Preset.line("Weather: {weather}"),
+            Preset.line("Moon: {moon_name}"),
+            Preset.line("Temperature: {temperature}"),
+        Preset.heading("time"),
             Preset.line("Day {day}, {time_24}"),
-        Preset.heading("player"), 
-            Preset.line("FPS: {fps}"), 
-            Preset.line("Player: {username}") };
+            Preset.line("Year {year}, day {day % 365 + 1}"),
+            Preset.line("Time: {time_12}"),
+            Preset.line("Clock: {real_time}"),
+        Preset.heading("player"),
+            Preset.line("Health: {health|round} / {max_health|round}"),
+            Preset.line("Food: {food}  Saturation: {saturation|decimals=1}"),
+            Preset.line("Armor: {armor}"),
+            Preset.line("Level {xp_level} ({xp_total} XP)"),
+            Preset.line("FPS: {fps}"),
+            Preset.line("Player: {username}"),
+        Preset.heading("held"),
+            Preset.line("Holding: {held_name}"),
+            Preset.line("Durability: {held_durability} / {held_max_durability}"),
+            Preset.line("Durability: {held_durability / held_max_durability|percent|round}"),
+        Preset.heading("server"),
+            Preset.line("Ping: {ping} ms"),
+            Preset.line("Players: {players}"),
+            Preset.line("View distance: {view_distance} chunks") };
         // spotless:on
 
     private final String[] shownTexts = new String[PRESETS.length];
