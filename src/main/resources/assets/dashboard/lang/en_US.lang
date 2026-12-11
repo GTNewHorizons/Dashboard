@@ -167,6 +167,7 @@ dashboard.info_text.line_up=Move line up
 dashboard.info_text.line_down=Move line down
 dashboard.info_text.line_remove=Remove line
 dashboard.info_text.preview=Preview
+dashboard.info_text.preview.tooltip.content=Shows the preview, Tags and Preset Lines below the lines\nOff gives the lines the whole height
 dashboard.info_text.panel.tags=Tags
 dashboard.info_text.panel.preset_lines=Preset Lines
 dashboard.info_text.empty=Make a block to start writing

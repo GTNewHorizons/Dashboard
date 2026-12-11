@@ -38,6 +38,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int BUTTON_ADD_LINE = 4;
     private static final int BUTTON_RENAME = 5;
     private static final int BUTTON_VIEW = 6;
+    private static final int BUTTON_PREVIEW = 7;
     /** Plus the panel's place in {@link Panel}. */
     private static final int BUTTON_PANEL = 50;
     /** Plus the block's place in the list. */
@@ -68,6 +69,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final Panel[] PANELS = Panel.values();
 
     private static boolean expandedView;
+    private static boolean previewShown = true;
 
     private final GuiScreen parent;
     private final List<RowField> rowFields = new ArrayList<>();
@@ -89,6 +91,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private int rightX;
     private int rightWidth;
     private int separatorX;
+    private int viewSeparatorX;
     private int previewTop;
     private int previewLines;
     private int previewWidth;
@@ -177,14 +180,16 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         int addLineX = rightX + rightWidth - SMALL_BUTTON;
         separatorX = addLineX - GAP - 1;
+        int viewX = separatorX - GAP - SMALL_BUTTON;
+        int previewX = viewX - 2 - SMALL_BUTTON;
+        viewSeparatorX = previewX - GAP - 1;
         int alignWidth = ButtonFit.getWidth(
             ALIGN_WIDTH,
             Arrays.stream(InfoTextBlock.Alignment.values())
                 .map(GuiInfoTextEditor::getAlignLabel)
                 .toArray(String[]::new));
-        int alignX = separatorX - GAP - alignWidth;
-        int viewX = alignX - GAP - SMALL_BUTTON;
-        int renameX = viewX - GAP - SMALL_BUTTON;
+        int alignX = viewSeparatorX - GAP - alignWidth;
+        int renameX = alignX - 2 - SMALL_BUTTON;
         int titleWidth = renameX - GAP - rightX;
         shownTitle = GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth);
         if (renaming) {
@@ -197,32 +202,36 @@ public class GuiInfoTextEditor extends GuiScreen {
             nameField.setFocused(true);
         }
         addIconButton(BUTTON_RENAME, renameX, TOP, Icons.RENAME);
-        addIconButton(BUTTON_VIEW, viewX, TOP, Icons.EXPANDED_VIEW);
+        buttonList
+            .add(new IconToggleButton(BUTTON_PREVIEW, previewX, TOP, SMALL_BUTTON, Icons.PREVIEW_VIEW, previewShown));
+        buttonList.add(new IconToggleButton(BUTTON_VIEW, viewX, TOP, SMALL_BUTTON, Icons.EXPANDED_VIEW, expandedView));
         addButton(BUTTON_ALIGN, alignX, TOP, alignWidth, getAlignLabel(block.alignment));
         addIconButton(BUTTON_ADD_LINE, addLineX, TOP, Icons.ADD_LINE).enabled = canAddLine(block);
 
         // The editing half on top. Below, the preview, sharing the width with the open panel. The preview starts at
         // the same line, so one scrollbar moves both
-        int middle = TOP + (height - BOTTOM_HEIGHT - TOP) / 2;
+        int linesBottom = previewShown ? TOP + (height - BOTTOM_HEIGHT - TOP) / 2 : height - BOTTOM_HEIGHT;
         int linesTop = TOP + ROW_HEIGHT + GAP;
-        int roomForRows = middle - linesTop + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
+        int roomForRows = linesBottom - linesTop + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
         List<RowPlace> rows = splitLines(block);
         int visibleRows = Math.min(rows.size(), Math.max(1, roomForRows / ROW_HEIGHT));
-        int panelRowY = middle + GAP;
-        addPanelTabs(panelRowY);
-        previewTop = panelRowY + ROW_HEIGHT;
-        previewWidth = openPanel == null ? rightWidth : (rightWidth - GAP) / 2;
         if (tagsBox == null) {
             tagsBox = new InfoTextTagsBox(fontRendererObj, this::insertTag);
             presetsBox = new InfoTextPresetsBox(fontRendererObj, this::insertPreset);
         }
-        InfoTextListBox<?> box = getOpenBox();
-        if (box != null) {
-            int panelX = getPanelX();
-            box.place(panelX, previewTop, rightX + rightWidth - panelX, height - BOTTOM_HEIGHT - previewTop);
+        if (previewShown) {
+            int panelRowY = linesBottom + GAP;
+            addPanelTabs(panelRowY);
+            previewTop = panelRowY + ROW_HEIGHT;
+            previewWidth = openPanel == null ? rightWidth : (rightWidth - GAP) / 2;
+            InfoTextListBox<?> box = getOpenBox();
+            if (box != null) {
+                int panelX = getPanelX();
+                box.place(panelX, previewTop, rightX + rightWidth - panelX, height - BOTTOM_HEIGHT - previewTop);
+            }
+            int roomForPreview = height - BOTTOM_HEIGHT - previewTop - PREVIEW_PADDING * 2 + 1;
+            previewLines = Math.max(1, roomForPreview / InfoText.LINE_HEIGHT);
         }
-        int roomForPreview = height - BOTTOM_HEIGHT - previewTop - PREVIEW_PADDING * 2 + 1;
-        previewLines = Math.max(1, roomForPreview / InfoText.LINE_HEIGHT);
         linesScrollbar.place(
             rightX + rightWidth - Scrollbar.WIDTH,
             linesTop,
@@ -403,6 +412,8 @@ public class GuiInfoTextEditor extends GuiScreen {
             renaming = !wasRenaming;
         } else if (button.id == BUTTON_VIEW) {
             expandedView = !expandedView;
+        } else if (button.id == BUTTON_PREVIEW) {
+            previewShown = !previewShown;
         } else if (getPanel(button) != null) {
             Panel clicked = getPanel(button);
             openPanel = clicked == openPanel ? null : clicked;
@@ -603,12 +614,9 @@ public class GuiInfoTextEditor extends GuiScreen {
                     GuiHelpers.getTextY(fontRendererObj, TOP),
                     ColorUtils.text.getColor());
             }
-            Gui.drawRect(
-                separatorX,
-                TOP,
-                separatorX + 1,
-                TOP + GuiHelpers.BUTTON_HEIGHT,
-                ColorUtils.sectionHeader.getColor());
+            for (int x : new int[] { viewSeparatorX, separatorX }) {
+                Gui.drawRect(x, TOP, x + 1, TOP + GuiHelpers.BUTTON_HEIGHT, ColorUtils.sectionHeader.getColor());
+            }
             for (RowField field : rowFields) {
                 field.box.drawTextBox();
                 if (InfoText.hasMistakes(block.lines.get(field.line))) {
@@ -616,8 +624,10 @@ public class GuiInfoTextEditor extends GuiScreen {
                 }
             }
             linesScrollbar.draw(mouseX, mouseY);
-            drawPreview(block);
-            drawPanel(mouseX, mouseY);
+            if (previewShown) {
+                drawPreview(block);
+                drawPanel(mouseX, mouseY);
+            }
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = getButtonTooltip();
@@ -651,10 +661,10 @@ public class GuiInfoTextEditor extends GuiScreen {
                 return GuiHelpers.getTooltip("dashboard.info_text.add_line");
             }
             if (button.id == BUTTON_VIEW) {
-                List<String> lines = new ArrayList<>();
-                lines.add(translate("view") + ": " + GuiHelpers.getOnOff(expandedView));
-                GuiHelpers.addGrayLines(lines, translate("view.tooltip.content"));
-                return lines;
+                return getToggleTooltip("view", expandedView);
+            }
+            if (button.id == BUTTON_PREVIEW) {
+                return getToggleTooltip("preview", previewShown);
             }
             if (getPanel(button) != null) {
                 String key = getPanel(button).getKey();
@@ -672,6 +682,13 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
         }
         return null;
+    }
+
+    private static List<String> getToggleTooltip(String key, boolean on) {
+        List<String> lines = new ArrayList<>();
+        lines.add(translate(key) + ": " + GuiHelpers.getOnOff(on));
+        GuiHelpers.addGrayLines(lines, translate(key + ".tooltip.content"));
+        return lines;
     }
 
     /** Null unless the mouse is over a row of a line with mistakes. */
@@ -730,9 +747,9 @@ public class GuiInfoTextEditor extends GuiScreen {
         return rightX + previewWidth + GAP;
     }
 
-    /** Null while no panel is open, or no block is chosen to write in. */
+    /** Null while no panel is open, the preview is hidden, or no block is chosen to write in. */
     private InfoTextListBox<?> getOpenBox() {
-        if (openPanel == null || tagsBox == null || getSelected() == null) {
+        if (!previewShown || openPanel == null || tagsBox == null || getSelected() == null) {
             return null;
         }
         return switch (openPanel) {
