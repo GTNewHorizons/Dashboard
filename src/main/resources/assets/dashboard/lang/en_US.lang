@@ -193,6 +193,21 @@ dashboard.info_text.tag.minecraft.time_12=The time of day, like 06:30 PM
 dashboard.info_text.tag.minecraft.fps=Frames per second
 dashboard.info_text.tag.minecraft.username=Your player name
 
+### Mistakes
+dashboard.info_text.mistakes=Mistakes in this line
+dashboard.info_text.mistake.unexpected=Not expected here: %s
+dashboard.info_text.mistake.unclosed_text=A " is never closed
+dashboard.info_text.mistake.ends_early=Something is missing at the end of a { }
+dashboard.info_text.mistake.missing_bracket=A ( is never closed with )
+dashboard.info_text.mistake.not_a_number=Not a number: %s
+dashboard.info_text.mistake.unknown_tag=Unknown tag: %s
+dashboard.info_text.mistake.unclosed_part=A { is never closed with }
+dashboard.info_text.mistake.else_without_if={else} or {else_if} without an {if} before it
+dashboard.info_text.mistake.after_else=Nothing more can follow {else} in the same {if}
+dashboard.info_text.mistake.end_if_without_if={end_if} without an {if} before it
+dashboard.info_text.mistake.unclosed_if=An {if} is never closed with {end_if}
+dashboard.info_text.mistake.not_a_check=Not a check that gives true or false: %s
+
 ### Presets
 dashboard.info_text.panel.preset_lines.tooltip=Ready-made lines
 dashboard.info_text.panel.preset_lines.tooltip.content=§6Click§7 a line to add it below the one you are typing in\n§6Shift+click§7 a line to copy it

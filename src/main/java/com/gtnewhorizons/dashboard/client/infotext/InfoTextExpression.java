@@ -16,11 +16,11 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class InfoTextExpression {
 
     private final Node root;
-    private final String error;
+    private final InfoTextMistake mistake;
 
-    private InfoTextExpression(Node root, String error) {
+    private InfoTextExpression(Node root, InfoTextMistake mistake) {
         this.root = root;
-        this.error = error;
+        this.mistake = mistake;
     }
 
     static InfoTextExpression read(String text) {
@@ -28,20 +28,25 @@ final class InfoTextExpression {
             Reader reader = new Reader(tokenize(text));
             Node root = reader.readOr();
             if (!reader.isDone()) {
-                throw new ReadException("Unexpected " + reader.peek());
+                throw new ReadException("unexpected", reader.peek());
             }
             return new InfoTextExpression(root, null);
         } catch (ReadException e) {
-            return new InfoTextExpression(null, e.getMessage());
+            return new InfoTextExpression(null, e.mistake);
         }
     }
 
     boolean isBroken() {
-        return error != null;
+        return mistake != null;
     }
 
-    String getError() {
-        return error;
+    InfoTextMistake getMistake() {
+        return mistake;
+    }
+
+    /** False for maths, numbers and text. A lone tag might give bool, so it only shows when drawn. */
+    boolean canBeCheck() {
+        return root instanceof CheckNode || root instanceof TagNode;
     }
 
     /** Null while it can not be worked out. */
@@ -74,7 +79,7 @@ final class InfoTextExpression {
             } else if (current == '"') {
                 int end = text.indexOf('"', index + 1);
                 if (end < 0) {
-                    throw new ReadException("Text without a closing \"");
+                    throw new ReadException("unclosed_text");
                 }
                 tokens.add(text.substring(index, end + 1));
                 index = end + 1;
@@ -99,7 +104,7 @@ final class InfoTextExpression {
                 tokens.add(String.valueOf(current));
                 index++;
             } else {
-                throw new ReadException("Unexpected " + current);
+                throw new ReadException("unexpected", String.valueOf(current));
             }
         }
         return tokens;
@@ -137,7 +142,7 @@ final class InfoTextExpression {
 
         private String next() {
             if (isDone()) {
-                throw new ReadException("Ends too early");
+                throw new ReadException("ends_early");
             }
             return tokens.get(position++);
         }
@@ -147,7 +152,7 @@ final class InfoTextExpression {
             while (accept("or")) {
                 Node first = left;
                 Node second = readAnd();
-                left = tick -> {
+                left = (CheckNode) tick -> {
                     Object value = first.evaluate(tick);
                     if (Boolean.TRUE.equals(value)) {
                         return true;
@@ -164,7 +169,7 @@ final class InfoTextExpression {
             while (accept("and")) {
                 Node first = left;
                 Node second = readNot();
-                left = tick -> {
+                left = (CheckNode) tick -> {
                     Object value = first.evaluate(tick);
                     if (Boolean.FALSE.equals(value)) {
                         return false;
@@ -179,7 +184,7 @@ final class InfoTextExpression {
         private Node readNot() {
             if (accept("not")) {
                 Node inner = readNot();
-                return tick -> {
+                return (CheckNode) tick -> {
                     Object value = inner.evaluate(tick);
                     return value instanceof Boolean ? !(Boolean) value : null;
                 };
@@ -195,7 +200,7 @@ final class InfoTextExpression {
             }
             position++;
             Node right = readSum();
-            return tick -> compare(operator, left.evaluate(tick), right.evaluate(tick));
+            return (CheckNode) tick -> compare(operator, left.evaluate(tick), right.evaluate(tick));
         }
 
         private Node readSum() {
@@ -230,7 +235,7 @@ final class InfoTextExpression {
             if (token.equals("(")) {
                 Node inner = readOr();
                 if (!accept(")")) {
-                    throw new ReadException("Missing )");
+                    throw new ReadException("missing_bracket");
                 }
                 return inner;
             }
@@ -243,21 +248,21 @@ final class InfoTextExpression {
                     Double number = Double.parseDouble(token);
                     return tick -> number;
                 } catch (NumberFormatException e) {
-                    throw new ReadException("Not a number: " + token);
+                    throw new ReadException("not_a_number", token);
                 }
             }
             if (token.equals("true") || token.equals("false")) {
                 Boolean value = Boolean.valueOf(token);
-                return tick -> value;
+                return (CheckNode) tick -> value;
             }
             if (Character.isLetter(token.charAt(0)) || token.charAt(0) == '_') {
                 InfoTag tag = InfoTags.find(token);
                 if (tag == null) {
-                    throw new ReadException("Unknown tag: " + token);
+                    throw new ReadException("unknown_tag", token);
                 }
-                return tag::getValue;
+                return (TagNode) tag::getValue;
             }
-            throw new ReadException("Unexpected " + token);
+            throw new ReadException("unexpected", token);
         }
     }
 
@@ -318,10 +323,23 @@ final class InfoTextExpression {
         Object evaluate(int tick);
     }
 
+    private interface CheckNode extends Node {
+    }
+
+    private interface TagNode extends Node {
+    }
+
     private static final class ReadException extends RuntimeException {
 
-        private ReadException(String message) {
-            super(message, null, false, false);
+        private final InfoTextMistake mistake;
+
+        private ReadException(String key) {
+            this(key, "");
+        }
+
+        private ReadException(String key, String detail) {
+            super(key, null, false, false);
+            mistake = new InfoTextMistake(key, detail);
         }
     }
 }

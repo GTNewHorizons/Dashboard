@@ -1,7 +1,9 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import net.minecraft.client.Minecraft;
@@ -87,7 +89,7 @@ public final class InfoText {
         int width = 0;
         int shownLines = 0;
         for (String line : text.lines) {
-            String shown = getShownText(line);
+            String shown = getRead(line).getText(false);
             if (shown != null) {
                 width = Math.max(width, font.getStringWidth(shown));
                 shownLines++;
@@ -99,8 +101,7 @@ public final class InfoText {
         return new HudBounds(x, y, Math.max(width, 1), shownLines * LINE_HEIGHT - 1);
     }
 
-    /** The line with its parts in { } filled in, or null while an if leaves it empty. */
-    private static String getShownText(String line) {
+    private static InfoTextLine getRead(String line) {
         InfoTextLine read = READ_LINES.get(line);
         if (read == null) {
             if (READ_LINES.size() >= MAX_READ_LINES) {
@@ -109,18 +110,39 @@ public final class InfoText {
             read = InfoTextLine.read(line);
             READ_LINES.put(line, read);
         }
-        return read.getText();
+        return read;
     }
 
-    /** Each shown line aligned inside the bounds. Also the editor's preview, so both always look the same. */
+    public static boolean hasMistakes(String line) {
+        return !getRead(line).getMistakes()
+            .isEmpty();
+    }
+
+    /** What is written wrong in the line. */
+    public static List<String> getMistakes(String line) {
+        List<String> texts = new ArrayList<>();
+        for (InfoTextMistake mistake : getRead(line).getMistakes()) {
+            texts.add(mistake.getText());
+        }
+        return texts;
+    }
+
     public static void draw(InfoTextBlock text, HudBounds bounds) {
+        draw(text, bounds, false);
+    }
+
+    /**
+     * Each shown line aligned inside the bounds. Also the editor's preview, so both always look the same, except that
+     * the preview marks mistakes red.
+     */
+    public static void draw(InfoTextBlock text, HudBounds bounds, boolean markMistakes) {
         if (text == null || text.lines == null) {
             return;
         }
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         int y = bounds.y;
         for (String typed : text.lines) {
-            String line = getShownText(typed);
+            String line = getRead(typed).getText(markMistakes);
             if (line == null) {
                 continue;
             }

@@ -11,11 +11,13 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
+import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.client.infotext.InfoText;
 import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
 
@@ -78,6 +80,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     private int rightX;
     private int rightWidth;
     private int separatorX;
+    private int linesTop;
+    private int lineFieldWidth;
     private int previewTop;
     private int previewLines;
     private int previewWidth;
@@ -188,7 +192,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         // The editing half on top. Below, the preview, sharing the width with the open panel. The preview starts at
         // the same line, so one scrollbar moves both
         int middle = TOP + (height - BOTTOM_HEIGHT - TOP) / 2;
-        int linesTop = TOP + ROW_HEIGHT + GAP;
+        linesTop = TOP + ROW_HEIGHT + GAP;
         int roomForRows = middle - linesTop + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
         int visibleRows = Math.min(block.lines.size(), Math.max(1, roomForRows / ROW_HEIGHT));
         int panelRowY = middle + GAP;
@@ -217,13 +221,13 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         shownFirstLine = linesScrollbar.getFirst();
 
-        int fieldWidth = rightWidth - (SMALL_BUTTON + 2) * 3 - (linesScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
+        lineFieldWidth = rightWidth - (SMALL_BUTTON + 2) * 3 - (linesScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
         y = linesTop;
         for (int line = shownFirstLine; line < shownFirstLine + visibleRows; line++) {
-            GuiTextField field = textField(rightX, y, fieldWidth, block.lines.get(line));
+            GuiTextField field = textField(rightX, y, lineFieldWidth, block.lines.get(line));
             field.setFocused(line == keptLine);
             lineFields.add(field);
-            int buttonX = rightX + fieldWidth + 2;
+            int buttonX = rightX + lineFieldWidth + 2;
             int lineId = BUTTON_LINE + line * 3;
             addIconButton(lineId + LINE_UP, buttonX, y, Icons.ARROW_UP).enabled = line > 0;
             addIconButton(lineId + LINE_DOWN, buttonX + SMALL_BUTTON + 2, y, Icons.ARROW_DOWN).enabled = line
@@ -524,8 +528,12 @@ public class GuiInfoTextEditor extends GuiScreen {
                 separatorX + 1,
                 TOP + GuiHelpers.BUTTON_HEIGHT,
                 ColorUtils.sectionHeader.getColor());
-            for (GuiTextField field : lineFields) {
+            for (int i = 0; i < lineFields.size(); i++) {
+                GuiTextField field = lineFields.get(i);
                 field.drawTextBox();
+                if (InfoText.hasMistakes(field.getText())) {
+                    GuiHudEditor.drawOutline(getLineFieldBounds(i), ColorUtils.mistakeBorder.getColor());
+                }
             }
             linesScrollbar.draw(mouseX, mouseY);
             drawPreview(block);
@@ -533,6 +541,9 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = getButtonTooltip();
+        if (tooltip == null) {
+            tooltip = getMistakesTooltip(mouseX, mouseY);
+        }
         InfoTextListBox<?> box = getOpenBox();
         if (tooltip == null && box != null) {
             tooltip = box.getTooltip(mouseX, mouseY);
@@ -577,6 +588,27 @@ public class GuiInfoTextEditor extends GuiScreen {
         return null;
     }
 
+    private HudBounds getLineFieldBounds(int index) {
+        return new HudBounds(rightX, linesTop + index * ROW_HEIGHT, lineFieldWidth, GuiHelpers.BUTTON_HEIGHT);
+    }
+
+    /** Null unless the mouse is over a line with mistakes. */
+    private List<String> getMistakesTooltip(int mouseX, int mouseY) {
+        for (int i = 0; i < lineFields.size(); i++) {
+            String line = lineFields.get(i)
+                .getText();
+            if (getLineFieldBounds(i).contains(mouseX, mouseY) && InfoText.hasMistakes(line)) {
+                List<String> lines = new ArrayList<>();
+                lines.add(EnumChatFormatting.RED + translate("mistakes"));
+                for (String mistake : InfoText.getMistakes(line)) {
+                    lines.add(EnumChatFormatting.GRAY + mistake);
+                }
+                return lines;
+            }
+        }
+        return null;
+    }
+
     /** Drawn by the same code as on the HUD, so it always looks the same. Shows the same lines as the text boxes. */
     private void drawPreview(InfoTextBlock block) {
         fontRendererObj.drawString(
@@ -594,7 +626,8 @@ public class GuiInfoTextEditor extends GuiScreen {
         GuiHelpers.startClip(rightX, textTop, previewWidth, previewLines * InfoText.LINE_HEIGHT);
         InfoText.draw(
             block,
-            InfoText.measure(block, rightX + PREVIEW_PADDING, textTop - shownFirstLine * InfoText.LINE_HEIGHT));
+            InfoText.measure(block, rightX + PREVIEW_PADDING, textTop - shownFirstLine * InfoText.LINE_HEIGHT),
+            true);
         GuiHelpers.endClip();
     }
 
