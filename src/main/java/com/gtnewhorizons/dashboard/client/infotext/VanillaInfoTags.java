@@ -1,10 +1,24 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityClientPlayerMP;
+import net.minecraft.client.gui.GuiPlayerInfo;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.StatCollector;
+import net.minecraft.world.EnumSkyBlock;
+import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.gtnhlib.util.ClientUtil;
+import com.gtnewhorizon.gtnhlib.util.DirectionUtil;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -15,6 +29,8 @@ final class VanillaInfoTags {
 
     private static final int TICKS_PER_DAY = 24000;
     private static final int DAYS_PER_YEAR = 365;
+    private static final int TICKS_PER_SECOND = 20;
+    private static final DateTimeFormatter REAL_TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private VanillaInfoTags() {}
 
@@ -24,6 +40,15 @@ final class VanillaInfoTags {
         player("z", "position", 1, player -> MathHelper.floor_double(player.posZ));
         player("chunk_x", "position", 1, player -> MathHelper.floor_double(player.posX) >> 4);
         player("chunk_z", "position", 1, player -> MathHelper.floor_double(player.posZ) >> 4);
+        // GTNHLib counts 0 as north, a player's 0 is south
+        player(
+            "facing",
+            "position",
+            1,
+            player -> DirectionUtil.yawToDirection(player.rotationYaw + 180)
+                .name()
+                .toLowerCase(Locale.ROOT));
+        player("speed", "position", 2, VanillaInfoTags::getSpeed);
 
         player(
             "biome",
@@ -33,12 +58,58 @@ final class VanillaInfoTags {
                 MathHelper.floor_double(player.posX),
                 MathHelper.floor_double(player.posZ)).biomeName);
         player("dimension", "world", 20, player -> player.worldObj.provider.getDimensionName());
+        player("light", "world", 5, player -> getLightAtFeet(player, EnumSkyBlock.Block));
+        player("sky_light", "world", 5, player -> getLightAtFeet(player, EnumSkyBlock.Sky));
+        player("look_light", "world", 5, player -> getLookLight(player, EnumSkyBlock.Block));
+        player("look_sky_light", "world", 5, player -> getLookLight(player, EnumSkyBlock.Sky));
+        player(
+            "weather",
+            "world",
+            20,
+            player -> player.worldObj.isThundering() ? "thunder" : player.worldObj.isRaining() ? "rain" : "clear");
+        player("moon_phase", "world", 20, player -> player.worldObj.getMoonPhase());
+        player(
+            "moon_name",
+            "world",
+            20,
+            player -> StatCollector.translateToLocal("dashboard.info_text.moon." + player.worldObj.getMoonPhase()));
+        player("temperature", "world", 10, player -> {
+            int x = MathHelper.floor_double(player.posX);
+            int y = MathHelper.floor_double(player.boundingBox.minY);
+            int z = MathHelper.floor_double(player.posZ);
+            return player.worldObj.getBiomeGenForCoords(x, z)
+                .getFloatTemperature(x, y, z);
+        });
 
         player("day", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY);
         player("year", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY / DAYS_PER_YEAR + 1);
         player("time_24", "time", 10, player -> getTimeOfDay(player.worldObj.getWorldTime(), false));
         player("time_12", "time", 10, player -> getTimeOfDay(player.worldObj.getWorldTime(), true));
+        InfoTags.register(
+            "minecraft:real_time",
+            "time",
+            20,
+            () -> LocalTime.now()
+                .format(REAL_TIME));
 
+        player("health", "player", 2, EntityLivingBase::getHealth);
+        player("max_health", "player", 2, EntityLivingBase::getMaxHealth);
+        player(
+            "food",
+            "player",
+            2,
+            player -> player.getFoodStats()
+                .getFoodLevel());
+        player(
+            "saturation",
+            "player",
+            2,
+            player -> player.getFoodStats()
+                .getSaturationLevel());
+        player("armor", "player", 5, EntityPlayer::getTotalArmorValue);
+        player("xp_level", "player", 5, player -> player.experienceLevel);
+        player("xp_total", "player", 5, player -> player.experienceTotal);
+        player("gamemode", "player", 20, VanillaInfoTags::getGameMode);
         InfoTags.register("minecraft:fps", "player", 20, VanillaInfoTags::getFps);
         InfoTags.register(
             "minecraft:username",
@@ -47,6 +118,23 @@ final class VanillaInfoTags {
             () -> Minecraft.getMinecraft()
                 .getSession()
                 .getUsername());
+
+        player("held_name", "held", 2, player -> {
+            ItemStack held = player.getHeldItem();
+            return held != null ? held.getDisplayName() : "";
+        });
+        player("held_durability", "held", 2, player -> {
+            ItemStack held = player.getHeldItem();
+            return held != null && held.isItemStackDamageable() ? held.getMaxDamage() - held.getItemDamage() : null;
+        });
+        player("held_max_durability", "held", 2, player -> {
+            ItemStack held = player.getHeldItem();
+            return held != null && held.isItemStackDamageable() ? held.getMaxDamage() : null;
+        });
+
+        player("ping", "server", 20, VanillaInfoTags::getPing);
+        player("players", "server", 20, player -> player.sendQueue.playerInfoList.size());
+        player("view_distance", "server", 100, player -> ClientUtil.getServerViewDistance());
     }
 
     /** Only known in a world, so null outside one. */
@@ -67,6 +155,58 @@ final class VanillaInfoTags {
         }
         int shownHours = hours % 12 == 0 ? 12 : hours % 12;
         return String.format("%02d:%02d %s", shownHours, minutes, hours < 12 ? "AM" : "PM");
+    }
+
+    private static int getLightAtFeet(EntityClientPlayerMP player, EnumSkyBlock type) {
+        return player.worldObj.getSavedLightValue(
+            type,
+            MathHelper.floor_double(player.posX),
+            MathHelper.floor_double(player.boundingBox.minY),
+            MathHelper.floor_double(player.posZ));
+    }
+
+    /**
+     * In the space next to the side you look at, since a solid block's own light is always 0. Null while not looking
+     * at a block.
+     */
+    private static Object getLookLight(EntityClientPlayerMP player, EnumSkyBlock type) {
+        MovingObjectPosition look = Minecraft.getMinecraft().objectMouseOver;
+        if (look == null || look.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
+            return null;
+        }
+        ForgeDirection side = ForgeDirection.getOrientation(look.sideHit);
+        return player.worldObj.getSavedLightValue(
+            type,
+            look.blockX + side.offsetX,
+            look.blockY + side.offsetY,
+            look.blockZ + side.offsetZ);
+    }
+
+    /** Blocks per second, from how far you moved in the last tick. */
+    private static double getSpeed(EntityClientPlayerMP player) {
+        double x = player.posX - player.prevPosX;
+        double y = player.posY - player.prevPosY;
+        double z = player.posZ - player.prevPosZ;
+        return Math.sqrt(x * x + y * y + z * z) * TICKS_PER_SECOND;
+    }
+
+    /** Minecraft keeps the game mode private, but each mode sets what the player can do. */
+    private static String getGameMode(EntityClientPlayerMP player) {
+        if (Minecraft.getMinecraft().playerController.isInCreativeMode()) {
+            return "creative";
+        }
+        return player.capabilities.allowEdit ? "survival" : "adventure";
+    }
+
+    /** From the Tab list, null while you are not on it yet. */
+    private static Object getPing(EntityClientPlayerMP player) {
+        String name = player.getCommandSenderName();
+        for (GuiPlayerInfo info : player.sendQueue.playerInfoList) {
+            if (info.name.equals(name)) {
+                return info.responseTime;
+            }
+        }
+        return null;
     }
 
     /** Minecraft keeps the number private, but also writes it at the start of its debug text, like "60 fps, ...". */

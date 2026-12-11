@@ -96,6 +96,11 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     }
 
     @Override
+    int getGapAbove(int index) {
+        return rows.get(index).heading != null ? GROUP_GAP : 0;
+    }
+
+    @Override
     TagEntry getItemAt(int index, int mouseX) {
         for (TagEntry entry : rows.get(index).entries) {
             if (mouseX >= entry.x && mouseX < entry.x + entry.width) {
@@ -111,8 +116,8 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     }
 
     @Override
-    String getTooltipKey(TagEntry entry) {
-        return entry.tooltipKey;
+    List<String> getTooltip(TagEntry entry) {
+        return GuiHelpers.getTooltip(entry.tooltipKey);
     }
 
     /** A group's heading, or a row of its tags. */

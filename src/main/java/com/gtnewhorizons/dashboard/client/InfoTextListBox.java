@@ -1,5 +1,6 @@
 package com.gtnewhorizons.dashboard.client;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -23,12 +24,12 @@ abstract class InfoTextListBox<T> {
 
     static final int PADDING = 4;
     static final int ROW_HEIGHT = 12;
+    static final int GROUP_GAP = 4;
 
     final FontRenderer font;
     HudBounds bounds = new HudBounds(0, 0, 0, 0);
     private final Consumer<String> onPick;
     private final Scrollbar scrollbar = new Scrollbar();
-    private int visibleRows;
 
     /** onPick gets the clicked item's text. */
     InfoTextListBox(FontRenderer font, Consumer<String> onPick) {
@@ -48,15 +49,57 @@ abstract class InfoTextListBox<T> {
 
     abstract String getText(T item);
 
-    String getTooltipKey(T item) {
+    List<String> getTooltip(T item) {
         return null;
+    }
+
+    /** Space above the row, like before a group's heading. Left out above the top shown row. */
+    int getGapAbove(int row) {
+        return 0;
     }
 
     void place(int x, int y, int width, int height) {
         bounds = new HudBounds(x, y, width, height);
         buildRows();
-        visibleRows = Math.max(1, (height - PADDING * 2) / ROW_HEIGHT);
-        scrollbar.place(x + width - Scrollbar.WIDTH, y, height, getRowCount(), visibleRows);
+        scrollbar.place(x + width - Scrollbar.WIDTH, y, height, getRowCount(), countLastRowsThatFit());
+    }
+
+    /** So scrolled to the bottom, the last row still fits whole. */
+    private int countLastRowsThatFit() {
+        int used = 0;
+        int count = 0;
+        for (int row = getRowCount() - 1; row >= 0; row--) {
+            int needed = ROW_HEIGHT + (count > 0 ? getGapAbove(row + 1) : 0);
+            if (used + needed > getRowsBottom() - bounds.y - PADDING) {
+                break;
+            }
+            used += needed;
+            count++;
+        }
+        return Math.max(1, count);
+    }
+
+    /** The tops of the rows that fit, from the top shown row on. */
+    private int[] getShownRowTops() {
+        int first = scrollbar.getFirst();
+        int[] tops = new int[Math.max(0, getRowCount() - first)];
+        int shown = 0;
+        int y = bounds.y + PADDING;
+        for (int row = first; row < getRowCount(); row++) {
+            if (row > first) {
+                y += getGapAbove(row);
+            }
+            if (y + ROW_HEIGHT > getRowsBottom()) {
+                break;
+            }
+            tops[shown++] = y;
+            y += ROW_HEIGHT;
+        }
+        return Arrays.copyOf(tops, shown);
+    }
+
+    private int getRowsBottom() {
+        return bounds.getBottom() - PADDING;
     }
 
     void drawHeading(String heading, int rowY) {
@@ -76,9 +119,9 @@ abstract class InfoTextListBox<T> {
         scrollbar.updateDrag(mouseY);
         GuiHelpers.startClip(bounds.x, bounds.y, bounds.width, bounds.height);
         T hovered = getHoveredItem(mouseX, mouseY);
-        int first = scrollbar.getFirst();
-        for (int row = first; row < Math.min(getRowCount(), first + visibleRows); row++) {
-            drawRow(row, getRowY(row), hovered);
+        int[] tops = getShownRowTops();
+        for (int i = 0; i < tops.length; i++) {
+            drawRow(scrollbar.getFirst() + i, tops[i], hovered);
         }
         GuiHelpers.endClip();
         scrollbar.draw(mouseX, mouseY);
@@ -115,27 +158,21 @@ abstract class InfoTextListBox<T> {
     /** Null when the mouse is not on an item, or the item has no tooltip. */
     List<String> getTooltip(int mouseX, int mouseY) {
         T item = getHoveredItem(mouseX, mouseY);
-        String key = item != null ? getTooltipKey(item) : null;
-        return key != null ? GuiHelpers.getTooltip(key) : null;
+        return item != null ? getTooltip(item) : null;
     }
 
-    /** Leaves out the scrollbar and the 1 pixel gap under each row. */
+    /** Leaves out the scrollbar, the gaps and the 1 pixel gap under each row. */
     private T getHoveredItem(int mouseX, int mouseY) {
         if (!contains(mouseX, mouseY) || scrollbar.contains(mouseX, mouseY)) {
             return null;
         }
-        int offset = mouseY - bounds.y - PADDING;
-        int row = scrollbar.getFirst() + offset / ROW_HEIGHT;
-        if (offset < 0 || row >= getRowCount()
-            || row >= scrollbar.getFirst() + visibleRows
-            || mouseY >= getRowY(row) + ROW_HEIGHT - 1) {
-            return null;
+        int[] tops = getShownRowTops();
+        for (int i = 0; i < tops.length; i++) {
+            if (mouseY >= tops[i] && mouseY < tops[i] + ROW_HEIGHT - 1) {
+                return getItemAt(scrollbar.getFirst() + i, mouseX);
+            }
         }
-        return getItemAt(row, mouseX);
-    }
-
-    private int getRowY(int row) {
-        return bounds.y + PADDING + (row - scrollbar.getFirst()) * ROW_HEIGHT;
+        return null;
     }
 
     static String translate(String key) {

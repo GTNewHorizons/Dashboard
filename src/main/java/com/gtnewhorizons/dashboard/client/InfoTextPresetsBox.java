@@ -1,5 +1,7 @@
 package com.gtnewhorizons.dashboard.client;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.FontRenderer;
@@ -70,6 +72,11 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
     }
 
     @Override
+    int getGapAbove(int row) {
+        return PRESETS[row].isHeading() ? GROUP_GAP : 0;
+    }
+
+    @Override
     Preset getItemAt(int row, int mouseX) {
         Preset preset = PRESETS[row];
         return !preset.isHeading() && mouseX >= bounds.x + PADDING && mouseX < getRowsRight() ? preset : null;
@@ -78,6 +85,13 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
     @Override
     String getText(Preset preset) {
         return preset.line;
+    }
+
+    @Override
+    List<String> getTooltip(Preset preset) {
+        int row = Arrays.asList(PRESETS)
+            .indexOf(preset);
+        return GuiHelpers.getCutTooltip(shownTexts[row], preset.line);
     }
 
     /** A group's heading, or a line to click. */
