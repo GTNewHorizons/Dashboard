@@ -39,6 +39,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int BUTTON_RENAME = 5;
     private static final int BUTTON_VIEW = 6;
     private static final int BUTTON_PREVIEW = 7;
+    private static final int BUTTON_SYNTAX = 8;
     /** Plus the panel's place in {@link Panel}. */
     private static final int BUTTON_PANEL = 50;
     /** Plus the block's place in the list. */
@@ -70,6 +71,7 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     private static boolean expandedView;
     private static boolean previewShown = true;
+    private static boolean syntaxHighlight = true;
 
     private final GuiScreen parent;
     private final List<RowField> rowFields = new ArrayList<>();
@@ -180,7 +182,8 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         int addLineX = rightX + rightWidth - SMALL_BUTTON;
         separatorX = addLineX - GAP - 1;
-        int viewX = separatorX - GAP - SMALL_BUTTON;
+        int syntaxX = separatorX - GAP - SMALL_BUTTON;
+        int viewX = syntaxX - 2 - SMALL_BUTTON;
         int previewX = viewX - 2 - SMALL_BUTTON;
         viewSeparatorX = previewX - GAP - 1;
         int alignWidth = ButtonFit.getWidth(
@@ -200,9 +203,9 @@ public class GuiInfoTextEditor extends GuiScreen {
             nameField.setFocused(true);
         }
         addIconButton(BUTTON_RENAME, renameX, TOP, Icons.RENAME);
-        buttonList
-            .add(new IconToggleButton(BUTTON_PREVIEW, previewX, TOP, SMALL_BUTTON, Icons.PREVIEW_VIEW, previewShown));
-        buttonList.add(new IconToggleButton(BUTTON_VIEW, viewX, TOP, SMALL_BUTTON, Icons.EXPANDED_VIEW, expandedView));
+        addToggle(BUTTON_PREVIEW, previewX, Icons.PREVIEW_VIEW, previewShown);
+        addToggle(BUTTON_VIEW, viewX, Icons.EXPANDED_VIEW, expandedView);
+        addToggle(BUTTON_SYNTAX, syntaxX, Icons.SYNTAX_VIEW, syntaxHighlight);
         addButton(BUTTON_ALIGN, alignX, TOP, alignWidth, getAlignLabel(block.alignment));
         addIconButton(BUTTON_ADD_LINE, addLineX, TOP, Icons.ADD_LINE).enabled = canAddLine(block);
 
@@ -259,7 +262,9 @@ public class GuiInfoTextEditor extends GuiScreen {
                 Math.max(SMALL_BUTTON, fieldWidth - indent),
                 GuiHelpers.BUTTON_HEIGHT);
             GuiTextField rowBox = withText(
-                new InfoTextField(fontRendererObj, bounds.x, y, bounds.width, GuiHelpers.BUTTON_HEIGHT),
+                syntaxHighlight
+                    ? new InfoTextField(fontRendererObj, bounds.x, y, bounds.width, GuiHelpers.BUTTON_HEIGHT)
+                    : new GuiTextField(fontRendererObj, bounds.x, y, bounds.width, GuiHelpers.BUTTON_HEIGHT),
                 lineRows.get(place.line)
                     .get(place.row));
             rowBox.setFocused(place.line == keptLine && place.row == keptRow);
@@ -357,6 +362,10 @@ public class GuiInfoTextEditor extends GuiScreen {
         return button;
     }
 
+    private void addToggle(int id, int x, int icon, boolean on) {
+        buttonList.add(new IconToggleButton(id, x, TOP, SMALL_BUTTON, icon, on));
+    }
+
     private GuiButton addButton(int id, int x, int y, int buttonWidth, String label) {
         GuiButton button = GuiHelpers.button(id, x, buttonWidth, label);
         button.yPosition = y;
@@ -409,6 +418,8 @@ public class GuiInfoTextEditor extends GuiScreen {
             expandedView = !expandedView;
         } else if (button.id == BUTTON_PREVIEW) {
             previewShown = !previewShown;
+        } else if (button.id == BUTTON_SYNTAX) {
+            syntaxHighlight = !syntaxHighlight;
         } else if (getPanel(button) != null) {
             Panel clicked = getPanel(button);
             openPanel = clicked == openPanel ? null : clicked;
@@ -660,6 +671,9 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
             if (button.id == BUTTON_PREVIEW) {
                 return getToggleTooltip("preview", previewShown);
+            }
+            if (button.id == BUTTON_SYNTAX) {
+                return getToggleTooltip("syntax", syntaxHighlight);
             }
             if (getPanel(button) != null) {
                 String key = getPanel(button).getKey();
