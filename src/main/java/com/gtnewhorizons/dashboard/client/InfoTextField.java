@@ -1,0 +1,105 @@
+package com.gtnewhorizons.dashboard.client;
+
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiTextField;
+
+import com.gtnewhorizon.gtnhlib.color.ColorResource;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextHighlight;
+import com.gtnewhorizons.dashboard.mixins.early.GuiTextFieldAccessor;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/**
+ * A text box for Info Text lines that colors tags, ifs, formats and mistakes. Draws like the vanilla one, with the text
+ * cut into colored pieces.
+ */
+@SideOnly(Side.CLIENT)
+final class InfoTextField extends GuiTextField {
+
+    private final FontRenderer font;
+    private String kindsText;
+    private InfoTextHighlight.Kind[] kinds;
+
+    InfoTextField(FontRenderer font, int x, int y, int width, int height) {
+        super(font, x, y, width, height);
+        this.font = font;
+    }
+
+    @Override
+    public void drawTextBox() {
+        if (!getVisible()) {
+            return;
+        }
+        boolean background = getEnableBackgroundDrawing();
+        if (background) {
+            Gui.drawRect(xPosition - 1, yPosition - 1, xPosition + width + 1, yPosition + height + 1, 0xFFA0A0A0);
+            Gui.drawRect(xPosition, yPosition, xPosition + width, yPosition + height, 0xFF000000);
+        }
+        GuiTextFieldAccessor access = (GuiTextFieldAccessor) (Object) this;
+        String text = getText();
+        int scroll = access.dashboard$getLineScrollOffset();
+        String shown = font.trimStringToWidth(text.substring(scroll), getWidth());
+        int cursor = getCursorPosition() - scroll;
+        int selection = Math.max(0, Math.min(getSelectionEnd() - scroll, shown.length()));
+        boolean cursorShown = cursor >= 0 && cursor <= shown.length();
+        int x = background ? xPosition + 4 : xPosition;
+        int y = background ? yPosition + (height - 8) / 2 : yPosition;
+        drawColored(text, scroll, shown, x, y);
+
+        // Placed like vanilla: a line between characters, or an underscore after the last one
+        boolean betweenCharacters = getCursorPosition() < text.length() || text.length() >= getMaxStringLength();
+        int cursorX;
+        if (!cursorShown) {
+            cursorX = cursor > 0 ? x + width : x;
+        } else if (shown.isEmpty()) {
+            cursorX = betweenCharacters ? x - 1 : x;
+        } else {
+            int beforeCursor = x + font.getStringWidth(shown.substring(0, cursor));
+            cursorX = betweenCharacters ? beforeCursor : beforeCursor + 1;
+        }
+        if (isFocused() && cursorShown && access.dashboard$getCursorCounter() / 6 % 2 == 0) {
+            if (betweenCharacters) {
+                Gui.drawRect(cursorX, y - 1, cursorX + 1, y + 1 + font.FONT_HEIGHT, 0xFFD0D0D0);
+            } else {
+                font.drawStringWithShadow("_", cursorX, y, ColorUtils.textInput.getColor());
+            }
+        }
+        if (selection != cursor) {
+            int selectionX = x + font.getStringWidth(shown.substring(0, selection));
+            access.dashboard$drawSelection(cursorX, y - 1, selectionX - 1, y + 1 + font.FONT_HEIGHT);
+        }
+    }
+
+    /** The shown part of the text, one piece per run of the same kind. */
+    private void drawColored(String text, int scroll, String shown, int x, int y) {
+        if (!text.equals(kindsText)) {
+            kindsText = text;
+            kinds = InfoTextHighlight.getKinds(text);
+        }
+        int pieceStart = 0;
+        for (int i = 1; i <= shown.length(); i++) {
+            if (i == shown.length() || kinds[scroll + i] != kinds[scroll + pieceStart]) {
+                String piece = shown.substring(pieceStart, i);
+                font.drawStringWithShadow(piece, x, y, getColor(kinds[scroll + pieceStart]).getColor());
+                x += font.getStringWidth(piece);
+                pieceStart = i;
+            }
+        }
+    }
+
+    private static ColorResource getColor(InfoTextHighlight.Kind kind) {
+        return switch (kind) {
+            case SYMBOL -> ColorUtils.syntaxSymbol;
+            case TAG -> ColorUtils.syntaxTag;
+            case KEYWORD -> ColorUtils.syntaxKeyword;
+            case NUMBER -> ColorUtils.syntaxNumber;
+            case QUOTED -> ColorUtils.syntaxQuoted;
+            case FORMAT -> ColorUtils.syntaxFormat;
+            case ICON -> ColorUtils.syntaxIcon;
+            case MISTAKE -> ColorUtils.syntaxMistake;
+            case TEXT -> ColorUtils.textInput;
+        };
+    }
+}

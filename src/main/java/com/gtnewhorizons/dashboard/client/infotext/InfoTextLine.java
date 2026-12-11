@@ -112,6 +112,28 @@ final class InfoTextLine {
         return part.startsWith(word) && (part.length() == word.length() || part.charAt(word.length()) == ' ');
     }
 
+    /**
+     * The first mistake inside one closed part, like "if y < 40" or "x|round", read the same way as in a line. Null
+     * when
+     * it reads fine. Mistakes between parts, like an {else} without an {if}, are left out.
+     */
+    static InfoTextMistake findMistake(String part) {
+        List<InfoTextMistake> mistakes = new ArrayList<>();
+        if (startsWithWord(part, "if")) {
+            new IfPiece().addBranch(part.substring(2), mistakes);
+        } else if (startsWithWord(part, "else_if")) {
+            new IfPiece().addBranch(part.substring(7), mistakes);
+        } else if (part.startsWith("icon:")) {
+            readIcon(
+                part.substring("icon:".length())
+                    .trim(),
+                mistakes);
+        } else if (!"else".equals(part) && !"end_if".equals(part)) {
+            readPart(part, mistakes);
+        }
+        return mistakes.isEmpty() ? null : mistakes.get(0);
+    }
+
     private static Piece brokenPiece(List<InfoTextMistake> mistakes, InfoTextMistake mistake) {
         mistakes.add(mistake);
         return (out, tick, markMistakes) -> out.text.append(getBroken(markMistakes));

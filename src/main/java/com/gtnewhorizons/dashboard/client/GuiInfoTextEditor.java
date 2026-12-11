@@ -193,10 +193,8 @@ public class GuiInfoTextEditor extends GuiScreen {
         int titleWidth = renameX - GAP - rightX;
         shownTitle = GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth);
         if (renaming) {
-            nameField = textField(
-                rightX,
-                TOP,
-                titleWidth,
+            nameField = withText(
+                new GuiTextField(fontRendererObj, rightX, TOP, titleWidth, GuiHelpers.BUTTON_HEIGHT),
                 typedName != null ? typedName : InfoText.getName(selectedId, block));
             nameField.setMaxStringLength(MAX_NAME_LENGTH);
             nameField.setFocused(true);
@@ -260,10 +258,8 @@ public class GuiInfoTextEditor extends GuiScreen {
                 y,
                 Math.max(SMALL_BUTTON, fieldWidth - indent),
                 GuiHelpers.BUTTON_HEIGHT);
-            GuiTextField rowBox = textField(
-                bounds.x,
-                y,
-                bounds.width,
+            GuiTextField rowBox = withText(
+                new InfoTextField(fontRendererObj, bounds.x, y, bounds.width, GuiHelpers.BUTTON_HEIGHT),
                 lineRows.get(place.line)
                     .get(place.row));
             rowBox.setFocused(place.line == keptLine && place.row == keptRow);
@@ -368,8 +364,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         return button;
     }
 
-    private GuiTextField textField(int x, int y, int fieldWidth, String text) {
-        GuiTextField field = new GuiTextField(fontRendererObj, x, y, fieldWidth, GuiHelpers.BUTTON_HEIGHT);
+    private static GuiTextField withText(GuiTextField field, String text) {
         field.setMaxStringLength(MAX_LENGTH);
         field.setText(text);
         return field;

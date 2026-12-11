@@ -52,7 +52,8 @@ final class InfoTextExpression {
         return root != null ? root.evaluate(tick) : null;
     }
 
-    private static List<String> tokenize(String text) {
+    /** Throws a ReadException for text that can not be cut into tokens. */
+    static List<String> tokenize(String text) {
         List<String> tokens = new ArrayList<>();
         int index = 0;
         while (index < text.length()) {
