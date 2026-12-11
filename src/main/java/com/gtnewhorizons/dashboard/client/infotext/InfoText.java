@@ -164,8 +164,13 @@ public final class InfoText {
         }
     }
 
+    /** The item {icon:name} shows right now. Null for an unknown id or an empty slot. */
+    public static ItemStack findIcon(String name) {
+        return InfoTextLine.findIcon(name);
+    }
+
     /** Icon at half size, so it fits a text line. */
-    private static void drawIcon(ItemStack stack, int x, int y) {
+    public static void drawIcon(ItemStack stack, int x, int y) {
         GL11.glPushMatrix();
         GL11.glTranslatef(x, y, 0);
         GL11.glScalef(0.5F, 0.5F, 1);

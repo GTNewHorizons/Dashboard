@@ -1,11 +1,15 @@
 package com.gtnewhorizons.dashboard.client;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.item.ItemStack;
+
+import com.gtnewhorizons.dashboard.client.infotext.InfoText;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -15,47 +19,51 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset> {
 
     private static final int TEXT_PADDING = 3;
+    /** The half size icon plus a gap. */
+    private static final int ICON_WIDTH = 10;
 
-    // A group's heading, then its lines
+    // A group's heading, then its lines: the icon, then the text after it
     // TODO: Searchbox
     private static final Preset[] PRESETS = {
         // spotless:off
         Preset.heading("position"),
-            Preset.line("X: {x}  Y: {y}  Z: {z}"),
-            Preset.line("Chunk: {chunk_x}, {chunk_z}"),
-            Preset.line("Facing: {facing}"),
-            Preset.line("Speed: {speed|decimals=1} blocks/s"),
+            Preset.line("compass", "X: {x}  Y: {y}  Z: {z}"),
+            Preset.line("map", "Chunk: {chunk_x}, {chunk_z}"),
+            Preset.line("compass", "Facing: {facing}"),
+            Preset.line("feather", "Speed: {speed|decimals=1} blocks/s"),
         Preset.heading("world"),
-            Preset.line("Biome: {biome}"),
-            Preset.line("Dimension: {dimension}"),
-            Preset.line("Light: {light}{if light < 8} (mobs can spawn at night){end_if}"),
-            Preset.line("Sky light: {sky_light}"),
-            Preset.line("Weather: {weather}"),
-            Preset.line("Moon: {moon_name}"),
-            Preset.line("Temperature: {temperature}"),
+            Preset.line("grass", "Biome: {biome}"),
+            Preset.line("obsidian", "Dimension: {dimension}"),
+            Preset.line("torch", "Light: {light}{if light < 8} (mobs can spawn at night){end_if}"),
+            Preset.line("daylight_detector", "Sky light: {sky_light}"),
+            Preset.line("water_bucket", "Weather: {weather}"),
+            Preset.line("ender_pearl", "Moon: {moon_name}"),
+            Preset.line("snowball", "Temperature: {temperature}"),
         Preset.heading("time"),
-            Preset.line("Day {day}, {time_24}"),
-            Preset.line("Year {year}, day {day % 365 + 1}"),
-            Preset.line("Time: {time_12}"),
-            Preset.line("Clock: {real_time}"),
+            Preset.line("clock", "Day {day}, {time_24}"),
+            Preset.line("book", "Year {year}, day {day % 365 + 1}"),
+            Preset.line("clock", "Time: {time_12}"),
+            Preset.line("clock", "Clock: {real_time}"),
         Preset.heading("player"),
-            Preset.line("Health: {health|round} / {max_health|round}"),
-            Preset.line("Food: {food}  Saturation: {saturation|decimals=1}"),
-            Preset.line("Armor: {armor}"),
-            Preset.line("Level {xp_level} ({xp_total} XP)"),
-            Preset.line("FPS: {fps}"),
-            Preset.line("Player: {username}"),
+            Preset.line("golden_apple", "Health: {health|round} / {max_health|round}"),
+            Preset.line("cooked_beef", "Food: {food}  Saturation: {saturation|decimals=1}"),
+            Preset.line("iron_chestplate", "Armor: {armor}"),
+            Preset.line("experience_bottle", "Level {xp_level} ({xp_total} XP)"),
+            Preset.line("redstone", "FPS: {fps}"),
+            Preset.line("skull:3", "Player: {username}"),
         Preset.heading("held"),
-            Preset.line("Holding: {held_name}"),
-            Preset.line("Durability: {held_durability} / {held_max_durability}"),
-            Preset.line("Durability: {held_durability / held_max_durability|percent|round}"),
+            Preset.line("held", "Holding: {held_name}"),
+            Preset.line("held", "Durability: {held_durability} / {held_max_durability}"),
+            Preset.line("held", "Durability: {held_durability / held_max_durability|percent|round}"),
         Preset.heading("server"),
-            Preset.line("Ping: {ping} ms"),
-            Preset.line("Players: {players}"),
-            Preset.line("View distance: {view_distance} chunks") };
+            Preset.line("redstone_torch", "Ping: {ping} ms"),
+            Preset.line("skull:3", "Players: {players}"),
+            Preset.line("ender_eye", "View distance: {view_distance} chunks") };
         // spotless:on
 
     private final String[] shownTexts = new String[PRESETS.length];
+    /** Looked up once per build. Null for headings and empty slots. */
+    private final ItemStack[] icons = new ItemStack[PRESETS.length];
 
     /** onPick gets the clicked line. */
     InfoTextPresetsBox(FontRenderer font, Consumer<String> onPick) {
@@ -64,11 +72,12 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
 
     @Override
     void buildRows() {
-        int lineWidth = getRowsRight() - bounds.x - PADDING - TEXT_PADDING * 2;
+        int textWidth = getRowsRight() - bounds.x - PADDING - TEXT_PADDING * 2 - ICON_WIDTH;
         for (int row = 0; row < PRESETS.length; row++) {
             Preset preset = PRESETS[row];
             shownTexts[row] = preset.isHeading() ? translate("group." + preset.group)
-                : GuiHelpers.fitToWidth(font, preset.line, lineWidth);
+                : GuiHelpers.fitToWidth(font, preset.text, textWidth);
+            icons[row] = preset.isHeading() ? null : InfoText.findIcon(preset.icon);
         }
     }
 
@@ -86,9 +95,12 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
         }
         int left = bounds.x + PADDING;
         Gui.drawRect(left, rowY, getRowsRight(), rowY + ROW_HEIGHT - 1, ColorUtils.sectionHeader.getColor());
+        if (icons[row] != null) {
+            InfoText.drawIcon(icons[row], left + TEXT_PADDING, rowY + 1);
+        }
         font.drawStringWithShadow(
             shownTexts[row],
-            left + TEXT_PADDING,
+            left + TEXT_PADDING + ICON_WIDTH,
             rowY + 2,
             (preset == hovered ? ColorUtils.buttonTextHovered : ColorUtils.buttonText).getColor());
     }
@@ -109,30 +121,35 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
         return preset.line;
     }
 
+    /** The full line, only when its text had to be cut. */
     @Override
     List<String> getTooltip(Preset preset) {
         int row = Arrays.asList(PRESETS)
             .indexOf(preset);
-        return GuiHelpers.getCutTooltip(shownTexts[row], preset.line);
+        return shownTexts[row].equals(preset.text) ? null : Collections.singletonList(preset.line);
     }
 
     /** A group's heading, or a line to click. */
     static final class Preset {
 
         private final String group;
+        private final String icon;
+        private final String text;
         private final String line;
 
-        private Preset(String group, String line) {
+        private Preset(String group, String icon, String text) {
             this.group = group;
-            this.line = line;
+            this.icon = icon;
+            this.text = text;
+            this.line = text != null ? "{icon:" + icon + "} " + text : null;
         }
 
         private static Preset heading(String group) {
-            return new Preset(group, null);
+            return new Preset(group, null, null);
         }
 
-        private static Preset line(String line) {
-            return new Preset(null, line);
+        private static Preset line(String icon, String text) {
+            return new Preset(null, icon, text);
         }
 
         private boolean isHeading() {

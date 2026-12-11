@@ -192,6 +192,16 @@ final class InfoTextLine {
         return (out, tick, markMistakes) -> out.addIcon(stack);
     }
 
+    /** The item {icon:name} shows right now. Null for an unknown id or an empty slot. */
+    static ItemStack findIcon(String name) {
+        Function<EntityPlayer, ItemStack> live = findLiveIcon(name);
+        if (live == null) {
+            return findItem(name);
+        }
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        return player != null ? live.apply(player) : null;
+    }
+
     /** Null when the name is not one of your own items. Empty slots give null, which draws nothing. */
     private static Function<EntityPlayer, ItemStack> findLiveIcon(String name) {
         if (name.matches("hotbar_[1-9]")) {
