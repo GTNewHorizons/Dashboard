@@ -660,13 +660,25 @@ public class GuiInfoTextEditor extends GuiScreen {
         };
     }
 
-    /** At the cursor of the line being typed in, or as a new line when none is. */
+    /**
+     * At the cursor of the line being typed in, or as a new line when none is. A format right after a } goes inside
+     * it, so clicking {x} then |round gives {x|round}.
+     */
     private void insertTag(String tag) {
         InfoTextBlock block = getSelected();
         for (int i = 0; i < lineFields.size(); i++) {
             GuiTextField field = lineFields.get(i);
             if (field.isFocused()) {
-                field.writeText(tag);
+                int cursor = field.getCursorPosition();
+                if (tag.startsWith("|") && cursor > 0
+                    && field.getText()
+                        .charAt(cursor - 1) == '}') {
+                    field.setCursorPosition(cursor - 1);
+                    field.writeText(tag);
+                    field.setCursorPosition(cursor + tag.length());
+                } else {
+                    field.writeText(tag);
+                }
                 block.lines.set(shownFirstLine + i, field.getText());
                 HudLayout.markChanged();
                 return;

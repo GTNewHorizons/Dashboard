@@ -21,40 +21,49 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     private static final int ENTRY_PADDING = 3;
     private static final int ENTRY_GAP = 3;
+    private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent" };
 
     // TODO: Searchbox
 
     private final List<Row> rows = new ArrayList<>();
 
-    /** onPick gets the clicked tag, like "{x}". */
+    /** onPick gets the clicked tag, like "{x}", or format, like "|round". */
     InfoTextTagsBox(FontRenderer font, Consumer<String> onPick) {
         super(font, onPick);
     }
 
-    /** Each group under its heading, its entries filling each row and wrapping to the next one when out of room. */
+    /**
+     * Each group under its heading, its entries filling each row and wrapping to the next one when out of room. The
+     * number formats come last.
+     */
     @Override
     void buildRows() {
         rows.clear();
-        Map<String, List<InfoTag>> groups = new LinkedHashMap<>();
+        Map<String, List<TagEntry>> groups = new LinkedHashMap<>();
         for (InfoTag tag : InfoTags.getAll()) {
             groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
-                .add(tag);
+                .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
         }
+        List<TagEntry> formats = new ArrayList<>();
+        for (String format : FORMATS) {
+            formats.add(new TagEntry("|" + format, "dashboard.info_text.format." + format.split("=")[0]));
+        }
+        groups.put("formats", formats);
         int left = bounds.x + PADDING;
-        for (Map.Entry<String, List<InfoTag>> group : groups.entrySet()) {
+        for (Map.Entry<String, List<TagEntry>> group : groups.entrySet()) {
             rows.add(new Row(translate("group." + group.getKey())));
             Row row = new Row(null);
             int entryX = left;
-            for (InfoTag tag : group.getValue()) {
-                String text = InfoTags.getShortestTag(tag);
-                int entryWidth = font.getStringWidth(text) + ENTRY_PADDING * 2;
-                if (entryX + entryWidth > getRowsRight() && !row.entries.isEmpty()) {
+            for (TagEntry entry : group.getValue()) {
+                entry.width = font.getStringWidth(entry.text) + ENTRY_PADDING * 2;
+                if (entryX + entry.width > getRowsRight() && !row.entries.isEmpty()) {
                     rows.add(row);
                     row = new Row(null);
                     entryX = left;
                 }
-                row.entries.add(new TagEntry(tag, text, entryX, entryWidth));
-                entryX += entryWidth + ENTRY_GAP;
+                entry.x = entryX;
+                row.entries.add(entry);
+                entryX += entry.width + ENTRY_GAP;
             }
             rows.add(row);
         }
@@ -103,7 +112,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     @Override
     String getTooltipKey(TagEntry entry) {
-        return entry.tag.getTooltipKey();
+        return entry.tooltipKey;
     }
 
     /** A group's heading, or a row of its tags. */
@@ -119,16 +128,14 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     static final class TagEntry {
 
-        private final InfoTag tag;
         private final String text;
-        private final int x;
-        private final int width;
+        private final String tooltipKey;
+        private int x;
+        private int width;
 
-        private TagEntry(InfoTag tag, String text, int x, int width) {
-            this.tag = tag;
+        private TagEntry(String text, String tooltipKey) {
             this.text = text;
-            this.x = x;
-            this.width = width;
+            this.tooltipKey = tooltipKey;
         }
     }
 }

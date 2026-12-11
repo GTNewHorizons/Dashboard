@@ -130,19 +130,29 @@ final class InfoTextLine {
         if (part == null) {
             return brokenPiece(mistakes, "unclosed_part");
         }
+        InfoTextFormat format = InfoTextFormat.PLAIN;
+        int formatStart = InfoTextFormat.findStart(part);
+        if (formatStart >= 0) {
+            format = InfoTextFormat.read(part.substring(formatStart + 1));
+            if (format.isBroken()) {
+                return brokenPiece(mistakes, format.getMistake());
+            }
+            part = part.substring(0, formatStart)
+                .trim();
+        }
+        InfoTextFormat shownAs = format;
         InfoTag tag = InfoTags.find(part);
         if (tag != null) {
-            return (out, tick, markMistakes) -> appendValue(out, tag.getValue(tick));
+            return (out, tick, markMistakes) -> appendValue(out, shownAs.apply(tag.getValue(tick)));
         }
         InfoTextExpression expression = InfoTextExpression.read(part);
         if (expression.isBroken()) {
             return brokenPiece(mistakes, expression.getMistake());
         }
-        return (out, tick, markMistakes) -> appendValue(out, expression.evaluate(tick));
+        return (out, tick, markMistakes) -> appendValue(out, shownAs.apply(expression.evaluate(tick)));
     }
 
-    private static void appendValue(StringBuilder out, Object value) {
-        String text = InfoTextExpression.toText(value);
+    private static void appendValue(StringBuilder out, String text) {
         out.append(text != null ? text : BROKEN);
     }
 

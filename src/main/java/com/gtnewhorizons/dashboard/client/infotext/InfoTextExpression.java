@@ -1,7 +1,5 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,21 +52,6 @@ final class InfoTextExpression {
         return root != null ? root.evaluate(tick) : null;
     }
 
-    /** Numbers with up to 2 decimals and no trailing zeros, the rest as written. Null stays null. */
-    static String toText(Object value) {
-        if (value instanceof Double || value instanceof Float) {
-            double number = ((Number) value).doubleValue();
-            if (Double.isNaN(number) || Double.isInfinite(number)) {
-                return null;
-            }
-            return BigDecimal.valueOf(number)
-                .setScale(2, RoundingMode.HALF_UP)
-                .stripTrailingZeros()
-                .toPlainString();
-        }
-        return value != null ? value.toString() : null;
-    }
-
     private static List<String> tokenize(String text) {
         List<String> tokens = new ArrayList<>();
         int index = 0;
@@ -103,6 +86,8 @@ final class InfoTextExpression {
             } else if ("+-*/%()<>".indexOf(current) >= 0) {
                 tokens.add(String.valueOf(current));
                 index++;
+            } else if (current == '{' || current == '}') {
+                throw new ReadException("inner_braces");
             } else {
                 throw new ReadException("unexpected", String.valueOf(current));
             }

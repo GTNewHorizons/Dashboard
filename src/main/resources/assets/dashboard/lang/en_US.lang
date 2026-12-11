@@ -174,10 +174,11 @@ dashboard.info_text.group.position=Position
 dashboard.info_text.group.world=World
 dashboard.info_text.group.time=Time
 dashboard.info_text.group.player=Player
+dashboard.info_text.group.formats=Number formats
 
 ### Tags
 dashboard.info_text.panel.tags.tooltip=Live values for your lines
-dashboard.info_text.panel.tags.tooltip.content=§6Click§7 a tag to add it where you are typing\n§6Shift+click§7 a tag to copy it
+dashboard.info_text.panel.tags.tooltip.content=§6Click§7 a tag to add it where you are typing\n§6Shift+click§7 a tag to copy it\nFormat numbers after a |, like §6{x|round}§7 or §6{x|decimals=1}\n§7Formats: round, floor, decimals=N, short, separators, percent
 
 dashboard.info_text.tag.minecraft.x=Your X position
 dashboard.info_text.tag.minecraft.y=Your Y position (height)
@@ -193,9 +194,17 @@ dashboard.info_text.tag.minecraft.time_12=The time of day, like 06:30 PM
 dashboard.info_text.tag.minecraft.fps=Frames per second
 dashboard.info_text.tag.minecraft.username=Your player name
 
+dashboard.info_text.format.round=Rounds to a whole number: 12.6 shows 13
+dashboard.info_text.format.floor=Rounds down to a whole number: 12.9 shows 12
+dashboard.info_text.format.decimals=Up to this many digits after the dot: 12.345 shows 12.3
+dashboard.info_text.format.short=Shortens big numbers: 12345 shows 12.35K
+dashboard.info_text.format.separators=Splits big numbers: 12345 shows 12,345
+dashboard.info_text.format.percent=As a percent: 0.25 shows 25%
+
 ### Mistakes
 dashboard.info_text.mistakes=Mistakes in this line
 dashboard.info_text.mistake.unexpected=Not expected here: %s
+dashboard.info_text.mistake.inner_braces=Inside { } write tags without braces, like {day - 32}
 dashboard.info_text.mistake.unclosed_text=A " is never closed
 dashboard.info_text.mistake.ends_early=Something is missing at the end of a { }
 dashboard.info_text.mistake.missing_bracket=A ( is never closed with )
@@ -207,6 +216,9 @@ dashboard.info_text.mistake.after_else=Nothing more can follow {else} in the sam
 dashboard.info_text.mistake.end_if_without_if={end_if} without an {if} before it
 dashboard.info_text.mistake.unclosed_if=An {if} is never closed with {end_if}
 dashboard.info_text.mistake.not_a_check=Not a check that gives true or false: %s
+dashboard.info_text.mistake.unknown_format=Unknown format: %s
+dashboard.info_text.mistake.empty_format=A | with no format after it
+dashboard.info_text.mistake.bad_decimals=decimals= needs a whole number from 0 to %s
 
 ### Presets
 dashboard.info_text.panel.preset_lines.tooltip=Ready-made lines
