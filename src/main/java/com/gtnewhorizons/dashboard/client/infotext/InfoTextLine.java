@@ -56,16 +56,27 @@ final class InfoTextLine {
         }
     }
 
-    /** Null when the part was never closed. A tag, or broken when there is no such tag. */
+    /**
+     * Null when the part was never closed. A plain tag goes straight to its value, anything else is maths or a check.
+     */
     private static Piece readPart(String part) {
-        InfoTag tag = part != null ? InfoTags.find(part.trim()) : null;
-        if (tag == null) {
+        if (part == null) {
             return (out, tick) -> out.append(BROKEN);
         }
-        return (out, tick) -> {
-            Object value = tag.getValue(tick);
-            out.append(value != null ? value : BROKEN);
-        };
+        InfoTag tag = InfoTags.find(part.trim());
+        if (tag != null) {
+            return (out, tick) -> appendValue(out, tag.getValue(tick));
+        }
+        InfoTextExpression expression = InfoTextExpression.read(part);
+        if (expression.isBroken()) {
+            return (out, tick) -> out.append(BROKEN);
+        }
+        return (out, tick) -> appendValue(out, expression.evaluate(tick));
+    }
+
+    private static void appendValue(StringBuilder out, Object value) {
+        String text = InfoTextExpression.toText(value);
+        out.append(text != null ? text : BROKEN);
     }
 
     /** The line as it is drawn right now. */
