@@ -176,6 +176,7 @@ dashboard.info_text.group.time=Time
 dashboard.info_text.group.player=Player
 dashboard.info_text.group.held=Held item
 dashboard.info_text.group.server=Server
+dashboard.info_text.group.icons=Icons
 dashboard.info_text.group.formats=Number formats
 
 ### Tags
@@ -215,6 +216,7 @@ dashboard.info_text.tag.minecraft.xp_level=Your experience level
 dashboard.info_text.tag.minecraft.xp_total=All the experience you collected, spent levels still count
 dashboard.info_text.tag.minecraft.gamemode=Your game mode: survival, creative or adventure
 dashboard.info_text.tag.minecraft.held_name=The name of the item in your hand, empty when none
+dashboard.info_text.tag.minecraft.held_id=The id of the item in your hand, to use in {icon:...}
 dashboard.info_text.tag.minecraft.held_durability=Uses left on the tool in your hand
 dashboard.info_text.tag.minecraft.held_max_durability=Uses the tool in your hand has when new
 dashboard.info_text.tag.minecraft.ping=Your ping to the server in ms, from the Tab list
@@ -229,6 +231,14 @@ dashboard.info_text.moon.4=New Moon
 dashboard.info_text.moon.5=Waxing Crescent
 dashboard.info_text.moon.6=First Quarter
 dashboard.info_text.moon.7=Waxing Gibbous
+
+dashboard.info_text.icon.held=The item in your hand
+dashboard.info_text.icon.helmet=The helmet you wear
+dashboard.info_text.icon.chestplate=The chestplate you wear
+dashboard.info_text.icon.leggings=The leggings you wear
+dashboard.info_text.icon.boots=The boots you wear
+dashboard.info_text.icon.hotbar_1=A hotbar slot, hotbar_1 to hotbar_9
+dashboard.info_text.icon.clock=Any item by its id. Hold an item and use {held_id} to find its id
 
 dashboard.info_text.format.round=Rounds to a whole number: 12.6 shows 13
 dashboard.info_text.format.floor=Rounds down to a whole number: 12.9 shows 12

@@ -22,6 +22,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     private static final int ENTRY_PADDING = 3;
     private static final int ENTRY_GAP = 3;
     private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent" };
+    private static final String[] ICONS = { "held", "helmet", "chestplate", "leggings", "boots", "hotbar_1", "clock" };
 
     // TODO: Searchbox
 
@@ -34,7 +35,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     /**
      * Each group under its heading, its entries filling each row and wrapping to the next one when out of room. The
-     * number formats come last.
+     * icons and number formats come last.
      */
     @Override
     void buildRows() {
@@ -44,6 +45,11 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
             groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
                 .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
         }
+        List<TagEntry> icons = new ArrayList<>();
+        for (String icon : ICONS) {
+            icons.add(new TagEntry("{icon:" + icon + "}", "dashboard.info_text.icon." + icon));
+        }
+        groups.put("icons", icons);
         List<TagEntry> formats = new ArrayList<>();
         for (String format : FORMATS) {
             formats.add(new TagEntry("|" + format, "dashboard.info_text.format." + format.split("=")[0]));

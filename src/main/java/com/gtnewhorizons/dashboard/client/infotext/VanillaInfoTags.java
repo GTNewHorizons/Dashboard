@@ -20,6 +20,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.gtnewhorizon.gtnhlib.util.ClientUtil;
 import com.gtnewhorizon.gtnhlib.util.DirectionUtil;
 
+import cpw.mods.fml.common.registry.GameData;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -123,6 +124,7 @@ final class VanillaInfoTags {
             ItemStack held = player.getHeldItem();
             return held != null ? held.getDisplayName() : "";
         });
+        player("held_id", "held", 2, VanillaInfoTags::getHeldId);
         player("held_durability", "held", 2, player -> {
             ItemStack held = player.getHeldItem();
             return held != null && held.isItemStackDamageable() ? held.getMaxDamage() - held.getItemDamage() : null;
@@ -180,6 +182,20 @@ final class VanillaInfoTags {
             look.blockX + side.offsetX,
             look.blockY + side.offsetY,
             look.blockZ + side.offsetZ);
+    }
+
+    /**
+     * Written like an icon wants it, like minecraft:wool:14. The meta is only added for items with variants, since for
+     * tools it is their damage.
+     */
+    private static String getHeldId(EntityClientPlayerMP player) {
+        ItemStack held = player.getHeldItem();
+        if (held == null) {
+            return "";
+        }
+        String id = GameData.getItemRegistry()
+            .getNameForObject(held.getItem());
+        return held.getHasSubtypes() ? id + ":" + held.getItemDamage() : id;
     }
 
     /** Blocks per second, from how far you moved in the last tick. */

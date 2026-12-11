@@ -4,7 +4,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Function;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
@@ -167,13 +170,43 @@ final class InfoTextLine {
         out.text.append(text != null ? text : BROKEN);
     }
 
-    /** An item by its id, like minecraft:clock, with its meta after another colon, like minecraft:wool:14. */
+    /**
+     * One of your own items, like held or hotbar_1, which changes as they do. Otherwise an item by its id, like
+     * minecraft:clock, with its meta after another colon, like minecraft:wool:14.
+     */
     private static Piece readIcon(String name, List<InfoTextMistake> mistakes) {
+        Function<EntityPlayer, ItemStack> live = findLiveIcon(name);
+        if (live != null) {
+            return (out, tick, markMistakes) -> {
+                EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+                ItemStack stack = player != null ? live.apply(player) : null;
+                if (stack != null) {
+                    out.addIcon(stack);
+                }
+            };
+        }
         ItemStack stack = findItem(name);
         if (stack == null) {
             return brokenPiece(mistakes, new InfoTextMistake("unknown_item", name));
         }
         return (out, tick, markMistakes) -> out.addIcon(stack);
+    }
+
+    /** Null when the name is not one of your own items. Empty slots give null, which draws nothing. */
+    private static Function<EntityPlayer, ItemStack> findLiveIcon(String name) {
+        if (name.matches("hotbar_[1-9]")) {
+            int slot = name.charAt(name.length() - 1) - '1';
+            return player -> player.inventory.getStackInSlot(slot);
+        }
+        return switch (name) {
+            case "held" -> EntityPlayer::getHeldItem;
+            // Minecraft counts armor from the feet up
+            case "helmet" -> player -> player.getCurrentArmor(3);
+            case "chestplate" -> player -> player.getCurrentArmor(2);
+            case "leggings" -> player -> player.getCurrentArmor(1);
+            case "boots" -> player -> player.getCurrentArmor(0);
+            default -> null;
+        };
     }
 
     /** Null when no item has that id. Ids without a mod, like clock, are Minecraft's. */
