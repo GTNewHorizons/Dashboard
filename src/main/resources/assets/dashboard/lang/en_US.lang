@@ -263,6 +263,7 @@ dashboard.info_text.format.decimals=Up to this many digits after the dot: 12.345
 dashboard.info_text.format.short=Shortens big numbers: 12345 shows 12.35K
 dashboard.info_text.format.separators=Splits big numbers: 12345 shows 12,345
 dashboard.info_text.format.percent=As a percent: 0.25 shows 25%
+dashboard.info_text.format.time=Seconds as a time: 90 shows 1:30, 3725 shows 1:02:05
 
 ### Mistakes
 dashboard.info_text.mistakes=Mistakes in this line

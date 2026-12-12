@@ -16,21 +16,25 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 final class InfoTextFormat {
 
-    static final InfoTextFormat PLAIN = new InfoTextFormat(2, RoundingMode.HALF_UP, false, false, false, null);
+    static final InfoTextFormat PLAIN = new InfoTextFormat(2, RoundingMode.HALF_UP, false, false, false, false, null);
     private static final int MAX_DECIMALS = 10;
+    private static final int SECONDS_PER_MINUTE = 60;
+    private static final int SECONDS_PER_HOUR = 3600;
 
     private final int decimals;
     private final RoundingMode rounding;
     private final boolean percent;
+    private final boolean time;
     private final FormatOptions separatorOptions;
     private final CompactOptions shortOptions;
     private final InfoTextMistake mistake;
 
     private InfoTextFormat(int decimals, RoundingMode rounding, boolean separators, boolean isShort, boolean percent,
-        InfoTextMistake mistake) {
+        boolean time, InfoTextMistake mistake) {
         this.decimals = decimals;
         this.rounding = rounding;
         this.percent = percent;
+        this.time = time;
         this.mistake = mistake;
         separatorOptions = separators ? new FormatOptions().setDecimalPlaces(decimals)
             .setRoundingMode(rounding) : null;
@@ -39,7 +43,7 @@ final class InfoTextFormat {
     }
 
     private static InfoTextFormat broken(InfoTextMistake mistake) {
-        return new InfoTextFormat(0, RoundingMode.HALF_UP, false, false, false, mistake);
+        return new InfoTextFormat(0, RoundingMode.HALF_UP, false, false, false, false, mistake);
     }
 
     /** The | in the part, leaving out any inside "text". -1 when it has no formats. */
@@ -64,6 +68,7 @@ final class InfoTextFormat {
         boolean separators = false;
         boolean isShort = false;
         boolean percent = false;
+        boolean time = false;
         for (String typed : formats.split("\\|", -1)) {
             String name = typed.replace(" ", "");
             if (name.startsWith("decimals=")) {
@@ -82,6 +87,7 @@ final class InfoTextFormat {
                 case "separators" -> separators = true;
                 case "short" -> isShort = true;
                 case "percent" -> percent = true;
+                case "time" -> time = true;
                 case "" -> {
                     return broken(new InfoTextMistake("empty_format"));
                 }
@@ -91,7 +97,7 @@ final class InfoTextFormat {
             }
         }
         int decimals = typedDecimals != null ? typedDecimals : defaultDecimals;
-        return new InfoTextFormat(decimals, rounding, separators, isShort, percent, null);
+        return new InfoTextFormat(decimals, rounding, separators, isShort, percent, time, null);
     }
 
     /** Null unless a whole number from 0 to the most decimals. */
@@ -122,6 +128,9 @@ final class InfoTextFormat {
         if (Double.isNaN(number) || Double.isInfinite(number)) {
             return null;
         }
+        if (time) {
+            return getTime((long) number);
+        }
         if (percent) {
             number *= 100;
         }
@@ -137,5 +146,16 @@ final class InfoTextFormat {
                 .toPlainString();
         }
         return percent ? text + "%" : text;
+    }
+
+    /** Seconds as 1:30, or 1:02:05 from an hour on. Parts of a second are left out. */
+    private static String getTime(long seconds) {
+        String sign = seconds < 0 ? "-" : "";
+        long left = Math.abs(seconds);
+        long hours = left / SECONDS_PER_HOUR;
+        long minutes = left % SECONDS_PER_HOUR / SECONDS_PER_MINUTE;
+        long rest = left % SECONDS_PER_MINUTE;
+        return hours > 0 ? String.format("%s%d:%02d:%02d", sign, hours, minutes, rest)
+            : String.format("%s%d:%02d", sign, minutes, rest);
     }
 }
