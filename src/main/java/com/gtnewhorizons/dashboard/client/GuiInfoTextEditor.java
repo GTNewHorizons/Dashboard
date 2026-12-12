@@ -104,6 +104,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     private Panel openPanel = Panel.TAGS;
     private InfoTextTagsBox tagsBox;
     private InfoTextPresetsBox presetsBox;
+    private InfoTextColorGrid colorGrid;
+    private boolean colorGridShown;
     private int focusLine = -1;
     private boolean rebuildNeeded;
 
@@ -129,6 +131,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         buttonList.clear();
         rowFields.clear();
         nameField = null;
+        colorGridShown = false;
         blocks = HudLayout.getInfoTextBlocks();
         if (selectedId == null || !blocks.containsKey(selectedId)) {
             selectedId = blocks.isEmpty() ? null
@@ -230,10 +233,13 @@ public class GuiInfoTextEditor extends GuiScreen {
         if (tagsBox == null) {
             tagsBox = new InfoTextTagsBox(fontRendererObj, this::insertTag);
             presetsBox = new InfoTextPresetsBox(fontRendererObj, this::insertPreset);
+            colorGrid = new InfoTextColorGrid(this::insertTag);
         }
         if (previewShown) {
             int panelRowY = linesBottom + GAP;
-            addPanelTabs(panelRowY);
+            int gridX = addPanelTabs(panelRowY) - GAP - InfoTextColorGrid.WIDTH;
+            colorGridShown = gridX >= rightX + fontRendererObj.getStringWidth(translate("preview")) + GAP;
+            colorGrid.place(gridX, panelRowY);
             previewTop = panelRowY + ROW_HEIGHT;
             previewWidth = openPanel == null ? rightWidth : (rightWidth - GAP) / 2;
             InfoTextListBox<?> box = getOpenBox();
@@ -372,8 +378,8 @@ public class GuiInfoTextEditor extends GuiScreen {
         return 0;
     }
 
-    /** Places the tabs right-aligned in a row, the open one greyed. */
-    private void addPanelTabs(int y) {
+    /** Places the tabs right-aligned in a row, the open one greyed. Gives the left edge of the first tab. */
+    private int addPanelTabs(int y) {
         int x = rightX + rightWidth;
         for (int i = PANELS.length - 1; i >= 0; i--) {
             String label = PANELS[i].getLabel();
@@ -386,6 +392,7 @@ public class GuiInfoTextEditor extends GuiScreen {
             buttonList.add(tab);
             x -= 2;
         }
+        return x + 2;
     }
 
     /** Null while no row is being typed in. */
@@ -553,7 +560,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         rebuildIfNeeded();
         InfoTextListBox<?> box = getOpenBox();
-        if (box != null && box.click(mouseX, mouseY, mouseButton)) {
+        if (box != null && box.click(mouseX, mouseY, mouseButton)
+            || colorGridShown && colorGrid.click(mouseX, mouseY, mouseButton)) {
             return;
         }
         if (mouseButton == 0) {
@@ -739,6 +747,9 @@ public class GuiInfoTextEditor extends GuiScreen {
                 drawPreview(block);
                 drawPanel(mouseX, mouseY);
             }
+            if (colorGridShown) {
+                colorGrid.draw(fontRendererObj, mouseX, mouseY);
+            }
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = getButtonTooltip();
@@ -748,6 +759,9 @@ public class GuiInfoTextEditor extends GuiScreen {
         InfoTextListBox<?> box = getOpenBox();
         if (tooltip == null && box != null) {
             tooltip = box.getTooltip(mouseX, mouseY);
+        }
+        if (tooltip == null && colorGridShown) {
+            tooltip = colorGrid.getTooltip(mouseX, mouseY);
         }
         if (tooltip != null) {
             drawHoveringText(tooltip, mouseX, mouseY, fontRendererObj);

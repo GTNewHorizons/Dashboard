@@ -238,7 +238,7 @@ dashboard.info_text.moon.5=Waxing Crescent
 dashboard.info_text.moon.6=First Quarter
 dashboard.info_text.moon.7=Waxing Gibbous
 
-dashboard.info_text.color=The text after it has this color, until the next color or {reset}. Also ends styles like {bold}, so put those after the color
+dashboard.info_text.color=The text after it has this color, until the next color or {reset}.\nAlso ends styles like {bold}, so put those after the color
 dashboard.info_text.style=Changes how the text after it looks, until the next color or {reset}
 dashboard.info_text.reset=Back to plain white text, ending colors and styles
 

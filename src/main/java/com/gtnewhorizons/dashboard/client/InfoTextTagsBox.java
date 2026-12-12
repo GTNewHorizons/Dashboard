@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 
 import com.gtnewhorizons.dashboard.client.infotext.InfoTag;
 import com.gtnewhorizons.dashboard.client.infotext.InfoTags;
@@ -48,11 +49,8 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
                 .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
         }
         List<TagEntry> colors = new ArrayList<>();
-        for (String name : InfoTextColors.getNames()) {
-            EnumChatFormatting formatting = InfoTextColors.find(name);
-            String kind = formatting == EnumChatFormatting.RESET ? "reset"
-                : formatting.isFancyStyling() ? "style" : "color";
-            colors.add(new TagEntry("{" + name + "}", "dashboard.info_text." + kind));
+        for (EnumChatFormatting formatting : EnumChatFormatting.values()) {
+            colors.add(new TagEntry(InfoTextColors.getTag(formatting), InfoTextColors.getTooltipKey(formatting)));
         }
         groups.put("colors", colors);
         List<TagEntry> icons = new ArrayList<>();
@@ -133,7 +131,14 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     @Override
     List<String> getTooltip(TagEntry entry) {
-        return GuiHelpers.getTooltip(entry.tooltipKey);
+        String[] parts = StatCollector.translateToLocal(entry.tooltipKey)
+            .split("\\\\n", 2);
+        List<String> lines = new ArrayList<>();
+        lines.add(parts[0]);
+        if (parts.length > 1) {
+            GuiHelpers.addGrayLines(lines, parts[1]);
+        }
+        return lines;
     }
 
     /** A group's heading, or a row of its tags. */
