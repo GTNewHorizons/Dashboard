@@ -144,6 +144,8 @@ them.
 
 Besides Minecraft's own HUD, Dashboard can move the HUD of these mods:
 
+- **Angelica**: hex colors, gradients, rainbow, wave and upside down text and shadow colors in Info Text (needs
+  Angelica 2.2.53 or newer)
 - **AppleCore**: saturation and exhaustion on the food bar
 - **Extra Utilities**: the server TPS line from `/xu_tps` command
 - **GraviSuite**: status text

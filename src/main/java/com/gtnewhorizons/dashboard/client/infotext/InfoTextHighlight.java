@@ -70,6 +70,8 @@ public final class InfoTextHighlight {
             Arrays.fill(kinds, partStart, partStart + part.length(), Kind.KEYWORD);
         } else if (part.startsWith("icon:")) {
             Arrays.fill(kinds, partStart, partStart + part.length(), Kind.ICON);
+        } else if (InfoTextColors.read(part) != null) {
+            Arrays.fill(kinds, partStart, partStart + part.length(), Kind.TAG);
         } else {
             int formatStart = InfoTextFormat.findStart(part);
             String expression = formatStart < 0 ? part : part.substring(0, formatStart);

@@ -26,6 +26,7 @@ abstract class InfoTextListBox<T> {
     static final int ROW_HEIGHT = 12;
     private static final int GROUP_GAP = 4;
     private static final int ITEM_ROW_GAP = 2;
+    private static final int KIND_GAP = 5;
 
     final FontRenderer font;
     HudBounds bounds = new HudBounds(0, 0, 0, 0);
@@ -56,12 +57,20 @@ abstract class InfoTextListBox<T> {
 
     abstract boolean isHeading(int row);
 
-    /** Space between rows. Left out above the top shown row. */
+    /** The first row of another kind of item in the same group, like Minecraft's styles after its colors. */
+    boolean startsKind(int row) {
+        return false;
+    }
+
+    /** Space between rows, on top of the 1 pixel under each row. Left out above the top shown row. */
     private int getGapAbove(int row) {
         if (isHeading(row)) {
             return GROUP_GAP;
         }
-        return row > 0 && !isHeading(row - 1) ? ITEM_ROW_GAP : 0;
+        if (row == 0 || isHeading(row - 1)) {
+            return 0;
+        }
+        return startsKind(row) ? KIND_GAP : ITEM_ROW_GAP;
     }
 
     void place(int x, int y, int width, int height) {

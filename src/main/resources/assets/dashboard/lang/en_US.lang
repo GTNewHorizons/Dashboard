@@ -242,6 +242,13 @@ dashboard.info_text.color=The text after it has this color, until the next color
 dashboard.info_text.style=Changes how the text after it looks, until the next color or {reset}
 dashboard.info_text.reset=Back to plain white text, ending colors and styles
 
+dashboard.info_text.angelica.hex=Any color by its hex code, from #000000 to #FFFFFF
+dashboard.info_text.angelica.gradient=The text after it fades from the first color to the second
+dashboard.info_text.angelica.rainbow=The text after it cycles through all colors
+dashboard.info_text.angelica.wave=The text after it moves up and down like a wave
+dashboard.info_text.angelica.upside_down=The text after it is drawn upside down
+dashboard.info_text.angelica.shadow_color=Gives the text's shadow this color
+
 dashboard.info_text.icon.held=The item in your hand
 dashboard.info_text.icon.helmet=The helmet you wear
 dashboard.info_text.icon.chestplate=The chestplate you wear
@@ -275,6 +282,10 @@ dashboard.info_text.mistake.unclosed_if=An {if} is never closed with {end_if}
 dashboard.info_text.mistake.not_a_check=Not a check that gives true or false: %s
 dashboard.info_text.mistake.unknown_format=Unknown format: %s
 dashboard.info_text.mistake.empty_format=A | with no format after it
+dashboard.info_text.mistake.bad_hex=Not a color: %s. Write it with # and 6 digits, like #FF8800
+dashboard.info_text.mistake.needs_angelica=Needs Angelica, left out without it: %s
+dashboard.info_text.mistake.needs_angelica_color=Needs Angelica, the closest Minecraft color is used without it: %s
+dashboard.info_text.mistake.bad_gradient=A gradient needs two colors, like {gradient #FF0000 #00FF00}
 dashboard.info_text.mistake.bad_decimals=decimals= needs a whole number from 0 to %s
 
 ### Presets

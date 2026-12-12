@@ -162,9 +162,15 @@ final class InfoTextLine {
         if (part == null) {
             return brokenPiece(mistakes, "unclosed_part");
         }
-        EnumChatFormatting formatting = InfoTextColors.find(part);
-        if (formatting != null) {
-            return (out, tick, markMistakes) -> out.addFormatting(formatting);
+        InfoTextColors.Code color = InfoTextColors.read(part);
+        if (color != null) {
+            if (color.isBroken()) {
+                return brokenPiece(mistakes, color.getMistake());
+            }
+            if (color.getWarning() != null) {
+                mistakes.add(color.getWarning());
+            }
+            return (out, tick, markMistakes) -> out.addFormatting(color);
         }
         InfoTextFormat format = InfoTextFormat.PLAIN;
         int formatStart = InfoTextFormat.findStart(part);
@@ -271,9 +277,19 @@ final class InfoTextLine {
     Shown getShown(boolean markMistakes) {
         Shown out = new Shown();
         appendAll(pieces, out, InfoTags.getTick(), markMistakes);
-        return hasIf && out.icons.isEmpty()
-            && EnumChatFormatting.getTextWithoutFormattingCodes(out.text.toString())
-                .isEmpty() ? null : out;
+        return hasIf && out.icons.isEmpty() && !hasVisibleText(out.text) ? null : out;
+    }
+
+    /** Anything but § codes. Minecraft's own check misses Angelica's codes, like the six digits of a hex color. */
+    private static boolean hasVisibleText(CharSequence text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) == '§') {
+                i++;
+            } else {
+                return true;
+            }
+        }
+        return false;
     }
 
     List<InfoTextMistake> getMistakes() {
@@ -295,14 +311,13 @@ final class InfoTextLine {
         private final StringBuilder formatting = new StringBuilder();
 
         /** Like Minecraft, a color also ends the styles before it. */
-        private void addFormatting(EnumChatFormatting added) {
-            text.append(added);
-            if (!added.isFancyStyling()) {
+        private void addFormatting(InfoTextColors.Code added) {
+            String code = added.get();
+            text.append(code);
+            if (added.startsOver()) {
                 formatting.setLength(0);
             }
-            if (added != EnumChatFormatting.RESET) {
-                formatting.append(added);
-            }
+            formatting.append(code);
         }
 
         private void appendBroken(boolean markMistakes) {
