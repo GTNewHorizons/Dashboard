@@ -3,9 +3,11 @@ package com.gtnewhorizons.dashboard.client;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
@@ -76,6 +78,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private final GuiScreen parent;
     private final List<RowField> rowFields = new ArrayList<>();
     private final List<List<String>> lineRows = new ArrayList<>();
+    private final Map<String, InfoTextHistory> histories = new HashMap<>();
     private boolean typedSinceSplit;
     private Map<String, InfoTextBlock> blocks;
     private List<String> blockIds = new ArrayList<>();
@@ -350,11 +353,19 @@ public class GuiInfoTextEditor extends GuiScreen {
         return focused != null ? focused.line : -1;
     }
 
-    /** Saves the row's text into its line, which joins all of the line's rows again. */
-    private void saveRow(InfoTextBlock block, RowField field) {
+    /**
+     * Saves the row's text into its line, which joins all of the line's rows again. Only when the text changed, and
+     * then first lets the history remember the line as it was.
+     */
+    private void saveRow(InfoTextBlock block, RowField field, Consumer<InfoTextHistory> remember) {
         List<String> texts = lineRows.get(field.line);
         texts.set(field.row, field.box.getText());
-        block.lines.set(field.line, InfoTextRows.join(texts));
+        String joined = InfoTextRows.join(texts);
+        if (joined.equals(block.lines.get(field.line))) {
+            return;
+        }
+        remember.accept(getHistory());
+        block.lines.set(field.line, joined);
         typedSinceSplit = true;
         HudLayout.markChanged();
     }
@@ -437,10 +448,13 @@ public class GuiInfoTextEditor extends GuiScreen {
                 selectedId.substring(InfoText.ID_PREFIX.length()));
             linesScrollbar.scrollToTop();
         } else if (button.id == BUTTON_REMOVE_BLOCK && selectedId != null) {
+            // A later block can get the same id
+            histories.remove(selectedId);
             HudLayout.removeInfoTextBlock(selectedId);
             selectedId = null;
         } else if (button.id >= BUTTON_LINE && block != null) {
             int line = (button.id - BUTTON_LINE) / 3;
+            getHistory().beforeChange(block.lines, line);
             switch ((button.id - BUTTON_LINE) % 3) {
                 case LINE_UP -> Collections.swap(block.lines, line, line - 1);
                 case LINE_DOWN -> Collections.swap(block.lines, line, line + 1);
@@ -455,10 +469,8 @@ public class GuiInfoTextEditor extends GuiScreen {
             block.alignment = alignments[GuiHelpers
                 .wrap(block.alignment.ordinal() + GuiHelpers.getClickStep(), alignments.length)];
             HudLayout.markChanged();
-        } else if (button.id == BUTTON_ADD_LINE && block != null && canAddLine(block)) {
-            block.lines.add("");
-            focusLine = block.lines.size() - 1;
-            HudLayout.markChanged();
+        } else if (button.id == BUTTON_ADD_LINE && block != null) {
+            addLine(block, block.lines.size(), "");
         }
         // Rebuilt on the next frame, since the clicked button list is still being looped over
         rebuildNeeded = true;
@@ -539,21 +551,39 @@ public class GuiInfoTextEditor extends GuiScreen {
         if (block == null) {
             return;
         }
+        if (GuiScreen.isCtrlKeyDown() && (keyCode == Keyboard.KEY_Z || keyCode == Keyboard.KEY_Y)) {
+            undoOrRedo(block, keyCode == Keyboard.KEY_Y || GuiScreen.isShiftKeyDown());
+            return;
+        }
         RowField field = getFocusedField();
         if (field == null) {
             return;
         }
         // Enter starts a new line below, like in a text editor
         if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
-            if (canAddLine(block)) {
-                block.lines.add(field.line + 1, "");
-                focusLine = field.line + 1;
-                HudLayout.markChanged();
-                rebuildNeeded = true;
-            }
+            addLine(block, field.line + 1, "");
         } else if (field.box.textboxKeyTyped(typedChar, keyCode)) {
-            saveRow(block, field);
+            saveRow(block, field, history -> history.beforeTyping(block.lines, field.line, typedChar == ' '));
         }
+    }
+
+    private InfoTextHistory getHistory() {
+        return histories.computeIfAbsent(selectedId, id -> new InfoTextHistory());
+    }
+
+    /** Puts the block's lines back as they were, and goes to the line that changed. */
+    private void undoOrRedo(InfoTextBlock block, boolean redo) {
+        InfoTextHistory history = getHistory();
+        int line = getFocusedLine();
+        InfoTextHistory.Step step = redo ? history.redo(block.lines, line) : history.undo(block.lines, line);
+        if (step == null) {
+            return;
+        }
+        block.lines.clear();
+        block.lines.addAll(step.lines);
+        focusLine = Math.min(step.line, block.lines.size() - 1);
+        HudLayout.markChanged();
+        rebuildNeeded = true;
     }
 
     /** Null when the button is not a panel tab. */
@@ -793,7 +823,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         } else {
             box.writeText(tag);
         }
-        saveRow(block, field);
+        saveRow(block, field, history -> history.beforeChange(block.lines, field.line));
     }
 
     /** Fills the line being typed in when it is empty, or goes below it, or at the end when none is typed in. */
@@ -802,6 +832,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         int line = getFocusedLine();
         if (line >= 0 && block.lines.get(line)
             .isEmpty()) {
+            getHistory().beforeChange(block.lines, line);
             block.lines.set(line, preset);
             focusLine = line;
             HudLayout.markChanged();
@@ -813,6 +844,7 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     private void addLine(InfoTextBlock block, int index, String text) {
         if (canAddLine(block)) {
+            getHistory().beforeChange(block.lines, index);
             block.lines.add(index, text);
             focusLine = index;
             HudLayout.markChanged();
