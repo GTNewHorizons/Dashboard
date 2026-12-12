@@ -181,6 +181,7 @@ dashboard.info_text.group.time=Time
 dashboard.info_text.group.player=Player
 dashboard.info_text.group.held=Held item
 dashboard.info_text.group.server=Server
+dashboard.info_text.group.colors=Colors
 dashboard.info_text.group.icons=Icons
 dashboard.info_text.group.formats=Number formats
 
@@ -236,6 +237,10 @@ dashboard.info_text.moon.4=New Moon
 dashboard.info_text.moon.5=Waxing Crescent
 dashboard.info_text.moon.6=First Quarter
 dashboard.info_text.moon.7=Waxing Gibbous
+
+dashboard.info_text.color=The text after it has this color, until the next color or {reset}. Also ends styles like {bold}, so put those after the color
+dashboard.info_text.style=Changes how the text after it looks, until the next color or {reset}
+dashboard.info_text.reset=Back to plain white text, ending colors and styles
 
 dashboard.info_text.icon.held=The item in your hand
 dashboard.info_text.icon.helmet=The helmet you wear

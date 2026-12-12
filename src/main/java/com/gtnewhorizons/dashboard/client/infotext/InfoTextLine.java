@@ -24,7 +24,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class InfoTextLine {
 
     static final String BROKEN = "{?}";
-    private static final String MARKED_BROKEN = EnumChatFormatting.RED + BROKEN + EnumChatFormatting.RESET;
     /** Room left in the text for an icon, about as wide as a half size item. */
     private static final String ICON_ROOM = "  ";
 
@@ -136,15 +135,11 @@ final class InfoTextLine {
 
     private static Piece brokenPiece(List<InfoTextMistake> mistakes, InfoTextMistake mistake) {
         mistakes.add(mistake);
-        return (out, tick, markMistakes) -> out.text.append(getBroken(markMistakes));
+        return (out, tick, markMistakes) -> out.appendBroken(markMistakes);
     }
 
     private static Piece brokenPiece(List<InfoTextMistake> mistakes, String key) {
         return brokenPiece(mistakes, new InfoTextMistake(key));
-    }
-
-    private static String getBroken(boolean markMistakes) {
-        return markMistakes ? MARKED_BROKEN : BROKEN;
     }
 
     static boolean isBrace(char character) {
@@ -160,11 +155,16 @@ final class InfoTextLine {
     }
 
     /**
-     * Null when the part was never closed. A plain tag goes straight to its value, anything else is maths or a check.
+     * Null when the part was never closed. A color or plain tag goes straight to its value, anything else is maths or a
+     * check.
      */
     private static Piece readPart(String part, List<InfoTextMistake> mistakes) {
         if (part == null) {
             return brokenPiece(mistakes, "unclosed_part");
+        }
+        EnumChatFormatting formatting = InfoTextColors.find(part);
+        if (formatting != null) {
+            return (out, tick, markMistakes) -> out.addFormatting(formatting);
         }
         InfoTextFormat format = InfoTextFormat.PLAIN;
         int formatStart = InfoTextFormat.findStart(part);
@@ -292,6 +292,29 @@ final class InfoTextLine {
         private final StringBuilder text = new StringBuilder();
         private final List<ItemStack> icons = new ArrayList<>(0);
         private final List<Integer> iconPlaces = new ArrayList<>(0);
+        private final StringBuilder formatting = new StringBuilder();
+
+        /** Like Minecraft, a color also ends the styles before it. */
+        private void addFormatting(EnumChatFormatting added) {
+            text.append(added);
+            if (!added.isFancyStyling()) {
+                formatting.setLength(0);
+            }
+            if (added != EnumChatFormatting.RESET) {
+                formatting.append(added);
+            }
+        }
+
+        private void appendBroken(boolean markMistakes) {
+            if (markMistakes) {
+                text.append(EnumChatFormatting.RED)
+                    .append(BROKEN)
+                    .append(EnumChatFormatting.RESET)
+                    .append(formatting);
+            } else {
+                text.append(BROKEN);
+            }
+        }
 
         private void addIcon(ItemStack stack) {
             icons.add(stack);
@@ -352,14 +375,14 @@ final class InfoTextLine {
         @Override
         public void appendTo(Shown out, int tick, boolean markMistakes) {
             if (broken) {
-                out.text.append(getBroken(markMistakes));
+                out.appendBroken(markMistakes);
                 return;
             }
             for (int i = 0; i < checks.size(); i++) {
                 Object result = checks.get(i)
                     .evaluate(tick);
                 if (!(result instanceof Boolean)) {
-                    out.text.append(result == null ? BROKEN : getBroken(markMistakes));
+                    out.appendBroken(markMistakes && result != null);
                     return;
                 }
                 if ((Boolean) result) {

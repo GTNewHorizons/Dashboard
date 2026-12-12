@@ -8,9 +8,11 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.util.EnumChatFormatting;
 
 import com.gtnewhorizons.dashboard.client.infotext.InfoTag;
 import com.gtnewhorizons.dashboard.client.infotext.InfoTags;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextColors;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -35,7 +37,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     /**
      * Each group under its heading, its entries filling each row and wrapping to the next one when out of room. The
-     * icons and number formats come last.
+     * colors, icons and number formats come last.
      */
     @Override
     void buildRows() {
@@ -45,6 +47,14 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
             groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
                 .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
         }
+        List<TagEntry> colors = new ArrayList<>();
+        for (String name : InfoTextColors.getNames()) {
+            EnumChatFormatting formatting = InfoTextColors.find(name);
+            String kind = formatting == EnumChatFormatting.RESET ? "reset"
+                : formatting.isFancyStyling() ? "style" : "color";
+            colors.add(new TagEntry("{" + name + "}", "dashboard.info_text." + kind));
+        }
+        groups.put("colors", colors);
         List<TagEntry> icons = new ArrayList<>();
         for (String icon : ICONS) {
             icons.add(new TagEntry("{icon:" + icon + "}", "dashboard.info_text.icon." + icon));
