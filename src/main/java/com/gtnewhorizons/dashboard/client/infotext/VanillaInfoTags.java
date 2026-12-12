@@ -1,7 +1,9 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.Locale;
 import java.util.Random;
 import java.util.function.Function;
@@ -10,6 +12,8 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.GuiPlayerInfo;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -43,7 +47,13 @@ final class VanillaInfoTags {
     private static final float SNOW_TEMPERATURE = 0.15F;
     private static final int FULL_AIR = 300;
     private static final int AIR_BUBBLES = 10;
+    private static final String[] ARMOR_SLOTS = { "boots", "leggings", "chestplate", "helmet" };
     private static final DateTimeFormatter REAL_TIME = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter REAL_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final long BYTES_PER_MB = 1024 * 1024;
+
+    private static NetHandlerPlayClient joinedConnection;
+    private static long joinedAt;
 
     private VanillaInfoTags() {}
 
@@ -120,6 +130,20 @@ final class VanillaInfoTags {
             20,
             () -> LocalTime.now()
                 .format(REAL_TIME));
+        InfoTags.register(
+            "minecraft:real_date",
+            "time",
+            100,
+            () -> LocalDate.now()
+                .format(REAL_DATE));
+        InfoTags.register(
+            "minecraft:real_day_of_week",
+            "time",
+            100,
+            () -> LocalDate.now()
+                .getDayOfWeek()
+                .getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+        player("play_time", "time", 20, VanillaInfoTags::getPlayTime);
 
         player("health", "player", 2, EntityLivingBase::getHealth);
         player("max_health", "player", 2, EntityLivingBase::getMaxHealth);
@@ -142,7 +166,6 @@ final class VanillaInfoTags {
         player("xp_total", "player", 5, player -> player.experienceTotal);
         player("xp_progress", "player", 5, player -> player.experience);
         player("gamemode", "player", 20, VanillaInfoTags::getGameMode);
-        InfoTags.register("minecraft:fps", "player", 20, VanillaInfoTags::getFps);
         InfoTags.register(
             "minecraft:username",
             "player",
@@ -181,18 +204,45 @@ final class VanillaInfoTags {
             return held != null ? held.stackSize : 0;
         });
         player("held_total", "held", 5, VanillaInfoTags::getHeldTotal);
-        player("held_durability", "held", 2, player -> {
-            ItemStack held = player.getHeldItem();
-            return held != null && held.isItemStackDamageable() ? held.getMaxDamage() - held.getItemDamage() : null;
-        });
-        player("held_max_durability", "held", 2, player -> {
-            ItemStack held = player.getHeldItem();
-            return held != null && held.isItemStackDamageable() ? held.getMaxDamage() : null;
-        });
+        player("held_durability", "held", 2, player -> getDurability(player.getHeldItem()));
+        player("held_max_durability", "held", 2, player -> getMaxDurability(player.getHeldItem()));
+
+        for (int i = ARMOR_SLOTS.length - 1; i >= 0; i--) {
+            int slot = i;
+            player(
+                ARMOR_SLOTS[slot] + "_durability",
+                "armor",
+                5,
+                player -> getDurability(player.inventory.armorInventory[slot]));
+            player(
+                ARMOR_SLOTS[slot] + "_max_durability",
+                "armor",
+                5,
+                player -> getMaxDurability(player.inventory.armorInventory[slot]));
+        }
 
         player("free_slots", "inventory", 5, VanillaInfoTags::getFreeSlots);
         player("hotbar_slot", "inventory", 1, player -> player.inventory.currentItem + 1);
 
+        InfoTags.register("minecraft:fps", "debug", 20, () -> getDebugNumber(0));
+        InfoTags.register("minecraft:chunk_updates", "debug", 20, () -> getDebugNumber(1));
+        InfoTags.register("minecraft:memory_used", "debug", 20, () -> {
+            Runtime runtime = Runtime.getRuntime();
+            return (runtime.totalMemory() - runtime.freeMemory()) / BYTES_PER_MB;
+        });
+        InfoTags.register(
+            "minecraft:memory_max",
+            "debug",
+            200,
+            () -> Runtime.getRuntime()
+                .maxMemory() / BYTES_PER_MB);
+        player("entities", "debug", 20, player -> player.worldObj.loadedEntityList.size());
+
+        player("server_name", "server", 100, VanillaInfoTags::getServerName);
+        player("server_address", "server", 100, player -> {
+            ServerData server = getServer();
+            return server != null ? server.serverIP : "";
+        });
         player("ping", "server", 20, VanillaInfoTags::getPing);
         player("players", "server", 20, player -> player.sendQueue.playerInfoList.size());
         player("view_distance", "server", 100, player -> ClientUtil.getServerViewDistance());
@@ -335,6 +385,15 @@ final class VanillaInfoTags {
         return Math.sqrt(x * x + y * y + z * z) * TICKS_PER_SECOND;
     }
 
+    /** Uses left, null for no item or one without durability. */
+    private static Object getDurability(ItemStack stack) {
+        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() - stack.getItemDamage() : null;
+    }
+
+    private static Object getMaxDurability(ItemStack stack) {
+        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() : null;
+    }
+
     /** What you ride when it has health, like a horse. Null on foot or in a minecart, the tags then give 0. */
     private static EntityLivingBase getLivingMount(EntityClientPlayerMP player) {
         return player.ridingEntity instanceof EntityLivingBase ? (EntityLivingBase) player.ridingEntity : null;
@@ -390,10 +449,50 @@ final class VanillaInfoTags {
         return null;
     }
 
-    /** Minecraft keeps the number private, but also writes it at the start of its debug text, like "60 fps, ...". */
-    private static Object getFps() {
+    /**
+     * Minecraft keeps these numbers private, but also writes them in its debug text, like "60 fps, 12 chunk updates".
+     * Part 0 is the fps, part 1 the chunk updates.
+     */
+    private static Object getDebugNumber(int part) {
         String debug = Minecraft.getMinecraft().debug;
-        int end = debug != null ? debug.indexOf(' ') : -1;
-        return end > 0 ? Integer.parseInt(debug.substring(0, end)) : null;
+        if (debug == null) {
+            return null;
+        }
+        String[] parts = debug.split(", ");
+        if (part >= parts.length) {
+            return null;
+        }
+        int end = parts[part].indexOf(' ');
+        try {
+            return end > 0 ? Integer.parseInt(parts[part].substring(0, end)) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** The server you joined from the server list, null in singleplayer. */
+    private static ServerData getServer() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        return minecraft.getIntegratedServer() == null ? minecraft.func_147104_D() : null;
+    }
+
+    /** The name from your server list, or the world's name in singleplayer. */
+    private static String getServerName(EntityClientPlayerMP player) {
+        IntegratedServer world = Minecraft.getMinecraft()
+            .getIntegratedServer();
+        if (world != null) {
+            return world.getWorldName();
+        }
+        ServerData server = getServer();
+        return server != null ? server.serverName : "";
+    }
+
+    /** Seconds since you joined this world or server, kept through deaths and dimension changes. */
+    private static long getPlayTime(EntityClientPlayerMP player) {
+        if (player.sendQueue != joinedConnection) {
+            joinedConnection = player.sendQueue;
+            joinedAt = System.currentTimeMillis();
+        }
+        return (System.currentTimeMillis() - joinedAt) / 1000;
     }
 }
