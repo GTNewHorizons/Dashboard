@@ -1,5 +1,6 @@
 package com.gtnewhorizons.dashboard.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
@@ -15,21 +16,119 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * A text box for Info Text lines. Fills in braces while typing, and can color tags, ifs, formats and mistakes, drawn
- * like the vanilla box with the text cut into colored pieces.
+ * A text box for Info Text lines. Fills in braces while typing, selects text with the mouse, and can color tags, ifs,
+ * formats and mistakes, drawn like the vanilla box with the text cut into colored pieces.
  */
 @SideOnly(Side.CLIENT)
 final class InfoTextField extends GuiTextField {
+
+    private static final int DOUBLE_CLICK_MILLIS = 300;
 
     private final FontRenderer font;
     private final boolean highlighted;
     private String kindsText;
     private InfoTextHighlight.Kind[] kinds;
+    private boolean dragging;
+    private long lastClickTime;
+    private int lastClickIndex = -1;
 
     InfoTextField(FontRenderer font, int x, int y, int width, int height, boolean highlighted) {
         super(font, x, y, width, height);
         this.font = font;
         this.highlighted = highlighted;
+    }
+
+    /** Places the cursor like vanilla, then Shift extends the selection to it and a double click selects a word. */
+    @Override
+    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        boolean wasFocused = isFocused();
+        int anchor = getCursorPosition();
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        dragging = false;
+        if (mouseButton != 0 || !isFocused() || !isInside(mouseX, mouseY)) {
+            return;
+        }
+        int index = getCursorPosition();
+        long now = Minecraft.getSystemTime();
+        boolean doubleClick = index == lastClickIndex && now - lastClickTime < DOUBLE_CLICK_MILLIS;
+        lastClickTime = now;
+        lastClickIndex = index;
+        if (doubleClick) {
+            selectWordAt(index);
+        } else if (wasFocused && GuiScreen.isShiftKeyDown()) {
+            setCursorPosition(anchor);
+            setSelectionPos(index);
+        } else {
+            dragging = true;
+        }
+    }
+
+    /** Moves the selection's end with the mouse, scrolling when it goes past either side. */
+    void mouseDragged(int mouseX) {
+        if (dragging) {
+            setSelectionPos(getIndexAt(mouseX));
+        }
+    }
+
+    void mouseReleased() {
+        dragging = false;
+    }
+
+    private boolean isInside(int mouseX, int mouseY) {
+        return mouseX >= xPosition && mouseX < xPosition + width && mouseY >= yPosition && mouseY < yPosition + height;
+    }
+
+    /**
+     * The character place under the mouse, found like vanilla does for a click. One past the shown text off the sides.
+     */
+    private int getIndexAt(int mouseX) {
+        int scroll = ((GuiTextFieldAccessor) (Object) this).dashboard$getLineScrollOffset();
+        int offset = mouseX - xPosition - (getEnableBackgroundDrawing() ? 4 : 0);
+        if (offset < 0) {
+            return Math.max(0, scroll - 1);
+        }
+        String shown = font.trimStringToWidth(getText().substring(scroll), getWidth());
+        if (offset > font.getStringWidth(shown)) {
+            return Math.min(getText().length(), scroll + shown.length() + 1);
+        }
+        return scroll + font.trimStringToWidth(shown, offset)
+            .length();
+    }
+
+    /** A whole part in { } when the place is inside one, otherwise the letters and digits around it. */
+    private void selectWordAt(int index) {
+        String text = getText();
+        if (text.isEmpty()) {
+            return;
+        }
+        int place = Math.min(index, text.length() - 1);
+        int open = text.lastIndexOf('{', place);
+        int close = text.indexOf('}', place);
+        if (open >= 0 && close >= 0 && text.lastIndexOf('}', place - 1) < open) {
+            setCursorPosition(open);
+            setSelectionPos(close + 1);
+            return;
+        }
+        if (!isWordChar(text.charAt(place)) && place > 0 && isWordChar(text.charAt(place - 1))) {
+            place--;
+        }
+        if (!isWordChar(text.charAt(place))) {
+            return;
+        }
+        int start = place;
+        while (start > 0 && isWordChar(text.charAt(start - 1))) {
+            start--;
+        }
+        int end = place + 1;
+        while (end < text.length() && isWordChar(text.charAt(end))) {
+            end++;
+        }
+        setCursorPosition(start);
+        setSelectionPos(end);
+    }
+
+    private static boolean isWordChar(char character) {
+        return Character.isLetterOrDigit(character) || character == '_';
     }
 
     /**

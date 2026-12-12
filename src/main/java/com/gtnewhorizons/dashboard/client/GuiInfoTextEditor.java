@@ -264,7 +264,7 @@ public class GuiInfoTextEditor extends GuiScreen {
                 y,
                 Math.max(SMALL_BUTTON, fieldWidth - indent),
                 GuiHelpers.BUTTON_HEIGHT);
-            GuiTextField rowBox = withText(
+            InfoTextField rowBox = withText(
                 new InfoTextField(
                     fontRendererObj,
                     bounds.x,
@@ -388,7 +388,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         return button;
     }
 
-    private static GuiTextField withText(GuiTextField field, String text) {
+    private static <T extends GuiTextField> T withText(T field, String text) {
         field.setMaxStringLength(MAX_LENGTH);
         field.setText(text);
         return field;
@@ -527,6 +527,27 @@ public class GuiInfoTextEditor extends GuiScreen {
         // Clicking away from a typed row cuts its line into rows again, as it now reads
         if (expandedView && typedSinceSplit) {
             rebuildNeeded = true;
+        }
+    }
+
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int mouseButton, long timeSinceClick) {
+        super.mouseClickMove(mouseX, mouseY, mouseButton, timeSinceClick);
+        if (mouseButton == 0) {
+            for (RowField field : rowFields) {
+                field.box.mouseDragged(mouseX);
+            }
+        }
+    }
+
+    /** When a mouse button is let go, with that button. */
+    @Override
+    protected void mouseMovedOrUp(int mouseX, int mouseY, int state) {
+        super.mouseMovedOrUp(mouseX, mouseY, state);
+        if (state == 0) {
+            for (RowField field : rowFields) {
+                field.box.mouseReleased();
+            }
         }
     }
 
@@ -869,12 +890,12 @@ public class GuiInfoTextEditor extends GuiScreen {
     /** A shown row's text box. */
     private static final class RowField {
 
-        private final GuiTextField box;
+        private final InfoTextField box;
         private final int line;
         private final int row;
         private final HudBounds bounds;
 
-        private RowField(GuiTextField box, int line, int row, HudBounds bounds) {
+        private RowField(InfoTextField box, int line, int row, HudBounds bounds) {
             this.box = box;
             this.line = line;
             this.row = row;
