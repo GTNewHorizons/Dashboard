@@ -28,7 +28,8 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     private static final int ENTRY_GAP = 3;
     private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent",
         "time" };
-    private static final String[] ICONS = { "held", "helmet", "chestplate", "leggings", "boots", "hotbar_1", "clock" };
+    private static final String[] ICONS = { "held", "helmet", "chestplate", "leggings", "boots", "hotbar_1", "clock",
+        "effects", "effect:speed" };
     private static final String[][] ANGELICA_COLORS = { { "#FF8800", "hex", "x", "angelica_color" },
         { "gradient #FF0000 #00FF00", "gradient", "g", "angelica_color" },
         { "rainbow", "rainbow", "q", "angelica_color" }, { "wave", "wave", "z", "angelica_style" },
@@ -53,6 +54,9 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
         rows.clear();
         Map<String, List<TagEntry>> groups = new LinkedHashMap<>();
         for (InfoTag tag : InfoTags.getAll()) {
+            if (tag.getGroup() == null) {
+                continue;
+            }
             groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
                 .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
         }

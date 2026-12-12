@@ -139,9 +139,8 @@ final class VanillaInfoTags {
         player("view_distance", "server", 100, player -> ClientUtil.getServerViewDistance());
     }
 
-    /** Only known in a world, so null outside one. */
-    private static void player(String name, String group, int refreshTicks,
-        Function<EntityClientPlayerMP, Object> value) {
+    /** Only known in a world, so null outside one. Without a group it works, but is left out of the Tags box. */
+    static void player(String name, String group, int refreshTicks, Function<EntityClientPlayerMP, Object> value) {
         InfoTags.register("minecraft:" + name, group, refreshTicks, () -> {
             EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
             return player != null ? value.apply(player) : null;

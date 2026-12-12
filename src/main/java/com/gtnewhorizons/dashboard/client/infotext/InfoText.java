@@ -9,6 +9,8 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
@@ -20,6 +22,7 @@ import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
 import com.gtnewhorizons.dashboard.client.HudLayout;
 import com.gtnewhorizons.dashboard.client.PreviewDrawing;
+import com.gtnewhorizons.dashboard.client.StatusEffects;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -38,6 +41,7 @@ public final class InfoText {
     private static final int MARGIN = 2;
     private static final int EMPTY_WIDTH = 40;
     private static final int MAX_READ_LINES = 512;
+    private static final int ITEM_ICON_SIZE = 8;
 
     /** Every block seen in any layout, by element id. */
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
@@ -49,6 +53,12 @@ public final class InfoText {
         VanillaInfoTags.register();
         HudRegistry.addLayoutListener(InfoText::refresh);
         refresh();
+    }
+
+    public static void registerAfterMods() {
+        PotionInfoTags.register();
+        // Read again, in case a line used one of these tags before it existed
+        READ_LINES.clear();
     }
 
     private static void refresh() {
@@ -158,23 +168,35 @@ public final class InfoText {
             font.drawStringWithShadow(line, x, y, 0xFFFFFF);
             for (int i = 0; i < shown.getIconCount(); i++) {
                 int iconX = x + font.getStringWidth(line.substring(0, shown.getIconPlace(i)));
-                drawIcon(shown.getIcon(i), iconX, y);
+                shown.getIcon(i)
+                    .draw(iconX, y);
             }
             y += LINE_HEIGHT;
         }
     }
 
-    /** The item {icon:name} shows right now. Null for an unknown id or an empty slot. */
-    public static ItemStack findIcon(String name) {
+    /** What {icon:name} shows right now. Null for an unknown name or an empty slot. */
+    public static InfoTextIcon findIcon(String name) {
         return InfoTextLine.findIcon(name);
     }
 
     /** Icon at half size, so it fits a text line. */
-    public static void drawIcon(ItemStack stack, int x, int y) {
+    static void drawItemIcon(ItemStack stack, int x, int y) {
         GL11.glPushMatrix();
         GL11.glTranslatef(x, y, 0);
         GL11.glScalef(0.5F, 0.5F, 1);
         PreviewDrawing.drawItem(stack, 0, 0, false);
+        GL11.glPopMatrix();
+    }
+
+    /** As big as a half size item, so both fit a text line the same. */
+    static void drawEffectIcon(Potion potion, PotionEffect effect, int x, int y) {
+        float scale = ITEM_ICON_SIZE / (float) StatusEffects.ICON_SIZE;
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x, y, 0);
+        GL11.glScalef(scale, scale, 1);
+        GL11.glColor4f(1, 1, 1, 1);
+        StatusEffects.drawIcon(potion, effect, 0, 0);
         GL11.glPopMatrix();
     }
 

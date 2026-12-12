@@ -38,7 +38,7 @@ public final class InfoTag {
         return name;
     }
 
-    /** The heading it is listed under in the Tags box. */
+    /** The heading it is listed under in the Tags box. Null when it is left out of it. */
     public String getGroup() {
         return group;
     }

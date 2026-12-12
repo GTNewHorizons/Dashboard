@@ -10,6 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EnumChatFormatting;
 
 import cpw.mods.fml.common.registry.GameData;
@@ -26,6 +28,9 @@ final class InfoTextLine {
     static final String BROKEN = "{?}";
     /** Room left in the text for an icon, about as wide as a half size item. */
     private static final String ICON_ROOM = "  ";
+    private static final String EFFECT_PREFIX = "effect:";
+    /** Every effect on you, side by side. */
+    private static final String LIVE_EFFECTS = "effects";
 
     private final List<Piece> pieces;
     private final List<InfoTextMistake> mistakes;
@@ -199,35 +204,73 @@ final class InfoTextLine {
     }
 
     /**
-     * One of your own items, like held or hotbar_1, which changes as they do. Otherwise an item by its id, like
-     * minecraft:clock, with its meta after another colon, like minecraft:wool:14.
+     * One of your own items, like held or hotbar_1, or the effects on you, which change as they do. Otherwise an item
+     * by its id, like minecraft:clock, with its meta after another colon, like minecraft:wool:14, or an effect by its
+     * name or id, like effect:speed.
      */
     private static Piece readIcon(String name, List<InfoTextMistake> mistakes) {
+        if (LIVE_EFFECTS.equals(name)) {
+            return (out, tick, markMistakes) -> {
+                EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+                if (player != null) {
+                    for (Object object : player.getActivePotionEffects()) {
+                        PotionEffect effect = (PotionEffect) object;
+                        Potion potion = Potion.potionTypes[effect.getPotionID()];
+                        if (potion != null) {
+                            out.addIcon(getEffectIcon(potion, effect));
+                        }
+                    }
+                }
+            };
+        }
         Function<EntityPlayer, ItemStack> live = findLiveIcon(name);
         if (live != null) {
             return (out, tick, markMistakes) -> {
                 EntityPlayer player = Minecraft.getMinecraft().thePlayer;
                 ItemStack stack = player != null ? live.apply(player) : null;
                 if (stack != null) {
-                    out.addIcon(stack);
+                    out.addIcon(getItemIcon(stack));
                 }
             };
         }
-        ItemStack stack = findItem(name);
-        if (stack == null) {
-            return brokenPiece(mistakes, new InfoTextMistake("unknown_item", name));
+        InfoTextIcon icon = findFixedIcon(name);
+        if (icon == null) {
+            return brokenPiece(
+                mistakes,
+                name.startsWith(EFFECT_PREFIX)
+                    ? new InfoTextMistake("unknown_effect", name.substring(EFFECT_PREFIX.length()))
+                    : new InfoTextMistake("unknown_item", name));
         }
-        return (out, tick, markMistakes) -> out.addIcon(stack);
+        return (out, tick, markMistakes) -> out.addIcon(icon);
     }
 
-    /** The item {icon:name} shows right now. Null for an unknown id or an empty slot. */
-    static ItemStack findIcon(String name) {
+    /** What {icon:name} shows right now. Null for an unknown name or an empty slot. */
+    static InfoTextIcon findIcon(String name) {
         Function<EntityPlayer, ItemStack> live = findLiveIcon(name);
         if (live == null) {
-            return findItem(name);
+            return findFixedIcon(name);
         }
         EntityPlayer player = Minecraft.getMinecraft().thePlayer;
-        return player != null ? live.apply(player) : null;
+        ItemStack stack = player != null ? live.apply(player) : null;
+        return stack != null ? getItemIcon(stack) : null;
+    }
+
+    /** An item by its id, or an effect by its name or id. Null when there is none. */
+    private static InfoTextIcon findFixedIcon(String name) {
+        if (name.startsWith(EFFECT_PREFIX)) {
+            Potion potion = PotionInfoTags.findEffect(name.substring(EFFECT_PREFIX.length()));
+            return potion != null ? getEffectIcon(potion, new PotionEffect(potion.id, 0)) : null;
+        }
+        ItemStack stack = findItem(name);
+        return stack != null ? getItemIcon(stack) : null;
+    }
+
+    private static InfoTextIcon getItemIcon(ItemStack stack) {
+        return (x, y) -> InfoText.drawItemIcon(stack, x, y);
+    }
+
+    private static InfoTextIcon getEffectIcon(Potion potion, PotionEffect effect) {
+        return (x, y) -> InfoText.drawEffectIcon(potion, effect, x, y);
     }
 
     /** Null when the name is not one of your own items. Empty slots give null, which draws nothing. */
@@ -306,7 +349,7 @@ final class InfoTextLine {
     static final class Shown {
 
         private final StringBuilder text = new StringBuilder();
-        private final List<ItemStack> icons = new ArrayList<>(0);
+        private final List<InfoTextIcon> icons = new ArrayList<>(0);
         private final List<Integer> iconPlaces = new ArrayList<>(0);
         private final StringBuilder formatting = new StringBuilder();
 
@@ -331,8 +374,8 @@ final class InfoTextLine {
             }
         }
 
-        private void addIcon(ItemStack stack) {
-            icons.add(stack);
+        private void addIcon(InfoTextIcon icon) {
+            icons.add(icon);
             iconPlaces.add(text.length());
             text.append(ICON_ROOM);
         }
@@ -345,7 +388,7 @@ final class InfoTextLine {
             return icons.size();
         }
 
-        ItemStack getIcon(int index) {
+        InfoTextIcon getIcon(int index) {
             return icons.get(index);
         }
 

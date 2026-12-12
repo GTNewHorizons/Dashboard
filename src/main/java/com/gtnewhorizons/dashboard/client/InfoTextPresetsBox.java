@@ -7,9 +7,9 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.item.ItemStack;
 
 import com.gtnewhorizons.dashboard.client.infotext.InfoText;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextIcon;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -55,6 +55,11 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
             Preset.line("held", "Holding: {held_name}"),
             Preset.line("held", "Durability: {held_durability} / {held_max_durability}"),
             Preset.line("held", "Durability: {held_durability / held_max_durability|percent|round}"),
+        Preset.heading("potions"),
+            Preset.line("glass_bottle", "Effects ({potion_count}): {potions}"),
+            Preset.line("glass_bottle", "Effects: {icon:effects}"),
+            Preset.line("effect:speed", "{if speed_time > 0}Speed {speed_level}: {speed_time|time}{end_if}"),
+            Preset.line("effect:night_vision", "{if night_vision_time > 0}Night vision: {night_vision_time|time}{end_if}"),
         Preset.heading("server"),
             Preset.line("redstone_torch", "Ping: {ping} ms"),
             Preset.line("skull:3", "Players: {players}"),
@@ -63,7 +68,7 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
 
     private final String[] shownTexts = new String[PRESETS.length];
     /** Looked up once per build. Null for headings and empty slots. */
-    private final ItemStack[] icons = new ItemStack[PRESETS.length];
+    private final InfoTextIcon[] icons = new InfoTextIcon[PRESETS.length];
 
     /** onPick gets the clicked line. */
     InfoTextPresetsBox(FontRenderer font, Consumer<String> onPick) {
@@ -96,7 +101,7 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
         int left = bounds.x + PADDING;
         Gui.drawRect(left, rowY, getRowsRight(), rowY + ROW_HEIGHT - 1, ColorUtils.sectionHeader.getColor());
         if (icons[row] != null) {
-            InfoText.drawIcon(icons[row], left + TEXT_PADDING, rowY + 1);
+            icons[row].draw(left + TEXT_PADDING, rowY + 1);
         }
         font.drawStringWithShadow(
             shownTexts[row],
