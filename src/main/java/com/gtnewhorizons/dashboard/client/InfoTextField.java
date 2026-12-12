@@ -26,8 +26,8 @@ final class InfoTextField extends GuiTextField {
 
     private final FontRenderer font;
     private final boolean highlighted;
-    private String kindsText;
-    private InfoTextHighlight.Kind[] kinds;
+    private String highlightText;
+    private InfoTextHighlight.Result highlight;
     private boolean dragging;
     private long lastClickTime;
     private int lastClickIndex = -1;
@@ -230,24 +230,36 @@ final class InfoTextField extends GuiTextField {
         }
     }
 
-    /** The shown part of the text, one piece per run of the same kind. */
+    /** The shown part of the text, one piece per run of the same color. */
     private void drawColored(String text, int scroll, String shown, int x, int y) {
-        if (!text.equals(kindsText)) {
-            kindsText = text;
-            kinds = InfoTextHighlight.getKinds(text);
+        if (!text.equals(highlightText)) {
+            highlightText = text;
+            highlight = InfoTextHighlight.read(text);
         }
         int pieceStart = 0;
+        int pieceColor = getColor(scroll);
         for (int i = 1; i <= shown.length(); i++) {
-            if (i == shown.length() || kinds[scroll + i] != kinds[scroll + pieceStart]) {
+            int color = i < shown.length() ? getColor(scroll + i) : 0;
+            if (i == shown.length() || color != pieceColor) {
                 String piece = shown.substring(pieceStart, i);
-                font.drawStringWithShadow(piece, x, y, getColor(kinds[scroll + pieceStart]).getColor());
+                font.drawStringWithShadow(piece, x, y, pieceColor);
                 x += font.getStringWidth(piece);
                 pieceStart = i;
+                pieceColor = color;
             }
         }
     }
 
-    private static ColorResource getColor(InfoTextHighlight.Kind kind) {
+    /** Of the character at that place in the whole text. */
+    private int getColor(int index) {
+        if (index >= highlight.kinds.length) {
+            return 0;
+        }
+        InfoTextHighlight.Kind kind = highlight.kinds[index];
+        return kind == InfoTextHighlight.Kind.COLOR ? highlight.colors[index] : getKindColor(kind).getColor();
+    }
+
+    private static ColorResource getKindColor(InfoTextHighlight.Kind kind) {
         return switch (kind) {
             case SYMBOL -> ColorUtils.syntaxSymbol;
             case TAG -> ColorUtils.syntaxTag;
@@ -257,7 +269,7 @@ final class InfoTextField extends GuiTextField {
             case FORMAT -> ColorUtils.syntaxFormat;
             case ICON -> ColorUtils.syntaxIcon;
             case MISTAKE -> ColorUtils.syntaxMistake;
-            case TEXT -> ColorUtils.textInput;
+            case TEXT, COLOR -> ColorUtils.textInput;
         };
     }
 }

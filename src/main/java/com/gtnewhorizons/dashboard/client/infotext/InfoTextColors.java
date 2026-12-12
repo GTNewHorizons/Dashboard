@@ -47,6 +47,15 @@ public final class InfoTextColors {
         return "dashboard.info_text." + kind;
     }
 
+    /** The RGB color of one word in a color part, like red or #FF8800. Null for styles and other words. */
+    static Integer getRgb(String word) {
+        EnumChatFormatting formatting = BY_NAME.get(word);
+        if (formatting != null) {
+            return formatting.isColor() ? GuiUtils.getColorCode(formatting.getFormattingCode(), true) : null;
+        }
+        return readHex(word);
+    }
+
     /**
      * Null when the part is no color or style. Angelica's ones still work without it, through their fallback, but are
      * marked as mistakes so the line can be fixed.
