@@ -17,6 +17,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.EnumSkyBlock;
+import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.gtnhlib.util.ClientUtil;
@@ -36,6 +37,7 @@ final class VanillaInfoTags {
     /** Minecraft's own numbers for slime chunks: 1 in 10 chunks, picked by this seed. */
     private static final long SLIME_SEED = 987234911L;
     private static final int SLIME_CHANCE = 10;
+    private static final float SNOW_TEMPERATURE = 0.15F;
     private static final DateTimeFormatter REAL_TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private VanillaInfoTags() {}
@@ -46,6 +48,13 @@ final class VanillaInfoTags {
         player("z", "position", 1, player -> MathHelper.floor_double(player.posZ));
         player("chunk_x", "position", 1, player -> MathHelper.floor_double(player.posX) >> 4);
         player("chunk_z", "position", 1, player -> MathHelper.floor_double(player.posZ) >> 4);
+        player("exact_x", "position", 1, player -> player.posX);
+        player("exact_y", "position", 1, player -> player.boundingBox.minY);
+        player("exact_z", "position", 1, player -> player.posZ);
+        player("in_chunk_x", "position", 1, player -> MathHelper.floor_double(player.posX) & 15);
+        player("in_chunk_z", "position", 1, player -> MathHelper.floor_double(player.posZ) & 15);
+        player("yaw", "position", 1, player -> MathHelper.wrapAngleTo180_float(player.rotationYaw));
+        player("pitch", "position", 1, player -> player.rotationPitch);
         // GTNHLib counts 0 as north, a player's 0 is south
         player(
             "facing",
@@ -56,14 +65,16 @@ final class VanillaInfoTags {
                 .toLowerCase(Locale.ROOT));
         player("speed", "position", 2, VanillaInfoTags::getSpeed);
 
-        player(
-            "biome",
-            "world",
-            10,
-            player -> player.worldObj.getBiomeGenForCoords(
-                MathHelper.floor_double(player.posX),
-                MathHelper.floor_double(player.posZ)).biomeName);
+        player("biome", "world", 10, player -> getBiome(player).biomeName);
+        player("biome_id", "world", 10, player -> getBiome(player).biomeID);
         player("dimension", "world", 20, player -> player.worldObj.provider.getDimensionName());
+        player("dimension_id", "world", 20, player -> player.worldObj.provider.dimensionId);
+        player(
+            "difficulty",
+            "world",
+            20,
+            player -> player.worldObj.difficultySetting.name()
+                .toLowerCase(Locale.ROOT));
         player("light", "world", 5, player -> getLightAtFeet(player, EnumSkyBlock.Block));
         player("sky_light", "world", 5, player -> getLightAtFeet(player, EnumSkyBlock.Sky));
         player("look_light", "world", 5, player -> getLookLight(player, EnumSkyBlock.Block));
@@ -79,16 +90,15 @@ final class VanillaInfoTags {
             "world",
             20,
             player -> StatCollector.translateToLocal("dashboard.info_text.moon." + player.worldObj.getMoonPhase()));
-        player("temperature", "world", 10, player -> {
-            int x = MathHelper.floor_double(player.posX);
-            int y = MathHelper.floor_double(player.boundingBox.minY);
-            int z = MathHelper.floor_double(player.posZ);
-            return player.worldObj.getBiomeGenForCoords(x, z)
-                .getFloatTemperature(x, y, z);
-        });
+        player("temperature", "world", 10, VanillaInfoTags::getTemperature);
+        player("rainfall", "world", 10, player -> getBiome(player).rainfall);
+        player("can_snow", "world", 10, VanillaInfoTags::canSnow);
         player("slime_chunk", "world", 20, VanillaInfoTags::isSlimeChunk);
 
         player("day", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY);
+        player("day_time", "time", 1, player -> player.worldObj.getWorldTime() % TICKS_PER_DAY);
+        player("is_day", "time", 10, player -> player.worldObj.isDaytime());
+        player("is_night", "time", 10, player -> !player.worldObj.isDaytime());
         player("year", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY / DAYS_PER_YEAR + 1);
         player("time_24", "time", 10, player -> getTimeOfDay(player.worldObj.getWorldTime(), false));
         player("time_12", "time", 10, player -> getTimeOfDay(player.worldObj.getWorldTime(), true));
@@ -162,6 +172,24 @@ final class VanillaInfoTags {
         }
         int shownHours = hours % 12 == 0 ? 12 : hours % 12;
         return String.format("%02d:%02d %s", shownHours, minutes, hours < 12 ? "AM" : "PM");
+    }
+
+    private static BiomeGenBase getBiome(EntityClientPlayerMP player) {
+        return player.worldObj
+            .getBiomeGenForCoords(MathHelper.floor_double(player.posX), MathHelper.floor_double(player.posZ));
+    }
+
+    private static float getTemperature(EntityClientPlayerMP player) {
+        return getBiome(player).getFloatTemperature(
+            MathHelper.floor_double(player.posX),
+            MathHelper.floor_double(player.boundingBox.minY),
+            MathHelper.floor_double(player.posZ));
+    }
+
+    /** Like Minecraft's rain drawing: the biome has rain or snow, and it is cold enough for snow. */
+    private static boolean canSnow(EntityClientPlayerMP player) {
+        BiomeGenBase biome = getBiome(player);
+        return (biome.getEnableSnow() || biome.canSpawnLightningBolt()) && getTemperature(player) < SNOW_TEMPERATURE;
     }
 
     private static int getLightAtFeet(EntityClientPlayerMP player, EnumSkyBlock type) {
