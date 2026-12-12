@@ -213,6 +213,7 @@ dashboard.info_text.tag.minecraft.moon_name=The moon phase's name, like Full Moo
 dashboard.info_text.tag.minecraft.weather=The weather: clear, rain or thunder
 dashboard.info_text.tag.minecraft.moon_phase=The moon phase, 0 (full moon) to 7
 dashboard.info_text.tag.minecraft.temperature=The temperature where you stand, like 0.8 (below 0.15 it snows)
+dashboard.info_text.tag.minecraft.slime_chunk=true in a slime chunk, where slimes spawn below Y 40.\nSingleplayer only, servers keep the seed secret
 dashboard.info_text.tag.minecraft.real_time=Your computer's clock, like 18:30
 dashboard.info_text.tag.minecraft.health=Your health, 2 per heart
 dashboard.info_text.tag.minecraft.max_health=Your most health, 2 per heart

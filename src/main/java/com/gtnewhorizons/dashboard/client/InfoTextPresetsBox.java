@@ -39,6 +39,7 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
             Preset.line("water_bucket", "Weather: {weather}"),
             Preset.line("ender_pearl", "Moon: {moon_name}"),
             Preset.line("snowball", "Temperature: {temperature}"),
+            Preset.line("slime_ball", "{if slime_chunk}Slime chunk{end_if}"),
         Preset.heading("time"),
             Preset.line("clock", "Day {day}, {time_24}"),
             Preset.line("book", "Year {year}, day {day % 365 + 1}"),
@@ -146,7 +147,17 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
             this.group = group;
             this.icon = icon;
             this.text = text;
-            this.line = text != null ? "{icon:" + icon + "} " + text : null;
+            this.line = text != null ? withIcon(icon, text) : null;
+        }
+
+        /** In front of the text, or right after a starting {if}, so the icon hides with the rest of the line. */
+        private static String withIcon(String icon, String text) {
+            String iconTag = "{icon:" + icon + "} ";
+            if (!text.startsWith("{if ")) {
+                return iconTag + text;
+            }
+            int ifEnd = text.indexOf('}') + 1;
+            return text.substring(0, ifEnd) + iconTag + text.substring(ifEnd);
         }
 
         private static Preset heading(String group) {

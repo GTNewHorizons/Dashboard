@@ -3,6 +3,7 @@ package com.gtnewhorizons.dashboard.client.infotext;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Random;
 import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import net.minecraft.client.gui.GuiPlayerInfo;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
@@ -31,6 +33,9 @@ final class VanillaInfoTags {
     private static final int TICKS_PER_DAY = 24000;
     private static final int DAYS_PER_YEAR = 365;
     private static final int TICKS_PER_SECOND = 20;
+    /** Minecraft's own numbers for slime chunks: 1 in 10 chunks, picked by this seed. */
+    private static final long SLIME_SEED = 987234911L;
+    private static final int SLIME_CHANCE = 10;
     private static final DateTimeFormatter REAL_TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private VanillaInfoTags() {}
@@ -81,6 +86,7 @@ final class VanillaInfoTags {
             return player.worldObj.getBiomeGenForCoords(x, z)
                 .getFloatTemperature(x, y, z);
         });
+        player("slime_chunk", "world", 20, VanillaInfoTags::isSlimeChunk);
 
         player("day", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY);
         player("year", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY / DAYS_PER_YEAR + 1);
@@ -195,6 +201,25 @@ final class VanillaInfoTags {
         String id = GameData.getItemRegistry()
             .getNameForObject(held.getItem());
         return held.getHasSubtypes() ? id + ":" + held.getItemDamage() : id;
+    }
+
+    /**
+     * Like Minecraft's Chunk.getRandomWithSeed, its int maths overflowing the same way. Only in singleplayer, where the
+     * seed is known, so null on servers.
+     */
+    private static Boolean isSlimeChunk(EntityClientPlayerMP player) {
+        IntegratedServer server = Minecraft.getMinecraft()
+            .getIntegratedServer();
+        if (server == null || server.worldServers == null || server.worldServers.length == 0) {
+            return null;
+        }
+        long seed = server.worldServers[0].getSeed();
+        int x = MathHelper.floor_double(player.posX) >> 4;
+        int z = MathHelper.floor_double(player.posZ) >> 4;
+        Random random = new Random(
+            seed + (long) (x * x * 4987142) + (long) (x * 5947611) + (long) (z * z) * 4392871L + (long) (z * 389711)
+                ^ SLIME_SEED);
+        return random.nextInt(SLIME_CHANCE) == 0;
     }
 
     /** Blocks per second, from how far you moved in the last tick. */
