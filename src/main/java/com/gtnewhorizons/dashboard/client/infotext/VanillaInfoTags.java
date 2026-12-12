@@ -157,12 +157,30 @@ final class VanillaInfoTags {
         player("on_ground", "movement", 1, player -> player.onGround);
         player("in_water", "movement", 1, EntityPlayer::isInWater);
         player("riding", "movement", 1, EntityPlayer::isRiding);
+        player(
+            "mount_name",
+            "movement",
+            5,
+            player -> player.ridingEntity != null ? player.ridingEntity.getCommandSenderName() : "");
+        player("mount_health", "movement", 2, player -> {
+            EntityLivingBase mount = getLivingMount(player);
+            return mount != null ? mount.getHealth() : 0;
+        });
+        player("mount_max_health", "movement", 2, player -> {
+            EntityLivingBase mount = getLivingMount(player);
+            return mount != null ? mount.getMaxHealth() : 0;
+        });
 
         player("held_name", "held", 2, player -> {
             ItemStack held = player.getHeldItem();
             return held != null ? held.getDisplayName() : "";
         });
         player("held_id", "held", 2, player -> getItemId(player.getHeldItem()));
+        player("held_count", "held", 2, player -> {
+            ItemStack held = player.getHeldItem();
+            return held != null ? held.stackSize : 0;
+        });
+        player("held_total", "held", 5, VanillaInfoTags::getHeldTotal);
         player("held_durability", "held", 2, player -> {
             ItemStack held = player.getHeldItem();
             return held != null && held.isItemStackDamageable() ? held.getMaxDamage() - held.getItemDamage() : null;
@@ -171,6 +189,9 @@ final class VanillaInfoTags {
             ItemStack held = player.getHeldItem();
             return held != null && held.isItemStackDamageable() ? held.getMaxDamage() : null;
         });
+
+        player("free_slots", "inventory", 5, VanillaInfoTags::getFreeSlots);
+        player("hotbar_slot", "inventory", 1, player -> player.inventory.currentItem + 1);
 
         player("ping", "server", 20, VanillaInfoTags::getPing);
         player("players", "server", 20, player -> player.sendQueue.playerInfoList.size());
@@ -312,6 +333,37 @@ final class VanillaInfoTags {
         double y = player.posY - player.prevPosY;
         double z = player.posZ - player.prevPosZ;
         return Math.sqrt(x * x + y * y + z * z) * TICKS_PER_SECOND;
+    }
+
+    /** What you ride when it has health, like a horse. Null on foot or in a minecart, the tags then give 0. */
+    private static EntityLivingBase getLivingMount(EntityClientPlayerMP player) {
+        return player.ridingEntity instanceof EntityLivingBase ? (EntityLivingBase) player.ridingEntity : null;
+    }
+
+    /** All items like the held one in your inventory, the held stack included. 0 with an empty hand. */
+    private static int getHeldTotal(EntityClientPlayerMP player) {
+        ItemStack held = player.getHeldItem();
+        if (held == null) {
+            return 0;
+        }
+        int total = 0;
+        for (ItemStack stack : player.inventory.mainInventory) {
+            if (stack != null && stack.isItemEqual(held) && ItemStack.areItemStackTagsEqual(stack, held)) {
+                total += stack.stackSize;
+            }
+        }
+        return total;
+    }
+
+    /** Empty slots in your inventory and hotbar, armor left out. */
+    private static int getFreeSlots(EntityClientPlayerMP player) {
+        int free = 0;
+        for (ItemStack stack : player.inventory.mainInventory) {
+            if (stack == null) {
+                free++;
+            }
+        }
+        return free;
     }
 
     /** Counted like Minecraft's own air bar: 10 when full. */
