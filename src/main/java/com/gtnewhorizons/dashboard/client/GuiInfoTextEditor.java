@@ -117,6 +117,14 @@ public class GuiInfoTextEditor extends GuiScreen {
         RowField focused = getFocusedField();
         int keptLine = focusLine >= 0 ? focusLine : focused != null ? focused.line : -1;
         int keptRow = focusLine < 0 && focused != null ? focused.row : 0;
+        // Counted in the whole line, since its rows can be cut differently after the rebuild
+        int keptCursor = -1;
+        int keptSelection = -1;
+        if (focusLine < 0 && focused != null) {
+            int rowStart = getRowStart(focused.line, focused.row);
+            keptCursor = rowStart + focused.box.getCursorPosition();
+            keptSelection = rowStart + focused.box.getSelectionEnd();
+        }
         String typedName = nameField != null ? nameField.getText() : null;
         buttonList.clear();
         rowFields.clear();
@@ -248,10 +256,11 @@ public class GuiInfoTextEditor extends GuiScreen {
         shownFirstRow = linesScrollbar.getFirst();
         shownFirstLine = rows.isEmpty() ? 0 : rows.get(shownFirstRow).line;
         if (keptLine >= 0 && keptLine < lineRows.size()) {
-            keptRow = Math.min(
-                keptRow,
-                lineRows.get(keptLine)
-                    .size() - 1);
+            keptRow = keptCursor >= 0 ? getRowAt(keptLine, keptCursor, keptRow)
+                : Math.min(
+                    keptRow,
+                    lineRows.get(keptLine)
+                        .size() - 1);
         }
 
         int fieldWidth = rightWidth - (SMALL_BUTTON + 2) * 3 - (linesScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
@@ -274,7 +283,17 @@ public class GuiInfoTextEditor extends GuiScreen {
                     syntaxHighlight),
                 lineRows.get(place.line)
                     .get(place.row));
-            rowBox.setFocused(place.line == keptLine && place.row == keptRow);
+            if (place.line == keptLine && place.row == keptRow) {
+                rowBox.setFocused(true);
+                if (keptCursor >= 0) {
+                    int rowStart = getRowStart(place.line, place.row);
+                    int length = rowBox.getText()
+                        .length();
+                    rowBox.setCursorPosition(Math.max(0, Math.min(keptCursor - rowStart, length)));
+                    rowBox.setSelectionPos(Math.max(0, Math.min(keptSelection - rowStart, length)));
+                    rowBox.takeMouseState(focused.box);
+                }
+            }
             rowFields.add(new RowField(rowBox, place.line, place.row, bounds));
             // The line's buttons only on its first row
             if (place.row == 0) {
@@ -311,6 +330,37 @@ public class GuiInfoTextEditor extends GuiScreen {
             lineRows.add(texts);
         }
         return rows;
+    }
+
+    /** Where the row starts in its whole line. */
+    private int getRowStart(int line, int row) {
+        int start = 0;
+        for (String text : lineRows.get(line)
+            .subList(0, row)) {
+            start += text.length();
+        }
+        return start;
+    }
+
+    /** The row holding that place in the line. A place between two rows stays in the preferred row when it can. */
+    private int getRowAt(int line, int place, int preferredRow) {
+        List<String> texts = lineRows.get(line);
+        if (preferredRow < texts.size()) {
+            int start = getRowStart(line, preferredRow);
+            if (place >= start && place <= start + texts.get(preferredRow)
+                .length()) {
+                return preferredRow;
+            }
+        }
+        int end = 0;
+        for (int row = 0; row < texts.size(); row++) {
+            end += texts.get(row)
+                .length();
+            if (place <= end) {
+                return row;
+            }
+        }
+        return texts.size() - 1;
     }
 
     private static int getFirstRowOf(List<RowPlace> rows, int line) {

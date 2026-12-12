@@ -74,6 +74,13 @@ final class InfoTextField extends GuiTextField {
         dragging = false;
     }
 
+    /** Carries a drag and the last click over from the box this one replaces, like when the editor rebuilds. */
+    void takeMouseState(InfoTextField replaced) {
+        dragging = replaced.dragging;
+        lastClickTime = replaced.lastClickTime;
+        lastClickIndex = replaced.lastClickIndex;
+    }
+
     private boolean isInside(int mouseX, int mouseY) {
         return mouseX >= xPosition && mouseX < xPosition + width && mouseY >= yPosition && mouseY < yPosition + height;
     }
