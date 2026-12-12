@@ -6,16 +6,19 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.function.Function;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.GuiPlayerInfo;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -38,6 +41,8 @@ final class VanillaInfoTags {
     private static final long SLIME_SEED = 987234911L;
     private static final int SLIME_CHANCE = 10;
     private static final float SNOW_TEMPERATURE = 0.15F;
+    private static final int FULL_AIR = 300;
+    private static final int AIR_BUBBLES = 10;
     private static final DateTimeFormatter REAL_TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private VanillaInfoTags() {}
@@ -77,8 +82,6 @@ final class VanillaInfoTags {
                 .toLowerCase(Locale.ROOT));
         player("light", "world", 5, player -> getLightAtFeet(player, EnumSkyBlock.Block));
         player("sky_light", "world", 5, player -> getLightAtFeet(player, EnumSkyBlock.Sky));
-        player("look_light", "world", 5, player -> getLookLight(player, EnumSkyBlock.Block));
-        player("look_sky_light", "world", 5, player -> getLookLight(player, EnumSkyBlock.Sky));
         player(
             "weather",
             "world",
@@ -94,6 +97,15 @@ final class VanillaInfoTags {
         player("rainfall", "world", 10, player -> getBiome(player).rainfall);
         player("can_snow", "world", 10, VanillaInfoTags::canSnow);
         player("slime_chunk", "world", 20, VanillaInfoTags::isSlimeChunk);
+
+        player("look_block", "look", 2, player -> {
+            ItemStack block = getLookedBlock(player);
+            return block != null ? block.getDisplayName() : "";
+        });
+        player("look_block_id", "look", 2, player -> getItemId(getLookedBlock(player)));
+        player("look_distance", "look", 2, VanillaInfoTags::getLookDistance);
+        player("look_light", "look", 5, player -> getLookLight(player, EnumSkyBlock.Block));
+        player("look_sky_light", "look", 5, player -> getLookLight(player, EnumSkyBlock.Sky));
 
         player("day", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY);
         player("day_time", "time", 1, player -> player.worldObj.getWorldTime() % TICKS_PER_DAY);
@@ -123,9 +135,12 @@ final class VanillaInfoTags {
             2,
             player -> player.getFoodStats()
                 .getSaturationLevel());
+        player("absorption", "player", 2, EntityLivingBase::getAbsorptionAmount);
+        player("air", "player", 2, VanillaInfoTags::getAirBubbles);
         player("armor", "player", 5, EntityPlayer::getTotalArmorValue);
         player("xp_level", "player", 5, player -> player.experienceLevel);
         player("xp_total", "player", 5, player -> player.experienceTotal);
+        player("xp_progress", "player", 5, player -> player.experience);
         player("gamemode", "player", 20, VanillaInfoTags::getGameMode);
         InfoTags.register("minecraft:fps", "player", 20, VanillaInfoTags::getFps);
         InfoTags.register(
@@ -136,11 +151,18 @@ final class VanillaInfoTags {
                 .getSession()
                 .getUsername());
 
+        player("sneaking", "movement", 1, EntityPlayer::isSneaking);
+        player("sprinting", "movement", 1, EntityPlayer::isSprinting);
+        player("flying", "movement", 1, player -> player.capabilities.isFlying);
+        player("on_ground", "movement", 1, player -> player.onGround);
+        player("in_water", "movement", 1, EntityPlayer::isInWater);
+        player("riding", "movement", 1, EntityPlayer::isRiding);
+
         player("held_name", "held", 2, player -> {
             ItemStack held = player.getHeldItem();
             return held != null ? held.getDisplayName() : "";
         });
-        player("held_id", "held", 2, VanillaInfoTags::getHeldId);
+        player("held_id", "held", 2, player -> getItemId(player.getHeldItem()));
         player("held_durability", "held", 2, player -> {
             ItemStack held = player.getHeldItem();
             return held != null && held.isItemStackDamageable() ? held.getMaxDamage() - held.getItemDamage() : null;
@@ -205,8 +227,8 @@ final class VanillaInfoTags {
      * at a block.
      */
     private static Object getLookLight(EntityClientPlayerMP player, EnumSkyBlock type) {
-        MovingObjectPosition look = Minecraft.getMinecraft().objectMouseOver;
-        if (look == null || look.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
+        MovingObjectPosition look = getLook();
+        if (look == null) {
             return null;
         }
         ForgeDirection side = ForgeDirection.getOrientation(look.sideHit);
@@ -217,18 +239,52 @@ final class VanillaInfoTags {
             look.blockZ + side.offsetZ);
     }
 
+    /** The block you look at, null while looking at air or an entity. */
+    private static MovingObjectPosition getLook() {
+        MovingObjectPosition look = Minecraft.getMinecraft().objectMouseOver;
+        return look != null && look.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK ? look : null;
+    }
+
+    /**
+     * The block you look at as the item middle click would give, so mod blocks get their real name. Null while not
+     * looking at a block, or when that block has no item.
+     */
+    private static ItemStack getLookedBlock(EntityClientPlayerMP player) {
+        MovingObjectPosition look = getLook();
+        if (look == null) {
+            return null;
+        }
+        Block block = player.worldObj.getBlock(look.blockX, look.blockY, look.blockZ);
+        try {
+            return block.getPickBlock(look, player.worldObj, look.blockX, look.blockY, look.blockZ, player);
+        } catch (RuntimeException e) {
+            // Some mods' blocks throw here, they still get a plain name
+            Item item = Item.getItemFromBlock(block);
+            return item != null ? new ItemStack(item) : null;
+        }
+    }
+
+    /** From your eyes to the spot you look at, null while not looking at a block. */
+    private static Object getLookDistance(EntityClientPlayerMP player) {
+        MovingObjectPosition look = getLook();
+        if (look == null) {
+            return null;
+        }
+        return look.hitVec
+            .distanceTo(Vec3.createVectorHelper(player.posX, player.posY + player.getEyeHeight(), player.posZ));
+    }
+
     /**
      * Written like an icon wants it, like minecraft:wool:14. The meta is only added for items with variants, since for
-     * tools it is their damage.
+     * tools it is their damage. Empty without an item.
      */
-    private static String getHeldId(EntityClientPlayerMP player) {
-        ItemStack held = player.getHeldItem();
-        if (held == null) {
+    private static String getItemId(ItemStack stack) {
+        if (stack == null || stack.getItem() == null) {
             return "";
         }
         String id = GameData.getItemRegistry()
-            .getNameForObject(held.getItem());
-        return held.getHasSubtypes() ? id + ":" + held.getItemDamage() : id;
+            .getNameForObject(stack.getItem());
+        return stack.getHasSubtypes() ? id + ":" + stack.getItemDamage() : id;
     }
 
     /**
@@ -256,6 +312,11 @@ final class VanillaInfoTags {
         double y = player.posY - player.prevPosY;
         double z = player.posZ - player.prevPosZ;
         return Math.sqrt(x * x + y * y + z * z) * TICKS_PER_SECOND;
+    }
+
+    /** Counted like Minecraft's own air bar: 10 when full. */
+    private static int getAirBubbles(EntityClientPlayerMP player) {
+        return Math.max(0, MathHelper.ceiling_double_int((player.getAir() - 2) * AIR_BUBBLES / (double) FULL_AIR));
     }
 
     /** Minecraft keeps the game mode private, but each mode sets what the player can do. */
