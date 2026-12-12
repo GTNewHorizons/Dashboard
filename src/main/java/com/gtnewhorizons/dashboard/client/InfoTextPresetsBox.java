@@ -106,8 +106,8 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
     }
 
     @Override
-    int getGapAbove(int row) {
-        return PRESETS[row].isHeading() ? GROUP_GAP : 0;
+    boolean isHeading(int row) {
+        return PRESETS[row].isHeading();
     }
 
     @Override

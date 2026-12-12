@@ -110,8 +110,8 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     }
 
     @Override
-    int getGapAbove(int index) {
-        return rows.get(index).heading != null ? GROUP_GAP : 0;
+    boolean isHeading(int index) {
+        return rows.get(index).heading != null;
     }
 
     @Override

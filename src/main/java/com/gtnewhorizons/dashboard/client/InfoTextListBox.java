@@ -24,7 +24,8 @@ abstract class InfoTextListBox<T> {
 
     static final int PADDING = 4;
     static final int ROW_HEIGHT = 12;
-    static final int GROUP_GAP = 4;
+    private static final int GROUP_GAP = 4;
+    private static final int ITEM_ROW_GAP = 2;
 
     final FontRenderer font;
     HudBounds bounds = new HudBounds(0, 0, 0, 0);
@@ -53,9 +54,14 @@ abstract class InfoTextListBox<T> {
         return null;
     }
 
-    /** Space above the row, like before a group's heading. Left out above the top shown row. */
-    int getGapAbove(int row) {
-        return 0;
+    abstract boolean isHeading(int row);
+
+    /** Space between rows. Left out above the top shown row. */
+    private int getGapAbove(int row) {
+        if (isHeading(row)) {
+            return GROUP_GAP;
+        }
+        return row > 0 && !isHeading(row - 1) ? ITEM_ROW_GAP : 0;
     }
 
     void place(int x, int y, int width, int height) {
