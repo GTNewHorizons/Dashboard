@@ -38,7 +38,6 @@ dashboard.editor.customize_tooltip.bars=Bars: themes, fill direction and numbers
 dashboard.editor.customize_tooltip.sections=Also the crosshair, status effects, screen overlays, hotbar and held items
 dashboard.editor.button.elements=Elements
 dashboard.editor.elements_tooltip=A list of the elements, to find hidden, small or covered ones
-dashboard.editor.elements_search.hint=Search...
 dashboard.editor.elements_tooltip.hover=§6Hover§7 over a row to light up its element
 dashboard.editor.elements_tooltip.grab=§6Left-click§7 a row to pick its element up, click again to drop it
 dashboard.editor.elements_tooltip.toggle=§6Right-click§7 a row to show or hide its element
@@ -58,6 +57,9 @@ dashboard.editor.button.labels.off=Labels: OFF
 dashboard.editor.button.positions=Position
 dashboard.editor.button.positions.on=Position: ON
 dashboard.editor.button.positions.off=Position: OFF
+
+dashboard.search.hint=Search...
+dashboard.search.none=No matches
 
 ## Help tooltip
 dashboard.editor.help_tooltip.title=Controls

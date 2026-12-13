@@ -36,8 +36,6 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
         { "upside_down", "upside_down", "v", "angelica_style" },
         { "shadow #FF0000", "shadow_color", "u", "angelica_style" } };
 
-    // TODO: Searchbox
-
     private final List<Row> rows = new ArrayList<>();
 
     /** onPick gets the clicked tag, like "{x}", or format, like "|round". */
@@ -84,13 +82,19 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
             formats.add(new TagEntry("|" + format, "dashboard.info_text.format." + format.split("=")[0]));
         }
         groups.put("formats", formats);
+        String query = getQuery();
         int left = bounds.x + PADDING;
         for (Map.Entry<String, List<TagEntry>> group : groups.entrySet()) {
-            rows.add(new Row(translate("group." + group.getKey())));
+            String heading = translate("group." + group.getKey());
+            List<TagEntry> shown = getMatches(group.getValue(), heading, query);
+            if (shown.isEmpty()) {
+                continue;
+            }
+            rows.add(new Row(heading));
             Row row = new Row(null);
             int entryX = left;
             TagEntry previous = null;
-            for (TagEntry entry : group.getValue()) {
+            for (TagEntry entry : shown) {
                 boolean newKind = previous != null && !Objects.equals(entry.kind, previous.kind);
                 previous = entry;
                 entry.width = font.getStringWidth(entry.text) + ENTRY_PADDING * 2;
@@ -106,6 +110,20 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
             }
             rows.add(row);
         }
+    }
+
+    /** The whole group when its heading matches, otherwise the entries whose text or tooltip does. */
+    private static List<TagEntry> getMatches(List<TagEntry> entries, String heading, String query) {
+        if (query.isEmpty() || matches(heading, query)) {
+            return entries;
+        }
+        List<TagEntry> shown = new ArrayList<>();
+        for (TagEntry entry : entries) {
+            if (matches(entry.text, query) || matches(StatCollector.translateToLocal(entry.tooltipKey), query)) {
+                shown.add(entry);
+            }
+        }
+        return shown;
     }
 
     @Override

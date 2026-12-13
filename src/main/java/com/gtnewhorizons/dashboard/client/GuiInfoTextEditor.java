@@ -622,6 +622,15 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
             return;
         }
+        InfoTextListBox<?> box = getOpenBox();
+        if (box != null && box.isSearching()) {
+            if (keyCode == Keyboard.KEY_ESCAPE) {
+                box.stopSearching();
+            } else {
+                box.keyTyped(typedChar, keyCode);
+            }
+            return;
+        }
         if (keyCode == Keyboard.KEY_ESCAPE) {
             close();
             return;
@@ -701,6 +710,10 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         for (RowField field : rowFields) {
             field.box.updateCursorCounter();
+        }
+        InfoTextListBox<?> box = getOpenBox();
+        if (box != null) {
+            box.updateCursor();
         }
     }
 

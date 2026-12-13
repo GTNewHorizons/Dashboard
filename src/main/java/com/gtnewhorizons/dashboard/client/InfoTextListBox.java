@@ -2,10 +2,12 @@ package com.gtnewhorizons.dashboard.client;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.util.StatCollector;
 
 import com.gtnewhorizons.dashboard.api.HudBounds;
@@ -27,20 +29,65 @@ abstract class InfoTextListBox<T> {
     private static final int GROUP_GAP = 4;
     private static final int ITEM_ROW_GAP = 2;
     private static final int KIND_GAP = 5;
+    private static final int SEARCH_HEIGHT = 14;
+    private static final int SEARCH_GAP = 3;
+    private static final int MAX_SEARCH_LENGTH = 50;
 
     final FontRenderer font;
     HudBounds bounds = new HudBounds(0, 0, 0, 0);
     private final Consumer<String> onPick;
     private final Scrollbar scrollbar = new Scrollbar();
+    private final GuiTextField search;
 
     /** onPick gets the clicked item's text. */
     InfoTextListBox(FontRenderer font, Consumer<String> onPick) {
         this.font = font;
         this.onPick = onPick;
+        search = new GuiTextField(font, 0, 0, 0, SEARCH_HEIGHT);
+        search.setMaxStringLength(MAX_SEARCH_LENGTH);
     }
 
-    /** Called when placed, since rows can depend on the width. */
+    /** Called when placed or searched, since rows can depend on the width. Leaves out what does not match. */
     abstract void buildRows();
+
+    /** The search in lower case, empty to show everything. */
+    String getQuery() {
+        return search.getText()
+            .trim()
+            .toLowerCase(Locale.ROOT);
+    }
+
+    /** Ignoring case. Query is from {@link #getQuery()}. */
+    static boolean matches(String text, String query) {
+        return text != null && text.toLowerCase(Locale.ROOT)
+            .contains(query);
+    }
+
+    /** After the search box was clicked. Keys go to it then, not to the lines. */
+    boolean isSearching() {
+        return search.isFocused();
+    }
+
+    void stopSearching() {
+        search.setFocused(false);
+    }
+
+    void keyTyped(char typedChar, int keyCode) {
+        if (search.textboxKeyTyped(typedChar, keyCode)) {
+            showSearch();
+        }
+    }
+
+    /** Call every tick, so the typing cursor blinks. */
+    void updateCursor() {
+        search.updateCursorCounter();
+    }
+
+    /** From the top, where the first matches are. */
+    private void showSearch() {
+        scrollbar.scrollTo(0);
+        place(bounds.x, bounds.y, bounds.width, bounds.height);
+    }
 
     abstract int getRowCount();
 
@@ -73,10 +120,24 @@ abstract class InfoTextListBox<T> {
         return startsKind(row) ? KIND_GAP : ITEM_ROW_GAP;
     }
 
+    /** The search box across the top, the rows and their scrollbar below it. */
     void place(int x, int y, int width, int height) {
         bounds = new HudBounds(x, y, width, height);
+        search.xPosition = x + PADDING;
+        search.yPosition = y + PADDING;
+        search.width = width - PADDING * 2;
         buildRows();
-        scrollbar.place(x + width - Scrollbar.WIDTH, y, height, getRowCount(), countLastRowsThatFit());
+        int scrollbarTop = getRowsTop() + PADDING;
+        scrollbar.place(
+            x + width - Scrollbar.WIDTH,
+            scrollbarTop,
+            bounds.getBottom() - scrollbarTop,
+            getRowCount(),
+            countLastRowsThatFit());
+    }
+
+    private int getRowsTop() {
+        return bounds.y + PADDING + SEARCH_HEIGHT + SEARCH_GAP;
     }
 
     /** So scrolled to the bottom, the last row still fits whole. */
@@ -85,7 +146,7 @@ abstract class InfoTextListBox<T> {
         int count = 0;
         for (int row = getRowCount() - 1; row >= 0; row--) {
             int needed = ROW_HEIGHT + (count > 0 ? getGapAbove(row + 1) : 0);
-            if (used + needed > getRowsBottom() - bounds.y - PADDING) {
+            if (used + needed > getRowsBottom() - getRowsTop()) {
                 break;
             }
             used += needed;
@@ -99,7 +160,7 @@ abstract class InfoTextListBox<T> {
         int first = scrollbar.getFirst();
         int[] tops = new int[Math.max(0, getRowCount() - first)];
         int shown = 0;
-        int y = bounds.y + PADDING;
+        int y = getRowsTop();
         for (int row = first; row < getRowCount(); row++) {
             if (row > first) {
                 y += getGapAbove(row);
@@ -132,6 +193,15 @@ abstract class InfoTextListBox<T> {
 
     void draw(int mouseX, int mouseY) {
         scrollbar.updateDrag(mouseY);
+        GuiHelpers.drawSearchBox(font, search);
+        if (getRowCount() == 0) {
+            font.drawStringWithShadow(
+                StatCollector.translateToLocal("dashboard.search.none"),
+                bounds.x + PADDING,
+                getRowsTop() + 2,
+                ColorUtils.textState.getColor());
+            return;
+        }
         GuiHelpers.startClip(bounds.x, bounds.y, bounds.width, bounds.height);
         T hovered = getHoveredItem(mouseX, mouseY);
         int[] tops = getShownRowTops();
@@ -142,12 +212,24 @@ abstract class InfoTextListBox<T> {
         scrollbar.draw(mouseX, mouseY);
     }
 
-    /** True if the click was inside the box. */
+    /**
+     * True if the click was inside the box. Clicking the search box starts typing, right-clicking it also empties it.
+     * Clicking anywhere else stops typing.
+     */
     boolean click(int mouseX, int mouseY, int mouseButton) {
+        boolean overSearch = new HudBounds(search.xPosition, search.yPosition, search.width, search.height)
+            .contains(mouseX, mouseY);
+        if (mouseButton == 1 && overSearch
+            && !search.getText()
+                .isEmpty()) {
+            search.setText("");
+            showSearch();
+        }
+        search.mouseClicked(mouseX, mouseY, mouseButton);
         if (!contains(mouseX, mouseY)) {
             return false;
         }
-        if (mouseButton != 0) {
+        if (mouseButton != 0 || overSearch) {
             return true;
         }
         if (scrollbar.contains(mouseX, mouseY)) {

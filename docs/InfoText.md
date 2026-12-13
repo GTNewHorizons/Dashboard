@@ -38,6 +38,8 @@ The top half lists the lines of the picked block, one text box per line. The bot
   you are typing, **Shift + click** to copy it.
 - **Preset Lines**: ready-made lines. **Click** one to add it below the line you are typing in, **Shift + click** to
   copy it.
+- **Search**: the box at the top of Tags and Preset Lines. Type to find tags by their name, what they do or their
+  group, and preset lines by their text or group. **Right-click** it to empty it, **Esc** stops typing in it.
 - **Color buttons**: the colored squares next to the Tags button add a color, and **B**, **I**, **U** and **R** add
   bold, italic, underline and reset. **Shift + click** copies them.
 - **Expanded view**: lays out lines with ifs like code, each `{if}`, `{else_if}`, `{else}` and `{end_if}` on its own

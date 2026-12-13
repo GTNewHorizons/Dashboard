@@ -9,6 +9,7 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
@@ -83,6 +84,18 @@ final class GuiHelpers {
             return text;
         }
         return font.trimStringToWidth(text, maxWidth - font.getStringWidth(ELLIPSIS)) + ELLIPSIS;
+    }
+
+    static void drawSearchBox(FontRenderer font, GuiTextField search) {
+        search.drawTextBox();
+        if (!search.isFocused() && search.getText()
+            .isEmpty()) {
+            font.drawStringWithShadow(
+                StatCollector.translateToLocal("dashboard.search.hint"),
+                search.xPosition + 4,
+                search.yPosition + (search.height - font.FONT_HEIGHT) / 2 + 1,
+                ColorUtils.textState.getColor());
+        }
     }
 
     static List<String> getTooltip(String langKey) {

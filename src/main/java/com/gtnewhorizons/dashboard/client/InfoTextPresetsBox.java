@@ -1,6 +1,6 @@
 package com.gtnewhorizons.dashboard.client;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
@@ -16,14 +16,13 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /** The Info Text editor's ready-made lines, in groups, one per row, to click into the block. */
 @SideOnly(Side.CLIENT)
-final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset> {
+final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Row> {
 
     private static final int TEXT_PADDING = 3;
     /** The half size icon plus a gap. */
     private static final int ICON_WIDTH = 10;
 
     // A group's heading, then its lines: the icon, then the text after it
-    // TODO: Searchbox
     private static final Preset[] PRESETS = {
         // spotless:off
         Preset.heading("position"),
@@ -109,72 +108,97 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Preset
             Preset.line("ender_eye", "View distance: {view_distance} chunks") };
         // spotless:on
 
-    private final String[] shownTexts = new String[PRESETS.length];
-    /** Looked up once per build. Null for headings and empty slots. */
-    private final InfoTextIcon[] icons = new InfoTextIcon[PRESETS.length];
+    private final List<Row> rows = new ArrayList<>();
 
     /** onPick gets the clicked line. */
     InfoTextPresetsBox(FontRenderer font, Consumer<String> onPick) {
         super(font, onPick);
     }
 
+    /** Each group whose heading matches the search, or only its lines that do. Groups without any are left out. */
     @Override
     void buildRows() {
+        rows.clear();
+        String query = getQuery();
         int textWidth = getRowsRight() - bounds.x - PADDING - TEXT_PADDING * 2 - ICON_WIDTH;
-        for (int row = 0; row < PRESETS.length; row++) {
-            Preset preset = PRESETS[row];
-            shownTexts[row] = preset.isHeading() ? translate("group." + preset.group)
-                : GuiHelpers.fitToWidth(font, preset.text, textWidth);
-            icons[row] = preset.isHeading() ? null : InfoText.findIcon(preset.icon);
+        Row heading = null;
+        boolean headingMatches = false;
+        for (Preset preset : PRESETS) {
+            if (preset.isHeading()) {
+                heading = new Row(preset, translate("group." + preset.group), null);
+                headingMatches = query.isEmpty() || matches(heading.text, query);
+                continue;
+            }
+            if (!headingMatches && !matches(preset.line, query)) {
+                continue;
+            }
+            if (heading != null) {
+                rows.add(heading);
+                heading = null;
+            }
+            rows.add(
+                new Row(preset, GuiHelpers.fitToWidth(font, preset.text, textWidth), InfoText.findIcon(preset.icon)));
         }
     }
 
     @Override
     int getRowCount() {
-        return PRESETS.length;
+        return rows.size();
     }
 
     @Override
-    void drawRow(int row, int rowY, Preset hovered) {
-        Preset preset = PRESETS[row];
-        if (preset.isHeading()) {
-            drawHeading(shownTexts[row], rowY);
+    void drawRow(int index, int rowY, Row hovered) {
+        Row row = rows.get(index);
+        if (row.preset.isHeading()) {
+            drawHeading(row.text, rowY);
             return;
         }
         int left = bounds.x + PADDING;
         Gui.drawRect(left, rowY, getRowsRight(), rowY + ROW_HEIGHT - 1, ColorUtils.sectionHeader.getColor());
-        if (icons[row] != null) {
-            icons[row].draw(left + TEXT_PADDING, rowY + 1);
+        if (row.icon != null) {
+            row.icon.draw(left + TEXT_PADDING, rowY + 1);
         }
         font.drawStringWithShadow(
-            shownTexts[row],
+            row.text,
             left + TEXT_PADDING + ICON_WIDTH,
             rowY + 2,
-            (preset == hovered ? ColorUtils.buttonTextHovered : ColorUtils.buttonText).getColor());
+            (row == hovered ? ColorUtils.buttonTextHovered : ColorUtils.buttonText).getColor());
     }
 
     @Override
-    boolean isHeading(int row) {
-        return PRESETS[row].isHeading();
+    boolean isHeading(int index) {
+        return rows.get(index).preset.isHeading();
     }
 
     @Override
-    Preset getItemAt(int row, int mouseX) {
-        Preset preset = PRESETS[row];
-        return !preset.isHeading() && mouseX >= bounds.x + PADDING && mouseX < getRowsRight() ? preset : null;
+    Row getItemAt(int index, int mouseX) {
+        Row row = rows.get(index);
+        return !row.preset.isHeading() && mouseX >= bounds.x + PADDING && mouseX < getRowsRight() ? row : null;
     }
 
     @Override
-    String getText(Preset preset) {
-        return preset.line;
+    String getText(Row row) {
+        return row.preset.line;
     }
 
     /** The full line, only when its text had to be cut. */
     @Override
-    List<String> getTooltip(Preset preset) {
-        int row = Arrays.asList(PRESETS)
-            .indexOf(preset);
-        return shownTexts[row].equals(preset.text) ? null : Collections.singletonList(preset.line);
+    List<String> getTooltip(Row row) {
+        return row.text.equals(row.preset.text) ? null : Collections.singletonList(row.preset.line);
+    }
+
+    /** A shown heading or line, with its text cut to fit and its icon looked up once per build. */
+    static final class Row {
+
+        private final Preset preset;
+        private final String text;
+        private final InfoTextIcon icon;
+
+        private Row(Preset preset, String text, InfoTextIcon icon) {
+            this.preset = preset;
+            this.text = text;
+            this.icon = icon;
+        }
     }
 
     /** A group's heading, or a line to click. */
