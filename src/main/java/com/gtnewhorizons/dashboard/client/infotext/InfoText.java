@@ -104,7 +104,7 @@ public final class InfoText {
         for (String line : text.lines) {
             InfoTextLine.Shown shown = getRead(line).getShown(false);
             if (shown != null) {
-                width = Math.max(width, font.getStringWidth(shown.getText()));
+                width = Math.max(width, shown.getWidth(font));
                 shownLines++;
             }
         }
@@ -159,17 +159,15 @@ public final class InfoText {
             if (shown == null) {
                 continue;
             }
-            String line = shown.getText();
             int x = switch (text.alignment) {
-                case CENTER -> bounds.x + (bounds.width - font.getStringWidth(line)) / 2;
-                case RIGHT -> bounds.getRight() - font.getStringWidth(line);
+                case CENTER -> bounds.x + (bounds.width - shown.getWidth(font)) / 2;
+                case RIGHT -> bounds.getRight() - shown.getWidth(font);
                 default -> bounds.x;
             };
-            font.drawStringWithShadow(line, x, y, 0xFFFFFF);
+            font.drawStringWithShadow(shown.getText(), x, y, 0xFFFFFF);
             for (int i = 0; i < shown.getIconCount(); i++) {
-                int iconX = x + font.getStringWidth(line.substring(0, shown.getIconPlace(i)));
                 shown.getIcon(i)
-                    .draw(iconX, y);
+                    .draw(x + shown.getIconX(i, font), y);
             }
             y += LINE_HEIGHT;
         }

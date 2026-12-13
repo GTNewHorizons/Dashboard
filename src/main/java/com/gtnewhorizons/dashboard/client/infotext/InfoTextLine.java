@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -36,6 +37,10 @@ final class InfoTextLine {
     private final List<InfoTextMistake> mistakes;
     /** Lines with an if are hidden while it leaves them empty. Lines typed empty stay, as spacers. */
     private final boolean hasIf;
+    private Shown kept;
+    private int keptTick;
+    private boolean keptMarked;
+    private boolean isKept;
 
     private InfoTextLine(List<Piece> pieces, List<InfoTextMistake> mistakes, boolean hasIf) {
         this.pieces = pieces;
@@ -318,9 +323,17 @@ final class InfoTextLine {
      * The line as it is drawn right now, or null while an if leaves it empty. Marking makes the {?} of mistakes red.
      */
     Shown getShown(boolean markMistakes) {
+        int tick = InfoTags.getTick();
+        if (isKept && keptTick == tick && keptMarked == markMistakes) {
+            return kept;
+        }
         Shown out = new Shown();
-        appendAll(pieces, out, InfoTags.getTick(), markMistakes);
-        return hasIf && out.icons.isEmpty() && !hasVisibleText(out.text) ? null : out;
+        appendAll(pieces, out, tick, markMistakes);
+        kept = hasIf && out.icons.isEmpty() && !hasVisibleText(out.text) ? null : out;
+        keptTick = tick;
+        keptMarked = markMistakes;
+        isKept = true;
+        return kept;
     }
 
     /** Anything but § codes. Minecraft's own check misses Angelica's codes, like the six digits of a hex color. */
@@ -352,6 +365,9 @@ final class InfoTextLine {
         private final List<InfoTextIcon> icons = new ArrayList<>(0);
         private final List<Integer> iconPlaces = new ArrayList<>(0);
         private final StringBuilder formatting = new StringBuilder();
+        private String finished;
+        private int width = -1;
+        private int[] iconXs;
 
         /** Like Minecraft, a color also ends the styles before it. */
         private void addFormatting(InfoTextColors.Code added) {
@@ -381,7 +397,18 @@ final class InfoTextLine {
         }
 
         String getText() {
-            return text.toString();
+            if (finished == null) {
+                finished = text.toString();
+            }
+            return finished;
+        }
+
+        /** Measured once, since the same line is measured and drawn many times a tick. */
+        int getWidth(FontRenderer font) {
+            if (width < 0) {
+                width = font.getStringWidth(getText());
+            }
+            return width;
         }
 
         int getIconCount() {
@@ -392,8 +419,15 @@ final class InfoTextLine {
             return icons.get(index);
         }
 
-        int getIconPlace(int index) {
-            return iconPlaces.get(index);
+        /** From the line's left edge. */
+        int getIconX(int index, FontRenderer font) {
+            if (iconXs == null) {
+                iconXs = new int[icons.size()];
+                for (int i = 0; i < iconXs.length; i++) {
+                    iconXs[i] = font.getStringWidth(getText().substring(0, iconPlaces.get(i)));
+                }
+            }
+            return iconXs[index];
         }
     }
 

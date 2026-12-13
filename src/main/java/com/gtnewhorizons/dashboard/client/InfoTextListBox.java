@@ -38,6 +38,8 @@ abstract class InfoTextListBox<T> {
     private final Consumer<String> onPick;
     private final Scrollbar scrollbar = new Scrollbar();
     private final GuiTextField search;
+    private int[] keptRowTops;
+    private int keptFirst = -1;
 
     /** onPick gets the clicked item's text. */
     InfoTextListBox(FontRenderer font, Consumer<String> onPick) {
@@ -127,6 +129,7 @@ abstract class InfoTextListBox<T> {
         search.yPosition = y + PADDING;
         search.width = width - PADDING * 2;
         buildRows();
+        keptFirst = -1;
         int scrollbarTop = getRowsTop() + PADDING;
         scrollbar.place(
             x + width - Scrollbar.WIDTH,
@@ -155,9 +158,17 @@ abstract class InfoTextListBox<T> {
         return Math.max(1, count);
     }
 
-    /** The tops of the rows that fit, from the top shown row on. */
+    /** The tops of the rows that fit, from the top shown row on. Kept until scrolled or placed again. */
     private int[] getShownRowTops() {
         int first = scrollbar.getFirst();
+        if (first != keptFirst) {
+            keptRowTops = findShownRowTops(first);
+            keptFirst = first;
+        }
+        return keptRowTops;
+    }
+
+    private int[] findShownRowTops(int first) {
         int[] tops = new int[Math.max(0, getRowCount() - first)];
         int shown = 0;
         int y = getRowsTop();
