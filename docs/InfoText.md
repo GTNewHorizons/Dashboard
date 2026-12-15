@@ -191,16 +191,22 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 ### Position
 
-| Tag                           | Value                                                  |
-|-------------------------------|--------------------------------------------------------|
-| `x` `y` `z`                   | Your position, in whole blocks (`y` is the height)     |
-| `exact_x` `exact_y` `exact_z` | Your exact position, like 12.37                        |
-| `chunk_x` `chunk_z`           | The chunk you are in                                   |
-| `in_chunk_x` `in_chunk_z`     | Where you are inside your chunk, 0 to 15               |
-| `facing`                      | The way you look: north, south, east or west           |
-| `yaw`                         | The way you look, -180 to 180 (0 is south, 90 is west) |
-| `pitch`                       | How far up or down you look, -90 (up) to 90 (down)     |
-| `speed`                       | How fast you move, in blocks per second                |
+| Tag                                | Value                                                           |
+|------------------------------------|-----------------------------------------------------------------|
+| `x` `y` `z`                        | Your position, in whole blocks (`y` is the height of your feet) |
+| `exact_x` `exact_y` `exact_z`      | Your exact position, like 12.37                                 |
+| `eye_y`                            | The exact height of your eyes, like 65.62                       |
+| `chunk_x` `chunk_z`                | The chunk you are in                                            |
+| `in_chunk_x` `in_chunk_z`          | Where you are inside your chunk, 0 to 15                        |
+| `facing`                           | The way you look: north, south, east or west                    |
+| `fine_facing`                      | The same in 8 directions, like north_west                       |
+| `facing_name` `fine_facing_name`   | The same to read, like North or North West                      |
+| `facing_short` `fine_facing_short` | The same in short, like N or NW                                 |
+| `yaw`                              | The way you look, -180 to 180 (0 is south, 90 is west)          |
+| `pitch`                            | How far up or down you look, -90 (up) to 90 (down)              |
+| `speed`                            | How fast you move, in blocks per second                         |
+| `horizontal_speed`                 | The same, leaving out falling and jumping                       |
+| `speed_x` `speed_y` `speed_z`      | How fast you move along one direction, in blocks per second     |
 
 ### World
 
