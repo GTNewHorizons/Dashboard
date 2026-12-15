@@ -3,21 +3,26 @@ package com.gtnewhorizons.dashboard.client;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
+import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.client.infotext.InfoText;
 import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextRows;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -34,6 +39,9 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int BUTTON_ALIGN = 3;
     private static final int BUTTON_ADD_LINE = 4;
     private static final int BUTTON_RENAME = 5;
+    private static final int BUTTON_VIEW = 6;
+    private static final int BUTTON_PREVIEW = 7;
+    private static final int BUTTON_SYNTAX = 8;
     /** Plus the panel's place in {@link Panel}. */
     private static final int BUTTON_PANEL = 50;
     /** Plus the block's place in the list. */
@@ -54,6 +62,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int PREVIEW_PADDING = 4;
     private static final int BOTTOM_HEIGHT = 30;
     private static final int BOTTOM_BUTTON_WIDTH = 100;
+    /** Per if a row sits inside, in the Expanded view. */
+    private static final int INDENT = 12;
     // Limits
     private static final int MAX_LENGTH = 1000;
     private static final int MAX_NAME_LENGTH = 32;
@@ -61,8 +71,15 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int MAX_BLOCKS = 20;
     private static final Panel[] PANELS = Panel.values();
 
+    private static boolean expandedView;
+    private static boolean previewShown = true;
+    private static boolean syntaxHighlight = true;
+
     private final GuiScreen parent;
-    private final List<GuiTextField> lineFields = new ArrayList<>();
+    private final List<RowField> rowFields = new ArrayList<>();
+    private final List<List<String>> lineRows = new ArrayList<>();
+    private final Map<String, InfoTextHistory> histories = new HashMap<>();
+    private boolean typedSinceSplit;
     private Map<String, InfoTextBlock> blocks;
     private List<String> blockIds = new ArrayList<>();
     private String selectedId;
@@ -73,11 +90,13 @@ public class GuiInfoTextEditor extends GuiScreen {
     private final Scrollbar blocksScrollbar = new Scrollbar();
     private final Scrollbar linesScrollbar = new Scrollbar();
     private int shownFirstBlock;
+    private int shownFirstRow;
     private int shownFirstLine;
     private boolean showSelectedBlock;
     private int rightX;
     private int rightWidth;
     private int separatorX;
+    private int viewSeparatorX;
     private int previewTop;
     private int previewLines;
     private int previewWidth;
@@ -85,6 +104,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     private Panel openPanel = Panel.TAGS;
     private InfoTextTagsBox tagsBox;
     private InfoTextPresetsBox presetsBox;
+    private InfoTextColorGrid colorGrid;
+    private boolean colorGridShown;
     private int focusLine = -1;
     private boolean rebuildNeeded;
 
@@ -95,11 +116,22 @@ public class GuiInfoTextEditor extends GuiScreen {
     @Override
     public void initGui() {
         Keyboard.enableRepeatEvents(true);
-        int keptLine = focusLine >= 0 ? focusLine : getFocusedLine();
+        RowField focused = getFocusedField();
+        int keptLine = focusLine >= 0 ? focusLine : focused != null ? focused.line : -1;
+        int keptRow = focusLine < 0 && focused != null ? focused.row : 0;
+        // Counted in the whole line, since its rows can be cut differently after the rebuild
+        int keptCursor = -1;
+        int keptSelection = -1;
+        if (focusLine < 0 && focused != null) {
+            int rowStart = getRowStart(focused.line, focused.row);
+            keptCursor = rowStart + focused.box.getCursorPosition();
+            keptSelection = rowStart + focused.box.getSelectionEnd();
+        }
         String typedName = nameField != null ? nameField.getText() : null;
         buttonList.clear();
-        lineFields.clear();
+        rowFields.clear();
         nameField = null;
+        colorGridShown = false;
         blocks = HudLayout.getInfoTextBlocks();
         if (selectedId == null || !blocks.containsKey(selectedId)) {
             selectedId = blocks.isEmpty() ? null
@@ -158,84 +190,200 @@ public class GuiInfoTextEditor extends GuiScreen {
         if (block == null) {
             renaming = false;
             linesScrollbar.place(0, 0, 0, 0, 0);
+            shownFirstRow = 0;
             shownFirstLine = 0;
             return;
         }
         int addLineX = rightX + rightWidth - SMALL_BUTTON;
         separatorX = addLineX - GAP - 1;
+        int syntaxX = separatorX - GAP - SMALL_BUTTON;
+        int viewX = syntaxX - 2 - SMALL_BUTTON;
+        int previewX = viewX - 2 - SMALL_BUTTON;
+        viewSeparatorX = previewX - GAP - 1;
         int alignWidth = ButtonFit.getWidth(
             ALIGN_WIDTH,
             Arrays.stream(InfoTextBlock.Alignment.values())
                 .map(GuiInfoTextEditor::getAlignLabel)
                 .toArray(String[]::new));
-        int alignX = separatorX - GAP - alignWidth;
-        int renameX = alignX - GAP - SMALL_BUTTON;
+        int alignX = viewSeparatorX - GAP - alignWidth;
+        int renameX = alignX - 2 - SMALL_BUTTON;
         int titleWidth = renameX - GAP - rightX;
         shownTitle = GuiHelpers.fitToWidth(fontRendererObj, getBlockName(selectedId), titleWidth);
         if (renaming) {
-            nameField = textField(
-                rightX,
-                TOP,
-                titleWidth,
+            nameField = withText(
+                new GuiTextField(fontRendererObj, rightX, TOP, titleWidth, GuiHelpers.BUTTON_HEIGHT),
                 typedName != null ? typedName : InfoText.getName(selectedId, block));
             nameField.setMaxStringLength(MAX_NAME_LENGTH);
             nameField.setFocused(true);
         }
         addIconButton(BUTTON_RENAME, renameX, TOP, Icons.RENAME);
+        addToggle(BUTTON_PREVIEW, previewX, Icons.PREVIEW_VIEW, previewShown);
+        addToggle(BUTTON_VIEW, viewX, Icons.EXPANDED_VIEW, expandedView);
+        addToggle(BUTTON_SYNTAX, syntaxX, Icons.SYNTAX_VIEW, syntaxHighlight);
         addButton(BUTTON_ALIGN, alignX, TOP, alignWidth, getAlignLabel(block.alignment));
         addIconButton(BUTTON_ADD_LINE, addLineX, TOP, Icons.ADD_LINE).enabled = canAddLine(block);
 
         // The editing half on top. Below, the preview, sharing the width with the open panel. The preview starts at
         // the same line, so one scrollbar moves both
-        int middle = TOP + (height - BOTTOM_HEIGHT - TOP) / 2;
+        int linesBottom = previewShown ? TOP + (height - BOTTOM_HEIGHT - TOP) / 2 : height - BOTTOM_HEIGHT;
         int linesTop = TOP + ROW_HEIGHT + GAP;
-        int roomForRows = middle - linesTop + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
-        int visibleRows = Math.min(block.lines.size(), Math.max(1, roomForRows / ROW_HEIGHT));
-        int panelRowY = middle + GAP;
-        addPanelTabs(panelRowY);
-        previewTop = panelRowY + ROW_HEIGHT;
-        previewWidth = openPanel == null ? rightWidth : (rightWidth - GAP) / 2;
+        int roomForRows = linesBottom - linesTop + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
+        List<RowPlace> rows = splitLines(block);
+        int visibleRows = Math.min(rows.size(), Math.max(1, roomForRows / ROW_HEIGHT));
         if (tagsBox == null) {
             tagsBox = new InfoTextTagsBox(fontRendererObj, this::insertTag);
             presetsBox = new InfoTextPresetsBox(fontRendererObj, this::insertPreset);
+            colorGrid = new InfoTextColorGrid(this::insertTag);
         }
-        InfoTextListBox<?> box = getOpenBox();
-        if (box != null) {
-            int panelX = getPanelX();
-            box.place(panelX, previewTop, rightX + rightWidth - panelX, height - BOTTOM_HEIGHT - previewTop);
+        if (previewShown) {
+            int panelRowY = linesBottom + GAP;
+            int gridX = addPanelTabs(panelRowY) - GAP - InfoTextColorGrid.WIDTH;
+            colorGridShown = gridX >= rightX + fontRendererObj.getStringWidth(translate("preview")) + GAP;
+            colorGrid.place(gridX, panelRowY);
+            previewTop = panelRowY + ROW_HEIGHT;
+            previewWidth = openPanel == null ? rightWidth : (rightWidth - GAP) / 2;
+            InfoTextListBox<?> box = getOpenBox();
+            if (box != null) {
+                int panelX = getPanelX();
+                box.place(panelX, previewTop, rightX + rightWidth - panelX, height - BOTTOM_HEIGHT - previewTop);
+            }
+            int roomForPreview = height - BOTTOM_HEIGHT - previewTop - PREVIEW_PADDING * 2 + 1;
+            previewLines = Math.max(1, roomForPreview / InfoText.LINE_HEIGHT);
         }
-        int roomForPreview = height - BOTTOM_HEIGHT - previewTop - PREVIEW_PADDING * 2 + 1;
-        previewLines = Math.max(1, roomForPreview / InfoText.LINE_HEIGHT);
         linesScrollbar.place(
             rightX + rightWidth - Scrollbar.WIDTH,
             linesTop,
             visibleRows * ROW_HEIGHT - (ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT),
-            block.lines.size(),
+            rows.size(),
             visibleRows);
         if (focusLine >= 0) {
-            linesScrollbar.scrollTo(focusLine);
+            linesScrollbar.scrollTo(getFirstRowOf(rows, focusLine));
         }
-        shownFirstLine = linesScrollbar.getFirst();
+        shownFirstRow = linesScrollbar.getFirst();
+        shownFirstLine = rows.isEmpty() ? 0 : rows.get(shownFirstRow).line;
+        if (keptLine >= 0 && keptLine < lineRows.size()) {
+            keptRow = keptCursor >= 0 ? getRowAt(keptLine, keptCursor, keptRow)
+                : Math.min(
+                    keptRow,
+                    lineRows.get(keptLine)
+                        .size() - 1);
+        }
 
         int fieldWidth = rightWidth - (SMALL_BUTTON + 2) * 3 - (linesScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
         y = linesTop;
-        for (int line = shownFirstLine; line < shownFirstLine + visibleRows; line++) {
-            GuiTextField field = textField(rightX, y, fieldWidth, block.lines.get(line));
-            field.setFocused(line == keptLine);
-            lineFields.add(field);
-            int buttonX = rightX + fieldWidth + 2;
-            int lineId = BUTTON_LINE + line * 3;
-            addIconButton(lineId + LINE_UP, buttonX, y, Icons.ARROW_UP).enabled = line > 0;
-            addIconButton(lineId + LINE_DOWN, buttonX + SMALL_BUTTON + 2, y, Icons.ARROW_DOWN).enabled = line
-                < block.lines.size() - 1;
-            addIconButton(lineId + LINE_REMOVE, buttonX + (SMALL_BUTTON + 2) * 2, y, Icons.REMOVE);
+        for (int index = shownFirstRow; index < shownFirstRow + visibleRows; index++) {
+            RowPlace place = rows.get(index);
+            int indent = Math.min((place.indent + (place.row > 0 ? 1 : 0)) * INDENT, fieldWidth - SMALL_BUTTON);
+            HudBounds bounds = new HudBounds(
+                rightX + indent,
+                y,
+                Math.max(SMALL_BUTTON, fieldWidth - indent),
+                GuiHelpers.BUTTON_HEIGHT);
+            String rowText = lineRows.get(place.line)
+                .get(place.row);
+            InfoTextField rowBox = withText(
+                new InfoTextField(
+                    fontRendererObj,
+                    bounds.x,
+                    y,
+                    bounds.width,
+                    GuiHelpers.BUTTON_HEIGHT,
+                    syntaxHighlight),
+                rowText);
+            rowBox.setMaxStringLength(
+                MAX_LENGTH - block.lines.get(place.line)
+                    .length() + rowText.length());
+            if (place.line == keptLine && place.row == keptRow) {
+                rowBox.setFocused(true);
+                if (keptCursor >= 0) {
+                    int rowStart = getRowStart(place.line, place.row);
+                    int length = rowBox.getText()
+                        .length();
+                    rowBox.setCursorPosition(Math.max(0, Math.min(keptCursor - rowStart, length)));
+                    rowBox.setSelectionPos(Math.max(0, Math.min(keptSelection - rowStart, length)));
+                    rowBox.takeMouseState(focused.box);
+                }
+            }
+            rowFields.add(new RowField(rowBox, place.line, place.row, bounds));
+            // The line's buttons only on its first row
+            if (place.row == 0) {
+                int line = place.line;
+                int buttonX = rightX + fieldWidth + 2;
+                int lineId = BUTTON_LINE + line * 3;
+                addIconButton(lineId + LINE_UP, buttonX, y, Icons.ARROW_UP).enabled = line > 0;
+                addIconButton(lineId + LINE_DOWN, buttonX + SMALL_BUTTON + 2, y, Icons.ARROW_DOWN).enabled = line
+                    < block.lines.size() - 1;
+                addIconButton(lineId + LINE_REMOVE, buttonX + (SMALL_BUTTON + 2) * 2, y, Icons.REMOVE);
+            }
             y += ROW_HEIGHT;
         }
         focusLine = -1;
     }
 
-    /** Places the tabs right-aligned in a row, the open one greyed. */
-    private void addPanelTabs(int y) {
+    /** Fills {@link #lineRows} from the lines, and gives every row in order. */
+    private List<RowPlace> splitLines(InfoTextBlock block) {
+        lineRows.clear();
+        typedSinceSplit = false;
+        List<RowPlace> rows = new ArrayList<>();
+        for (int line = 0; line < block.lines.size(); line++) {
+            String text = block.lines.get(line);
+            List<String> texts = new ArrayList<>();
+            if (expandedView) {
+                for (InfoTextRows.Row row : InfoTextRows.split(text)) {
+                    rows.add(new RowPlace(line, texts.size(), row.indent));
+                    texts.add(row.text);
+                }
+            } else {
+                rows.add(new RowPlace(line, 0, 0));
+                texts.add(text);
+            }
+            lineRows.add(texts);
+        }
+        return rows;
+    }
+
+    /** Where the row starts in its whole line. */
+    private int getRowStart(int line, int row) {
+        int start = 0;
+        for (String text : lineRows.get(line)
+            .subList(0, row)) {
+            start += text.length();
+        }
+        return start;
+    }
+
+    /** The row holding that place in the line. A place between two rows stays in the preferred row when it can. */
+    private int getRowAt(int line, int place, int preferredRow) {
+        List<String> texts = lineRows.get(line);
+        if (preferredRow < texts.size()) {
+            int start = getRowStart(line, preferredRow);
+            if (place >= start && place <= start + texts.get(preferredRow)
+                .length()) {
+                return preferredRow;
+            }
+        }
+        int end = 0;
+        for (int row = 0; row < texts.size(); row++) {
+            end += texts.get(row)
+                .length();
+            if (place <= end) {
+                return row;
+            }
+        }
+        return texts.size() - 1;
+    }
+
+    private static int getFirstRowOf(List<RowPlace> rows, int line) {
+        for (int index = 0; index < rows.size(); index++) {
+            if (rows.get(index).line == line) {
+                return index;
+            }
+        }
+        return 0;
+    }
+
+    /** Places the tabs right-aligned in a row, the open one greyed. Gives the left edge of the first tab. */
+    private int addPanelTabs(int y) {
         int x = rightX + rightWidth;
         for (int i = PANELS.length - 1; i >= 0; i--) {
             String label = PANELS[i].getLabel();
@@ -248,16 +396,39 @@ public class GuiInfoTextEditor extends GuiScreen {
             buttonList.add(tab);
             x -= 2;
         }
+        return x + 2;
+    }
+
+    /** Null while no row is being typed in. */
+    private RowField getFocusedField() {
+        for (RowField field : rowFields) {
+            if (field.box.isFocused()) {
+                return field;
+            }
+        }
+        return null;
     }
 
     private int getFocusedLine() {
-        for (int i = 0; i < lineFields.size(); i++) {
-            if (lineFields.get(i)
-                .isFocused()) {
-                return shownFirstLine + i;
-            }
+        RowField focused = getFocusedField();
+        return focused != null ? focused.line : -1;
+    }
+
+    /**
+     * Saves the row's text into its line, which joins all of the line's rows again. Only when the text changed, and
+     * then first lets the history remember the line as it was.
+     */
+    private void saveRow(InfoTextBlock block, RowField field, Consumer<InfoTextHistory> remember) {
+        List<String> texts = lineRows.get(field.line);
+        texts.set(field.row, field.box.getText());
+        String joined = InfoTextRows.join(texts);
+        if (joined.equals(block.lines.get(field.line))) {
+            return;
         }
-        return -1;
+        remember.accept(getHistory());
+        block.lines.set(field.line, joined);
+        typedSinceSplit = true;
+        HudLayout.markChanged();
     }
 
     private IconButton addIconButton(int id, int x, int y, int icon) {
@@ -267,6 +438,10 @@ public class GuiInfoTextEditor extends GuiScreen {
         return button;
     }
 
+    private void addToggle(int id, int x, int icon, boolean on) {
+        buttonList.add(new IconToggleButton(id, x, TOP, SMALL_BUTTON, icon, on));
+    }
+
     private GuiButton addButton(int id, int x, int y, int buttonWidth, String label) {
         GuiButton button = GuiHelpers.button(id, x, buttonWidth, label);
         button.yPosition = y;
@@ -274,8 +449,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         return button;
     }
 
-    private GuiTextField textField(int x, int y, int fieldWidth, String text) {
-        GuiTextField field = new GuiTextField(fontRendererObj, x, y, fieldWidth, GuiHelpers.BUTTON_HEIGHT);
+    private static <T extends GuiTextField> T withText(T field, String text) {
         field.setMaxStringLength(MAX_LENGTH);
         field.setText(text);
         return field;
@@ -316,6 +490,12 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         if (button.id == BUTTON_RENAME) {
             renaming = !wasRenaming;
+        } else if (button.id == BUTTON_VIEW) {
+            expandedView = !expandedView;
+        } else if (button.id == BUTTON_PREVIEW) {
+            previewShown = !previewShown;
+        } else if (button.id == BUTTON_SYNTAX) {
+            syntaxHighlight = !syntaxHighlight;
         } else if (getPanel(button) != null) {
             Panel clicked = getPanel(button);
             openPanel = clicked == openPanel ? null : clicked;
@@ -329,10 +509,13 @@ public class GuiInfoTextEditor extends GuiScreen {
                 selectedId.substring(InfoText.ID_PREFIX.length()));
             linesScrollbar.scrollToTop();
         } else if (button.id == BUTTON_REMOVE_BLOCK && selectedId != null) {
+            // A later block can get the same id
+            histories.remove(selectedId);
             HudLayout.removeInfoTextBlock(selectedId);
             selectedId = null;
         } else if (button.id >= BUTTON_LINE && block != null) {
             int line = (button.id - BUTTON_LINE) / 3;
+            getHistory().beforeChange(block.lines, line);
             switch ((button.id - BUTTON_LINE) % 3) {
                 case LINE_UP -> Collections.swap(block.lines, line, line - 1);
                 case LINE_DOWN -> Collections.swap(block.lines, line, line + 1);
@@ -347,10 +530,8 @@ public class GuiInfoTextEditor extends GuiScreen {
             block.alignment = alignments[GuiHelpers
                 .wrap(block.alignment.ordinal() + GuiHelpers.getClickStep(), alignments.length)];
             HudLayout.markChanged();
-        } else if (button.id == BUTTON_ADD_LINE && block != null && canAddLine(block)) {
-            block.lines.add("");
-            focusLine = block.lines.size() - 1;
-            HudLayout.markChanged();
+        } else if (button.id == BUTTON_ADD_LINE && block != null) {
+            addLine(block, block.lines.size(), "");
         }
         // Rebuilt on the next frame, since the clicked button list is still being looped over
         rebuildNeeded = true;
@@ -373,7 +554,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     /** Before each click and key. */
     private void rebuildIfNeeded() {
         if (rebuildNeeded || blocksScrollbar.getFirst() != shownFirstBlock
-            || linesScrollbar.getFirst() != shownFirstLine) {
+            || linesScrollbar.getFirst() != shownFirstRow) {
             rebuildNeeded = false;
             initGui();
         }
@@ -383,7 +564,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         rebuildIfNeeded();
         InfoTextListBox<?> box = getOpenBox();
-        if (box != null && box.click(mouseX, mouseY, mouseButton)) {
+        if (box != null && box.click(mouseX, mouseY, mouseButton)
+            || colorGridShown && colorGrid.click(mouseX, mouseY, mouseButton)) {
             return;
         }
         if (mouseButton == 0) {
@@ -401,8 +583,33 @@ public class GuiInfoTextEditor extends GuiScreen {
                 finishRename(true);
             }
         }
-        for (GuiTextField field : lineFields) {
-            field.mouseClicked(mouseX, mouseY, mouseButton);
+        for (RowField field : rowFields) {
+            field.box.mouseClicked(mouseX, mouseY, mouseButton);
+        }
+        // Clicking away from a typed row cuts its line into rows again, as it now reads
+        if (expandedView && typedSinceSplit) {
+            rebuildNeeded = true;
+        }
+    }
+
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int mouseButton, long timeSinceClick) {
+        super.mouseClickMove(mouseX, mouseY, mouseButton, timeSinceClick);
+        if (mouseButton == 0) {
+            for (RowField field : rowFields) {
+                field.box.mouseDragged(mouseX);
+            }
+        }
+    }
+
+    /** When a mouse button is let go, with that button. */
+    @Override
+    protected void mouseMovedOrUp(int mouseX, int mouseY, int state) {
+        super.mouseMovedOrUp(mouseX, mouseY, state);
+        if (state == 0) {
+            for (RowField field : rowFields) {
+                field.box.mouseReleased();
+            }
         }
     }
 
@@ -419,6 +626,15 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
             return;
         }
+        InfoTextListBox<?> box = getOpenBox();
+        if (box != null && box.isSearching()) {
+            if (keyCode == Keyboard.KEY_ESCAPE) {
+                box.stopSearching();
+            } else {
+                box.keyTyped(typedChar, keyCode);
+            }
+            return;
+        }
         if (keyCode == Keyboard.KEY_ESCAPE) {
             close();
             return;
@@ -427,27 +643,39 @@ public class GuiInfoTextEditor extends GuiScreen {
         if (block == null) {
             return;
         }
-        for (int i = 0; i < lineFields.size(); i++) {
-            GuiTextField field = lineFields.get(i);
-            if (!field.isFocused()) {
-                continue;
-            }
-            int line = shownFirstLine + i;
-            // Enter starts a new line below, like in a text editor
-            if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
-                if (!canAddLine(block)) {
-                    return;
-                }
-                block.lines.add(line + 1, "");
-                focusLine = line + 1;
-                HudLayout.markChanged();
-                rebuildNeeded = true;
-            } else if (field.textboxKeyTyped(typedChar, keyCode)) {
-                block.lines.set(line, field.getText());
-                HudLayout.markChanged();
-            }
+        if (GuiScreen.isCtrlKeyDown() && (keyCode == Keyboard.KEY_Z || keyCode == Keyboard.KEY_Y)) {
+            undoOrRedo(block, keyCode == Keyboard.KEY_Y || GuiScreen.isShiftKeyDown());
             return;
         }
+        RowField field = getFocusedField();
+        if (field == null) {
+            return;
+        }
+        // Enter starts a new line below, like in a text editor
+        if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
+            addLine(block, field.line + 1, "");
+        } else if (field.box.textboxKeyTyped(typedChar, keyCode)) {
+            saveRow(block, field, history -> history.beforeTyping(block.lines, field.line, typedChar == ' '));
+        }
+    }
+
+    private InfoTextHistory getHistory() {
+        return histories.computeIfAbsent(selectedId, id -> new InfoTextHistory());
+    }
+
+    /** Puts the block's lines back as they were, and goes to the line that changed. */
+    private void undoOrRedo(InfoTextBlock block, boolean redo) {
+        InfoTextHistory history = getHistory();
+        int line = getFocusedLine();
+        InfoTextHistory.Step step = redo ? history.redo(block.lines, line) : history.undo(block.lines, line);
+        if (step == null) {
+            return;
+        }
+        block.lines.clear();
+        block.lines.addAll(step.lines);
+        focusLine = Math.min(step.line, block.lines.size() - 1);
+        HudLayout.markChanged();
+        rebuildNeeded = true;
     }
 
     /** Null when the button is not a panel tab. */
@@ -484,8 +712,12 @@ public class GuiInfoTextEditor extends GuiScreen {
         if (renaming && nameField != null) {
             nameField.updateCursorCounter();
         }
-        for (GuiTextField field : lineFields) {
-            field.updateCursorCounter();
+        for (RowField field : rowFields) {
+            field.box.updateCursorCounter();
+        }
+        InfoTextListBox<?> box = getOpenBox();
+        if (box != null) {
+            box.updateCursor();
         }
     }
 
@@ -518,24 +750,35 @@ public class GuiInfoTextEditor extends GuiScreen {
                     GuiHelpers.getTextY(fontRendererObj, TOP),
                     ColorUtils.text.getColor());
             }
-            Gui.drawRect(
-                separatorX,
-                TOP,
-                separatorX + 1,
-                TOP + GuiHelpers.BUTTON_HEIGHT,
-                ColorUtils.sectionHeader.getColor());
-            for (GuiTextField field : lineFields) {
-                field.drawTextBox();
+            for (int x : new int[] { viewSeparatorX, separatorX }) {
+                Gui.drawRect(x, TOP, x + 1, TOP + GuiHelpers.BUTTON_HEIGHT, ColorUtils.sectionHeader.getColor());
+            }
+            for (RowField field : rowFields) {
+                field.box.drawTextBox();
+                if (InfoText.hasMistakes(block.lines.get(field.line))) {
+                    GuiHudEditor.drawOutline(field.bounds, ColorUtils.mistakeBorder.getColor());
+                }
             }
             linesScrollbar.draw(mouseX, mouseY);
-            drawPreview(block);
-            drawPanel(mouseX, mouseY);
+            if (previewShown) {
+                drawPreview(block);
+                drawPanel(mouseX, mouseY);
+            }
+            if (colorGridShown) {
+                colorGrid.draw(fontRendererObj, mouseX, mouseY);
+            }
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = getButtonTooltip();
+        if (tooltip == null && block != null) {
+            tooltip = getMistakesTooltip(block, mouseX, mouseY);
+        }
         InfoTextListBox<?> box = getOpenBox();
         if (tooltip == null && box != null) {
             tooltip = box.getTooltip(mouseX, mouseY);
+        }
+        if (tooltip == null && colorGridShown) {
+            tooltip = colorGrid.getTooltip(mouseX, mouseY);
         }
         if (tooltip != null) {
             drawHoveringText(tooltip, mouseX, mouseY, fontRendererObj);
@@ -559,6 +802,15 @@ public class GuiInfoTextEditor extends GuiScreen {
             if (button.id == BUTTON_ADD_LINE) {
                 return GuiHelpers.getTooltip("dashboard.info_text.add_line");
             }
+            if (button.id == BUTTON_VIEW) {
+                return getToggleTooltip("view", expandedView);
+            }
+            if (button.id == BUTTON_PREVIEW) {
+                return getToggleTooltip("preview", previewShown);
+            }
+            if (button.id == BUTTON_SYNTAX) {
+                return getToggleTooltip("syntax", syntaxHighlight);
+            }
             if (getPanel(button) != null) {
                 String key = getPanel(button).getKey();
                 List<String> lines = new ArrayList<>();
@@ -572,6 +824,29 @@ public class GuiInfoTextEditor extends GuiScreen {
                     case LINE_DOWN -> "dashboard.info_text.line_down";
                     default -> "dashboard.info_text.line_remove";
                 });
+            }
+        }
+        return null;
+    }
+
+    private static List<String> getToggleTooltip(String key, boolean on) {
+        List<String> lines = new ArrayList<>();
+        lines.add(translate(key) + ": " + GuiHelpers.getOnOff(on));
+        GuiHelpers.addGrayLines(lines, translate(key + ".tooltip.content"));
+        return lines;
+    }
+
+    /** Null unless the mouse is over a row of a line with mistakes. */
+    private List<String> getMistakesTooltip(InfoTextBlock block, int mouseX, int mouseY) {
+        for (RowField field : rowFields) {
+            String line = block.lines.get(field.line);
+            if (field.bounds.contains(mouseX, mouseY) && InfoText.hasMistakes(line)) {
+                List<String> lines = new ArrayList<>();
+                lines.add(EnumChatFormatting.RED + translate("mistakes"));
+                for (String mistake : InfoText.getMistakes(line)) {
+                    lines.add(EnumChatFormatting.GRAY + mistake);
+                }
+                return lines;
             }
         }
         return null;
@@ -591,11 +866,16 @@ public class GuiInfoTextEditor extends GuiScreen {
             height - BOTTOM_HEIGHT,
             ColorUtils.barSettings.getColor());
         int textTop = previewTop + PREVIEW_PADDING;
+        int linesAbove = InfoText.countShownLines(block, shownFirstLine, true);
         GuiHelpers.startClip(rightX, textTop, previewWidth, previewLines * InfoText.LINE_HEIGHT);
-        InfoText.draw(
-            block,
-            InfoText.measure(block, rightX + PREVIEW_PADDING, textTop - shownFirstLine * InfoText.LINE_HEIGHT));
-        GuiHelpers.endClip();
+        try {
+            InfoText.draw(
+                block,
+                InfoText.measure(block, rightX + PREVIEW_PADDING, textTop - linesAbove * InfoText.LINE_HEIGHT),
+                true);
+        } finally {
+            GuiHelpers.endClip();
+        }
     }
 
     private void drawPanel(int mouseX, int mouseY) {
@@ -616,9 +896,9 @@ public class GuiInfoTextEditor extends GuiScreen {
         return rightX + previewWidth + GAP;
     }
 
-    /** Null while no panel is open, or no block is chosen to write in. */
+    /** Null while no panel is open, the preview is hidden, or no block is chosen to write in. */
     private InfoTextListBox<?> getOpenBox() {
-        if (openPanel == null || tagsBox == null || getSelected() == null) {
+        if (!previewShown || openPanel == null || tagsBox == null || getSelected() == null) {
             return null;
         }
         return switch (openPanel) {
@@ -627,19 +907,29 @@ public class GuiInfoTextEditor extends GuiScreen {
         };
     }
 
-    /** At the cursor of the line being typed in, or as a new line when none is. */
+    /**
+     * At the cursor of the line being typed in, or as a new line when none is. A format right after a } goes inside
+     * it, so clicking {x} then |round gives {x|round}.
+     */
     private void insertTag(String tag) {
         InfoTextBlock block = getSelected();
-        for (int i = 0; i < lineFields.size(); i++) {
-            GuiTextField field = lineFields.get(i);
-            if (field.isFocused()) {
-                field.writeText(tag);
-                block.lines.set(shownFirstLine + i, field.getText());
-                HudLayout.markChanged();
-                return;
-            }
+        RowField field = getFocusedField();
+        if (field == null) {
+            addLine(block, block.lines.size(), tag);
+            return;
         }
-        addLine(block, block.lines.size(), tag);
+        GuiTextField box = field.box;
+        int cursor = box.getCursorPosition();
+        if (tag.startsWith("|") && cursor > 0
+            && box.getText()
+                .charAt(cursor - 1) == '}') {
+            box.setCursorPosition(cursor - 1);
+            box.writeText(tag);
+            box.setCursorPosition(cursor + tag.length());
+        } else {
+            box.writeText(tag);
+        }
+        saveRow(block, field, history -> history.beforeChange(block.lines, field.line));
     }
 
     /** Fills the line being typed in when it is empty, or goes below it, or at the end when none is typed in. */
@@ -648,6 +938,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         int line = getFocusedLine();
         if (line >= 0 && block.lines.get(line)
             .isEmpty()) {
+            getHistory().beforeChange(block.lines, line);
             block.lines.set(line, preset);
             focusLine = line;
             HudLayout.markChanged();
@@ -659,10 +950,41 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     private void addLine(InfoTextBlock block, int index, String text) {
         if (canAddLine(block)) {
+            getHistory().beforeChange(block.lines, index);
             block.lines.add(index, text);
             focusLine = index;
             HudLayout.markChanged();
             rebuildNeeded = true;
+        }
+    }
+
+    /** Which row of which line, and how many ifs deep it sits. */
+    private static final class RowPlace {
+
+        private final int line;
+        private final int row;
+        private final int indent;
+
+        private RowPlace(int line, int row, int indent) {
+            this.line = line;
+            this.row = row;
+            this.indent = indent;
+        }
+    }
+
+    /** A shown row's text box. */
+    private static final class RowField {
+
+        private final InfoTextField box;
+        private final int line;
+        private final int row;
+        private final HudBounds bounds;
+
+        private RowField(InfoTextField box, int line, int row, HudBounds bounds) {
+            this.box = box;
+            this.line = line;
+            this.row = row;
+            this.bounds = bounds;
         }
     }
 

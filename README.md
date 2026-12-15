@@ -140,10 +140,21 @@ With the slot background on, moved pieces can be joined again: hold **S** while 
 their slots connect into one strip, in a row or a column. Attach them with **A** too, so they stay joined when you move
 them.
 
+## Info Text
+
+Add your own text to the HUD: plain words, live values like your position, FPS, biome or held item, colors, icons and
+lines that only show when something is true, like `{if health < 10}{red}Low health!{end_if}`. Click **Info Text** in
+the editor menu to start. Each block of text is an element you can move, resize and hide like any other, and comes
+with a live preview, a list of every tag and ready-made lines to click in.
+
+The [Info Text guide](docs/InfoText.md) explains how to write lines and lists every tag.
+
 ## Supported Mods
 
 Besides Minecraft's own HUD, Dashboard can move the HUD of these mods:
 
+- **Angelica**: hex colors, gradients, rainbow, wave and upside down text and shadow colors in Info Text (needs
+  Angelica 2.2.53 or newer)
 - **AppleCore**: saturation and exhaustion on the food bar
 - **Extra Utilities**: the server TPS line from `/xu_tps` command
 - **GraviSuite**: status text

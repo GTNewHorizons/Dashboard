@@ -1,0 +1,64 @@
+{
+  "minecraft:health": {
+    "visible": true,
+    "moved": true,
+    "anchorX": 0.5,
+    "anchorY": 1.0,
+    "offsetX": -91,
+    "offsetY": -39,
+    "theme": "classic",
+    "flipped": true,
+    "decorationHidden": true,
+    "numberOn": true,
+    "numberStyle": "PERCENT",
+    "numberDecimals": 1,
+    "sizeStep": 2,
+    "viewX": 0.0,
+    "viewY": 0.0,
+    "opacity": 60,
+    "locked": true,
+    "detached": true
+  },
+  "dashboard:image_logo": {
+    "visible": false,
+    "moved": false,
+    "anchorX": 0.0,
+    "anchorY": 0.0,
+    "offsetX": 0,
+    "offsetY": 0,
+    "flipped": false,
+    "decorationHidden": false,
+    "numberOn": false,
+    "zoom": 2.5,
+    "viewX": 0.25,
+    "viewY": 0.75,
+    "detached": false
+  },
+  "dashboard:info_text_1": {
+    "moved": true,
+    "anchorX": 0.0,
+    "anchorY": 0.0,
+    "offsetX": 4,
+    "offsetY": -12,
+    "flipped": false,
+    "decorationHidden": false,
+    "numberOn": false,
+    "viewX": 0.0,
+    "viewY": 0.0,
+    "attachedTo": "minecraft:health",
+    "detached": false,
+    "avoid": [
+      "minecraft:chat",
+      "waila:block_info"
+    ],
+    "avoidFirstSide": "ABOVE",
+    "infoText": {
+      "name": "Coords",
+      "alignment": "CENTER",
+      "lines": [
+        "X: {x}  Y: {y}  Z: {z}",
+        "{if light < 8}{red}Dark{end_if}"
+      ]
+    }
+  }
+}

@@ -9,7 +9,6 @@ import java.util.function.Consumer;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiTextField;
-import net.minecraft.util.StatCollector;
 
 import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
@@ -139,16 +138,7 @@ final class ElementListDropdown extends ScrollingDropdown {
     void drawTop(int topX, int topY) {
         search.xPosition = topX;
         search.yPosition = topY;
-        search.drawTextBox();
-        if (!search.isFocused() && search.getText()
-            .isEmpty()) {
-            String hint = StatCollector.translateToLocal("dashboard.editor.elements_search.hint");
-            font.drawStringWithShadow(
-                hint,
-                topX + 4,
-                topY + (SEARCH_HEIGHT - font.FONT_HEIGHT) / 2 + 1,
-                ColorUtils.textState.getColor());
-        }
+        GuiHelpers.drawSearchBox(font, search);
     }
 
     @Override

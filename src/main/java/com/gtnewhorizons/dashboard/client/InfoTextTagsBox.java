@@ -1,12 +1,21 @@
 package com.gtnewhorizons.dashboard.client;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
+
+import com.gtnewhorizons.dashboard.client.infotext.InfoTag;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTags;
+import com.gtnewhorizons.dashboard.client.infotext.InfoTextColors;
+import com.gtnewhorizons.dashboard.compat.AngelicaCompat;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -17,40 +26,104 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     private static final int ENTRY_PADDING = 3;
     private static final int ENTRY_GAP = 3;
-
-    // TODO: Placeholder groups until the tag registry: the group's name, then its tags
-    // TODO: Searchbox
-    private static final String[][] GROUPS = { { "position", "x", "y", "z", "chunk" },
-        { "world", "biome", "dimension" }, { "time", "day", "time" }, { "player", "fps", "username" } };
+    private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent",
+        "time" };
+    private static final String[] ICONS = { "held", "helmet", "chestplate", "leggings", "boots", "hotbar_1", "clock",
+        "effects", "effect:speed" };
+    private static final String[][] ANGELICA_COLORS = { { "#FF8800", "hex", "x", "angelica_color" },
+        { "gradient #FF0000 #00FF00", "gradient", "g", "angelica_color" },
+        { "rainbow", "rainbow", "q", "angelica_color" }, { "wave", "wave", "z", "angelica_style" },
+        { "upside_down", "upside_down", "v", "angelica_style" },
+        { "shadow #FF0000", "shadow_color", "u", "angelica_style" } };
 
     private final List<Row> rows = new ArrayList<>();
 
-    /** onPick gets the clicked tag, like "{x}". */
+    /** onPick gets the clicked tag, like "{x}", or format, like "|round". */
     InfoTextTagsBox(FontRenderer font, Consumer<String> onPick) {
         super(font, onPick);
     }
 
-    /** Entries fill each row and wrap to the next one when out of room. */
+    /**
+     * Each group under its heading, its entries filling each row and wrapping to the next one when out of room. The
+     * colors, icons and number formats come last.
+     */
     @Override
     void buildRows() {
         rows.clear();
+        Map<String, List<TagEntry>> groups = new LinkedHashMap<>();
+        for (InfoTag tag : InfoTags.getAll()) {
+            if (tag.getGroup() == null) {
+                continue;
+            }
+            groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
+                .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
+        }
+        List<TagEntry> colors = new ArrayList<>();
+        for (EnumChatFormatting formatting : EnumChatFormatting.values()) {
+            colors.add(
+                new TagEntry(
+                    InfoTextColors.getTag(formatting),
+                    InfoTextColors.getTooltipKey(formatting),
+                    formatting.isColor() ? "minecraft_color" : "minecraft_style"));
+        }
+        for (String[] color : ANGELICA_COLORS) {
+            if (AngelicaCompat.isSupported(color[2].charAt(0))) {
+                colors.add(new TagEntry("{" + color[0] + "}", "dashboard.info_text.angelica." + color[1], color[3]));
+            }
+        }
+        groups.put("colors", colors);
+        List<TagEntry> icons = new ArrayList<>();
+        for (String icon : ICONS) {
+            icons.add(new TagEntry("{icon:" + icon + "}", "dashboard.info_text.icon." + icon));
+        }
+        groups.put("icons", icons);
+        List<TagEntry> formats = new ArrayList<>();
+        for (String format : FORMATS) {
+            formats.add(new TagEntry("|" + format, "dashboard.info_text.format." + format.split("=")[0]));
+        }
+        groups.put("formats", formats);
+        String query = getQuery();
         int left = bounds.x + PADDING;
-        for (String[] group : GROUPS) {
-            rows.add(new Row(translate("group." + group[0])));
+        for (Map.Entry<String, List<TagEntry>> group : groups.entrySet()) {
+            String heading = translate("group." + group.getKey());
+            List<TagEntry> shown = getMatches(group.getValue(), heading, query);
+            if (shown.isEmpty()) {
+                continue;
+            }
+            rows.add(new Row(heading));
             Row row = new Row(null);
             int entryX = left;
-            for (String name : Arrays.copyOfRange(group, 1, group.length)) {
-                int entryWidth = font.getStringWidth("{" + name + "}") + ENTRY_PADDING * 2;
-                if (entryX + entryWidth > getRowsRight() && !row.entries.isEmpty()) {
+            TagEntry previous = null;
+            for (TagEntry entry : shown) {
+                boolean newKind = previous != null && !Objects.equals(entry.kind, previous.kind);
+                previous = entry;
+                entry.width = font.getStringWidth(entry.text) + ENTRY_PADDING * 2;
+                if (newKind || entryX + entry.width > getRowsRight() && !row.entries.isEmpty()) {
                     rows.add(row);
                     row = new Row(null);
+                    row.startsKind = newKind;
                     entryX = left;
                 }
-                row.entries.add(new TagEntry(name, entryX, entryWidth));
-                entryX += entryWidth + ENTRY_GAP;
+                entry.x = entryX;
+                row.entries.add(entry);
+                entryX += entry.width + ENTRY_GAP;
             }
             rows.add(row);
         }
+    }
+
+    /** The whole group when its heading matches, otherwise the entries whose text or tooltip does. */
+    private static List<TagEntry> getMatches(List<TagEntry> entries, String heading, String query) {
+        if (query.isEmpty() || matches(heading, query)) {
+            return entries;
+        }
+        List<TagEntry> shown = new ArrayList<>();
+        for (TagEntry entry : entries) {
+            if (matches(entry.text, query) || matches(StatCollector.translateToLocal(entry.tooltipKey), query)) {
+                shown.add(entry);
+            }
+        }
+        return shown;
     }
 
     @Override
@@ -72,11 +145,21 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
                 rowY + ROW_HEIGHT - 1,
                 ColorUtils.sectionHeader.getColor());
             font.drawStringWithShadow(
-                entry.getTag(),
+                entry.text,
                 entry.x + ENTRY_PADDING,
                 rowY + 2,
                 (entry == hovered ? ColorUtils.buttonTextHovered : ColorUtils.buttonText).getColor());
         }
+    }
+
+    @Override
+    boolean isHeading(int index) {
+        return rows.get(index).heading != null;
+    }
+
+    @Override
+    boolean startsKind(int index) {
+        return rows.get(index).startsKind;
     }
 
     @Override
@@ -91,12 +174,19 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     @Override
     String getText(TagEntry entry) {
-        return entry.getTag();
+        return entry.text;
     }
 
     @Override
-    String getTooltipKey(TagEntry entry) {
-        return "dashboard.info_text.tag." + entry.name;
+    List<String> getTooltip(TagEntry entry) {
+        String[] parts = StatCollector.translateToLocal(entry.tooltipKey)
+            .split("\\\\n", 2);
+        List<String> lines = new ArrayList<>();
+        lines.add(parts[0]);
+        if (parts.length > 1) {
+            GuiHelpers.addGrayLines(lines, parts[1]);
+        }
+        return lines;
     }
 
     /** A group's heading, or a row of its tags. */
@@ -104,6 +194,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
         private final String heading;
         private final List<TagEntry> entries = new ArrayList<>();
+        private boolean startsKind;
 
         private Row(String heading) {
             this.heading = heading;
@@ -112,18 +203,20 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     static final class TagEntry {
 
-        private final String name;
-        private final int x;
-        private final int width;
+        private final String text;
+        private final String tooltipKey;
+        private final String kind;
+        private int x;
+        private int width;
 
-        private TagEntry(String name, int x, int width) {
-            this.name = name;
-            this.x = x;
-            this.width = width;
+        private TagEntry(String text, String tooltipKey) {
+            this(text, tooltipKey, null);
         }
 
-        private String getTag() {
-            return "{" + name + "}";
+        private TagEntry(String text, String tooltipKey, String kind) {
+            this.text = text;
+            this.tooltipKey = tooltipKey;
+            this.kind = kind;
         }
     }
 }

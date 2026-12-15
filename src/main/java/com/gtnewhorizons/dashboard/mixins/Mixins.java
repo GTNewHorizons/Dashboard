@@ -24,6 +24,8 @@ public enum Mixins implements IMixins {
             .setPhase(Phase.EARLY)),
     CHAT(new MixinBuilder("Make the chat movable").addClientMixins("GuiNewChatAccessor", "MixinGuiNewChat_Clicks")
         .setPhase(Phase.EARLY)),
+    INFO_TEXT_FIELD(new MixinBuilder("Color the lines in the Info Text editor").addClientMixins("GuiTextFieldAccessor")
+        .setPhase(Phase.EARLY)),
     SCOREBOARD(new MixinBuilder("Hide the scoreboard numbers").addClientMixins("MixinGuiIngame_Scoreboard")
         .setPhase(Phase.EARLY)),
     BOSS_HEALTH(new MixinBuilder("Remember the boss for its health number").addClientMixins("MixinBossStatus")

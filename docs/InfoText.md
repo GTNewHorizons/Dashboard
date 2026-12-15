@@ -1,0 +1,351 @@
+# Info Text
+
+Info Text puts your own text on the HUD: plain words, live values like your position, FPS or health, colors, icons
+and lines that only show when something is true. Each block of text is a normal HUD element, so you can move, resize
+and hide it in the editor like any other.
+
+- [Opening the editor](#opening-the-editor)
+- [The editor](#the-editor)
+- [Writing a line](#writing-a-line)
+- [Colors and styles](#colors-and-styles)
+- [Maths and checks](#maths-and-checks)
+- [Ifs](#ifs)
+- [Number formats](#number-formats)
+- [Icons](#icons)
+- [Every tag](#every-tag)
+- [Example lines](#example-lines)
+
+## Opening the editor
+
+Open the HUD editor, then click **Info Text** in the editor menu. Click **Add new block** to make your first block.
+
+Each block shows up in the HUD editor as **Info Text: name**. Drag it where you want it, resize it with **Alt +
+scroll** and hide it with **right-click**, like every other element. Info Text is saved per layout, so each of your
+three layouts can have its own blocks.
+
+## The editor
+
+The top half lists the lines of the picked block, one text box per line. The bottom half shows a live preview and the
+**Tags** and **Preset Lines** boxes.
+
+- **Blocks**: pick a block at the top, **Add new block** makes another (up to 20), **Remove block** deletes it. Click
+  the rename button to give it a name (up to 32 characters).
+- **Lines**: **Add a line** adds one (up to 100 per block). The arrows next to each line move it up or down, the cross
+  removes it.
+- **Align**: lines in a block line up on the left, in the center or on the right.
+- **Preview box**: shows the lines exactly as they look in game, with real values. Mistakes show here as a red `{?}`.
+- **Tags**: every tag, color, format and icon, in groups. Hover one to see what it does. **Click** it to add it where
+  you are typing, **Shift + click** to copy it.
+- **Preset Lines**: ready-made lines. **Click** one to add it below the line you are typing in, **Shift + click** to
+  copy it.
+- **Search**: the box at the top of Tags and Preset Lines. Type to find tags by their name, what they do or their
+  group, and preset lines by their text or group. **Right-click** it to empty it, **Esc** stops typing in it.
+- **Color buttons**: the colored squares next to the Tags button add a color, and **B**, **I**, **U** and **R** add
+  bold, italic, underline and reset. **Shift + click** copies them.
+- **Expanded view**: lays out lines with ifs like code, each `{if}`, `{else_if}`, `{else}` and `{end_if}` on its own
+  row. It is only for reading and writing, the line is still saved as one line.
+- **Syntax highlight**: colors tags, ifs, numbers, text, formats and icons in the text boxes. Color names like `{red}`
+  show in their own color. Broken parts turn red.
+- **Preview button**: hides the preview, Tags and Preset Lines, so the lines get the whole height.
+
+Typing in a line:
+
+| Action                           | How                                                  |
+|----------------------------------|------------------------------------------------------|
+| Undo, redo                       | **Ctrl + Z**, **Ctrl + Y** (or **Ctrl + Shift + Z**) |
+| Select text                      | Click and drag                                       |
+| Select a word or a whole `{tag}` | Double-click                                         |
+| Grow the selection               | **Shift + click**                                    |
+| Put braces around selected text  | Type `{`                                             |
+
+Typing `{` also adds the `}` for you. Undo covers everything in the block: typing, adding, removing and moving lines,
+tags and preset lines.
+
+A line with a mistake gets a red frame. Hover it to see what is wrong.
+
+## Writing a line
+
+Everything outside `{ }` is shown as it is. Inside `{ }` you write a **tag**, which is replaced by its live value:
+
+```
+X: {x}  Y: {y}  Z: {z}
+```
+
+shows `X: 120  Y: 64  Z: -35`.
+
+- Tags have a full name like `{minecraft:x}`. The short name `{x}` works too, as long as only one tag has that name.
+- To show a `{` or `}` as text, write `\{` or `\}`.
+- Something Info Text can not read, or a value that is not known right now, shows `{?}`. For example
+  `{slime_chunk}` shows `{?}` on servers, since only singleplayer knows the world's seed, and `{held_durability}`
+  shows `{?}` for items that do not wear out. An if that checks such a value shows `{?}` too.
+
+## Colors and styles
+
+A color or style changes the text after it, until the next color or `{reset}`:
+
+```
+{gold}Biome: {white}{biome}
+```
+
+| Kind   | Write                                                              |
+|--------|--------------------------------------------------------------------|
+| Colors | `{black}` `{dark_blue}` `{dark_green}` `{dark_aqua}` `{dark_red}` `{dark_purple}` `{gold}` `{gray}` `{dark_gray}` `{blue}` `{green}` `{aqua}` `{red}` `{light_purple}` `{yellow}` `{white}` |
+| Styles | `{bold}` `{italic}` `{underline}` `{strikethrough}` `{obfuscated}` |
+| Reset  | `{reset}`: back to plain white text                                |
+
+A color also ends styles, so write the style after the color: `{red}{bold}Danger`.
+
+### With Angelica
+
+With [Angelica](https://github.com/GTNewHorizons/Angelica) 2.2.53 or newer (and its font renderer turned on), these
+work too:
+
+| Write                        | Does                                                |
+|------------------------------|-----------------------------------------------------|
+| `{#FF8800}`                  | Any color by its hex code                           |
+| `{gradient #FF0000 #00FF00}` | The text after it fades from one color to the other |
+| `{rainbow}`                  | The text after it cycles through all colors         |
+| `{wave}`                     | The text after it moves up and down                 |
+| `{upside_down}`              | The text after it is drawn upside down              |
+| `{shadow #FF0000}`           | Gives the text's shadow this color                  |
+
+Without Angelica, hex colors and gradients use the closest Minecraft color, and the others are left out. The line
+gets a red frame telling you so, but still shows.
+
+## Maths and checks
+
+Inside `{ }` you can also do maths with tags and numbers:
+
+| Write     | Does                                       |
+|-----------|--------------------------------------------|
+| `+ - * /` | Add, subtract, multiply, divide            |
+| `%`       | What is left after dividing: `{day % 365}` |
+| `( )`     | Do this part first: `{(x + 5) * 2}`        |
+
+Checks give `true` or `false`, mostly for [ifs](#ifs):
+
+| Write            | Does                                                        |
+|------------------|-------------------------------------------------------------|
+| `< > <= >=`      | Smaller, bigger, smaller or same, bigger or same            |
+| `== !=`          | Same, not the same. Works for text too: `biome == "Plains"` |
+| `and` `or` `not` | Join checks: `health < 10 and not flying`                   |
+| `"text"`         | Text, in quotes                                             |
+| `true` `false`   | Yes and no                                                  |
+
+Inside `{ }`, write tags without their own braces: `{day - 32}`, not `{{day} - 32}`. Dividing by zero shows `{?}`.
+
+## Ifs
+
+Show a part of a line only when a check is true:
+
+```
+{if health < 10}{red}Low health!{end_if}
+{if light < 8}Dark{else_if light < 12}Dim{else}Bright{end_if}
+```
+
+- `{if check}` starts it, `{end_if}` ends it.
+- `{else_if check}` is tried when the checks before it were false, `{else}` when all of them were.
+- Ifs can be inside other ifs.
+- A line that is left empty by its ifs is hidden, so the lines below move up.
+
+## Number formats
+
+Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
+
+```
+{speed|decimals=1}   {xp_progress|percent|round}
+```
+
+| Format       | Does                                   | Example            |
+|--------------|----------------------------------------|--------------------|
+| `round`      | Rounds to a whole number               | 12.6 shows 13      |
+| `floor`      | Rounds down to a whole number          | 12.9 shows 12      |
+| `decimals=N` | Up to N digits after the dot (0 to 10) | 12.345 shows 12.3  |
+| `short`      | Shortens big numbers                   | 12345 shows 12.35K |
+| `separators` | Splits big numbers                     | 12345 shows 12,345 |
+| `percent`    | As a percent                           | 0.25 shows 25%     |
+| `time`       | Seconds as a time                      | 90 shows 1:30      |
+
+Without a format, numbers show up to 2 digits after the dot.
+
+## Icons
+
+`{icon:...}` draws a small item or effect icon in the line:
+
+| Write                    | Draws                                                                  |
+|--------------------------|------------------------------------------------------------------------|
+| `{icon:minecraft:clock}` | Any item by its id. `{icon:clock}` works too for Minecraft's own items |
+| `{icon:wool:14}`         | An item with a variant, after a second `:`                             |
+| `{icon:held}`            | The item in your hand                                                  |
+| `{icon:helmet}`          | The armor you wear: `helmet`, `chestplate`, `leggings`, `boots`        |
+| `{icon:hotbar_1}`        | A hotbar slot, `hotbar_1` to `hotbar_9`                                |
+| `{icon:effect:speed}`    | An effect's icon, by name or id, like `{icon:effect:1}`                |
+| `{icon:effects}`         | The icons of all effects on you, side by side                          |
+
+To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
+nothing.
+
+## Every tag
+
+All tags below start with `minecraft:`, which you can leave out. Values that are `true` or `false` work well in ifs.
+
+### Position
+
+| Tag                           | Value                                                  |
+|-------------------------------|--------------------------------------------------------|
+| `x` `y` `z`                   | Your position, in whole blocks (`y` is the height)     |
+| `exact_x` `exact_y` `exact_z` | Your exact position, like 12.37                        |
+| `chunk_x` `chunk_z`           | The chunk you are in                                   |
+| `in_chunk_x` `in_chunk_z`     | Where you are inside your chunk, 0 to 15               |
+| `facing`                      | The way you look: north, south, east or west           |
+| `yaw`                         | The way you look, -180 to 180 (0 is south, 90 is west) |
+| `pitch`                       | How far up or down you look, -90 (up) to 90 (down)     |
+| `speed`                       | How fast you move, in blocks per second                |
+
+### World
+
+| Tag            | Value                                                              |
+|----------------|--------------------------------------------------------------------|
+| `biome`        | The biome you are in                                               |
+| `biome_id`     | The biome's id                                                     |
+| `dimension`    | The dimension you are in                                           |
+| `dimension_id` | The dimension's id (0 is the Overworld)                            |
+| `difficulty`   | peaceful, easy, normal or hard                                     |
+| `light`        | Block light at your feet, 0 to 15 (torches, not the sun)           |
+| `sky_light`    | Sun light at your feet, 0 to 15 (15 under open sky, even at night) |
+| `weather`      | clear, rain or thunder                                             |
+| `moon_phase`   | The moon phase, 0 (full moon) to 7                                 |
+| `moon_name`    | The moon phase's name, like Full Moon                              |
+| `temperature`  | The temperature where you stand, like 0.8 (below 0.15 it snows)    |
+| `rainfall`     | How rainy the biome is, 0 (dry) to 1 (wet)                         |
+| `can_snow`     | `true` where rain falls as snow                                    |
+| `slime_chunk`  | `true` in a slime chunk. Singleplayer only, `{?}` on servers       |
+
+### Looked at
+
+| Tag              | Value                                              |
+|------------------|----------------------------------------------------|
+| `look_block`     | The name of the block you look at, empty when none |
+| `look_block_id`  | Its id, to use in `{icon:...}`                     |
+| `look_distance`  | How far away the spot you look at is, in blocks    |
+| `look_light`     | Block light on the side of the block you look at   |
+| `look_sky_light` | Sun light on the side of the block you look at     |
+
+### Time
+
+| Tag                 | Value                                                                                                     |
+|---------------------|-----------------------------------------------------------------------------------------------------------|
+| `day`               | The world's day number                                                                                    |
+| `year`              | The world's year, 365 days each, starting at 1                                                            |
+| `day_time`          | The time of day in ticks, 0 to 23999 (0 is sunrise)                                                       |
+| `time_24`           | The time of day, like 18:30                                                                               |
+| `time_12`           | The time of day, like 06:30 PM                                                                            |
+| `is_day` `is_night` | `true` during the day or night, like Minecraft decides it (beds work at night, rain makes it dark sooner) |
+| `real_time`         | Your computer's clock, like 18:30                                                                         |
+| `real_date`         | Your computer's date, like 2026-12-31                                                                     |
+| `real_day_of_week`  | Your computer's day of the week, like Monday                                                              |
+| `play_time`         | Seconds since you joined this world or server. The `time` format shows it as 1:02:05                      |
+
+### Player
+
+| Tag                   | Value                                                      |
+|-----------------------|------------------------------------------------------------|
+| `health` `max_health` | Your health and most health, 2 per heart                   |
+| `absorption`          | Your extra golden hearts, 2 per heart                      |
+| `food`                | Your food, 0 to 20                                         |
+| `saturation`          | Your hidden saturation, used up before food                |
+| `air`                 | Your air bubbles, 10 when full                             |
+| `armor`               | Your armor points, 0 to 20                                 |
+| `xp_level`            | Your experience level                                      |
+| `xp_total`            | All the experience you collected, spent levels still count |
+| `xp_progress`         | How far you are to the next level, 0 to 1                  |
+| `gamemode`            | survival, creative or adventure                            |
+| `username`            | Your player name                                           |
+
+### Movement
+
+| Tag                               | Value                                                       |
+|-----------------------------------|-------------------------------------------------------------|
+| `sneaking` `sprinting` `flying`   | `true` while you do that                                    |
+| `on_ground`                       | `true` while you stand on a block                           |
+| `in_water`                        | `true` while you are in water                               |
+| `riding`                          | `true` while you ride something, like a horse or a minecart |
+| `mount_name`                      | The name of what you ride, empty when on foot               |
+| `mount_health` `mount_max_health` | Its health, 2 per heart. 0 on foot or in a minecart or boat |
+
+### Held item
+
+| Tag                   | Value                                                      |
+|-----------------------|------------------------------------------------------------|
+| `held_name`           | The name of the item in your hand, empty when none         |
+| `held_id`             | Its id, to use in `{icon:...}`                             |
+| `held_count`          | How many items are in your hand, 0 when none               |
+| `held_total`          | How many of the held item you have in your whole inventory |
+| `held_durability`     | Uses left on the tool in your hand                         |
+| `held_max_durability` | Uses the tool has when new                                 |
+
+### Armor
+
+| Tag                                                 | Value                        |
+|-----------------------------------------------------|------------------------------|
+| `helmet_durability` `helmet_max_durability`         | Uses left, and uses when new |
+| `chestplate_durability` `chestplate_max_durability` | The same for the chestplate  |
+| `leggings_durability` `leggings_max_durability`     | The same for the leggings    |
+| `boots_durability` `boots_max_durability`           | The same for the boots       |
+
+### Inventory
+
+| Tag           | Value                                             |
+|---------------|---------------------------------------------------|
+| `free_slots`  | Empty slots in your inventory and hotbar, 0 to 36 |
+| `hotbar_slot` | The hotbar slot you have picked, 1 to 9           |
+
+### Debug
+
+| Tag                        | Value                                                          |
+|----------------------------|----------------------------------------------------------------|
+| `fps`                      | Frames per second                                              |
+| `chunk_updates`            | Chunks drawn again in the last second, from the F3 screen      |
+| `memory_used` `memory_max` | Memory the game uses right now, and the most it may use, in MB |
+| `entities`                 | Entities loaded around you: mobs, items, players...            |
+
+### Server
+
+| Tag              | Value                                                                      |
+|------------------|----------------------------------------------------------------------------|
+| `server_name`    | The server's name from your server list. In singleplayer, the world's name |
+| `server_address` | The server's address, empty in singleplayer                                |
+| `ping`           | Your ping to the server in ms, from the Tab list                           |
+| `players`        | How many players are online                                                |
+| `view_distance`  | The server's view distance, in chunks                                      |
+
+### Potions
+
+| Tag                                      | Value                                                  |
+|------------------------------------------|--------------------------------------------------------|
+| `potions`                                | Your effects, like Speed II 1:30, Haste 0:45           |
+| `potion_count`                           | How many effects are on you                            |
+| `potion_ids`                             | Your effects with their ids, like Speed (1), Haste (3) |
+| `<name>_time`, like `speed_time`         | Seconds left of an effect, 0 when not on you           |
+| `<name>_level`, like `speed_level`       | The effect's level (Speed II is 2), 0 when not on you  |
+| `potion_<id>_time`, like `potion_1_time` | The same by the effect's id                            |
+| `potion_<id>_level`                      | The same by the effect's id                            |
+
+Minecraft's effects use these names: `speed`, `slowness`, `haste`, `mining_fatigue`, `strength`, `instant_health`,
+`instant_damage`, `jump_boost`, `nausea`, `regeneration`, `resistance`, `fire_resistance`, `water_breathing`,
+`invisibility`, `blindness`, `night_vision`, `hunger`, `weakness`, `poison`, `wither`, `health_boost`, `absorption`
+and `saturation`. Effects from other mods get a name from their own, in lower case with `_` between words. If a name
+does not work, use the id from `{potion_ids}`.
+
+## Example lines
+
+```
+{icon:compass} {x}, {y}, {z} facing {facing}
+{gold}Day {day}{gray}, {time_24}{if is_night} {red}(night){end_if}
+{if health < 8}{red}{bold}Low health: {health|round}{end_if}
+{icon:held} {held_name} x{held_count} ({held_total} in total)
+{if light < 8}{red}{else}{green}{end_if}Light: {light}
+{if speed_time > 0}{icon:effect:speed} Speed {speed_level}: {speed_time|time}{end_if}
+FPS: {if fps < 30}{red}{else_if fps < 60}{yellow}{else}{green}{end_if}{fps}
+{if free_slots == 0}{red}Inventory full!{end_if}
+```

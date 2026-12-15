@@ -15,6 +15,15 @@ public final class ColorUtils {
         textUnknown             = color.rgb("textUnknown",              "0xFF5555"),
         textHint                = color.rgb("textHint",                 "0x707070"),
 
+        syntaxSymbol            = color.rgb("syntaxSymbol",             "0xA0A0A0"),
+        syntaxTag               = color.rgb("syntaxTag",                "0x55FFFF"),
+        syntaxKeyword           = color.rgb("syntaxKeyword",            "0xFFAA00"),
+        syntaxNumber            = color.rgb("syntaxNumber",             "0x80C0FF"),
+        syntaxQuoted            = color.rgb("syntaxQuoted",             "0x55FF55"),
+        syntaxFormat            = color.rgb("syntaxFormat",             "0xFF55FF"),
+        syntaxIcon              = color.rgb("syntaxIcon",               "0xFFFF55"),
+        syntaxMistake           = color.rgb("syntaxMistake",            "0xFF5555"),
+
         buttonText              = color.rgb("buttonText",               "0xE0E0E0"),
         buttonTextHovered       = color.rgb("buttonTextHovered",        "0xFFFFA0"),
         buttonTextDisabled      = color.rgb("buttonTextDisabled",       "0xA0A0A0"),
@@ -29,6 +38,7 @@ public final class ColorUtils {
         highlightBorder         = color.argb("highlightBorder",         "0xFFFFFFFF"),
         attachLine              = color.argb("attachLine",              "0xFFE2BD3A"),
         avoidLine               = color.argb("avoidLine",               "0xFF68AFE2"),
+        mistakeBorder           = color.argb("mistakeBorder",           "0xFFFF5555"),
 
         menuBackground          = color.argb("menuBackground",          "0xA0202020"),
         grid                    = color.argb("grid",                    "0x20FFFFFF"),

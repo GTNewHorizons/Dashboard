@@ -30,6 +30,9 @@ public final class Icons {
     public static final int MORE_SETTINGS = 9;
     public static final int ADD_LINE = 10;
     public static final int RENAME = 11;
+    public static final int EXPANDED_VIEW = 12;
+    public static final int PREVIEW_VIEW = 13;
+    public static final int SYNTAX_VIEW = 14;
 
     public static final int SMALL_TICK_BOX = 0;
     public static final int SMALL_TICK_BOX_TICKED = 1;

@@ -1,12 +1,19 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+
+import org.lwjgl.opengl.GL11;
 
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizons.dashboard.api.HudBounds;
@@ -14,6 +21,7 @@ import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
 import com.gtnewhorizons.dashboard.client.HudLayout;
 import com.gtnewhorizons.dashboard.client.PreviewDrawing;
+import com.gtnewhorizons.dashboard.client.StatusEffects;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -31,15 +39,32 @@ public final class InfoText {
     public static final int LINE_HEIGHT = 10;
     private static final int MARGIN = 2;
     private static final int EMPTY_WIDTH = 40;
+    private static final int MAX_READ_LINES = 4096;
+    static final int ITEM_ICON_SIZE = 8;
 
     /** Every block seen in any layout, by element id. */
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
+    /** Forgets the line used longest ago once full. */
+    private static final Map<String, InfoTextLine> READ_LINES = new LinkedHashMap<>(16, 0.75F, true) {
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, InfoTextLine> eldest) {
+            return size() > MAX_READ_LINES;
+        }
+    };
 
     private InfoText() {}
 
     public static void register() {
+        VanillaInfoTags.register();
         HudRegistry.addLayoutListener(InfoText::refresh);
         refresh();
+    }
+
+    public static void registerAfterMods() {
+        PotionInfoTags.register();
+        // Read again, in case a line used one of these tags before it existed
+        READ_LINES.clear();
     }
 
     private static void refresh() {
@@ -74,33 +99,122 @@ public final class InfoText {
             : elementId.substring(ID_PREFIX.length());
     }
 
-    /** As wide as the longest line and as tall as the lines, at the given top left corner. */
+    /** As wide as the longest shown line and as tall as the shown lines, at the given top left corner. */
     public static HudBounds measure(InfoTextBlock text, int x, int y) {
-        if (text == null || text.lines == null || text.lines.isEmpty()) {
+        if (text == null || text.lines == null) {
             return new HudBounds(x, y, EMPTY_WIDTH, LINE_HEIGHT - 1);
         }
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         int width = 0;
+        int shownLines = 0;
         for (String line : text.lines) {
-            width = Math.max(width, font.getStringWidth(line));
+            InfoTextLine.Shown shown = getRead(line).getShown(false);
+            if (shown != null) {
+                width = Math.max(width, shown.getWidth(font));
+                shownLines++;
+            }
         }
-        return new HudBounds(x, y, Math.max(width, 1), text.lines.size() * LINE_HEIGHT - 1);
+        if (shownLines == 0) {
+            return new HudBounds(x, y, EMPTY_WIDTH, LINE_HEIGHT - 1);
+        }
+        return new HudBounds(x, y, Math.max(width, 1), shownLines * LINE_HEIGHT - 1);
     }
 
-    /** Each line aligned inside the bounds. Also the editor's preview, so both always look the same. */
+    private static InfoTextLine getRead(String line) {
+        InfoTextLine read = READ_LINES.get(line);
+        if (read == null) {
+            read = InfoTextLine.read(line);
+            READ_LINES.put(line, read);
+        }
+        return read;
+    }
+
+    public static boolean hasMistakes(String line) {
+        return !getRead(line).getMistakes()
+            .isEmpty();
+    }
+
+    /** What is written wrong in the line. */
+    public static List<String> getMistakes(String line) {
+        List<String> texts = new ArrayList<>();
+        for (InfoTextMistake mistake : getRead(line).getMistakes()) {
+            texts.add(mistake.getText());
+        }
+        return texts;
+    }
+
+    /** How many of the first lines are shown right now, leaving out those an if hides. */
+    public static int countShownLines(InfoTextBlock text, int lines, boolean markMistakes) {
+        int shown = 0;
+        for (int i = 0; i < Math.min(lines, text.lines.size()); i++) {
+            if (getRead(text.lines.get(i)).getShown(markMistakes) != null) {
+                shown++;
+            }
+        }
+        return shown;
+    }
+
     public static void draw(InfoTextBlock text, HudBounds bounds) {
+        draw(text, bounds, false);
+    }
+
+    /**
+     * Each shown line aligned inside the bounds. Also the editor's preview, so both always look the same, except that
+     * the preview marks mistakes red.
+     */
+    public static void draw(InfoTextBlock text, HudBounds bounds, boolean markMistakes) {
         if (text == null || text.lines == null) {
             return;
         }
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
-        for (int i = 0; i < text.lines.size(); i++) {
-            String line = text.lines.get(i);
+        int y = bounds.y;
+        for (String typed : text.lines) {
+            InfoTextLine.Shown shown = getRead(typed).getShown(markMistakes);
+            if (shown == null) {
+                continue;
+            }
             int x = switch (text.alignment) {
-                case CENTER -> bounds.x + (bounds.width - font.getStringWidth(line)) / 2;
-                case RIGHT -> bounds.getRight() - font.getStringWidth(line);
+                case CENTER -> bounds.x + (bounds.width - shown.getWidth(font)) / 2;
+                case RIGHT -> bounds.getRight() - shown.getWidth(font);
                 default -> bounds.x;
             };
-            font.drawStringWithShadow(line, x, bounds.y + i * LINE_HEIGHT, 0xFFFFFF);
+            font.drawStringWithShadow(shown.getText(), x, y, 0xFFFFFF);
+            for (int i = 0; i < shown.getIconCount(); i++) {
+                shown.getIcon(i)
+                    .draw(x + shown.getIconX(i, font), y);
+            }
+            y += LINE_HEIGHT;
+        }
+    }
+
+    /** What {icon:name} shows right now. Null for an unknown name or an empty slot. */
+    public static InfoTextIcon findIcon(String name) {
+        return InfoTextLine.findIcon(name);
+    }
+
+    /** Icon at half size, so it fits a text line. */
+    static void drawItemIcon(ItemStack stack, int x, int y) {
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(x, y, 0);
+            GL11.glScalef(0.5F, 0.5F, 1);
+            PreviewDrawing.drawItem(stack, 0, 0, false);
+        } finally {
+            GL11.glPopMatrix();
+        }
+    }
+
+    /** As big as a half size item, so both fit a text line the same. */
+    static void drawEffectIcon(Potion potion, PotionEffect effect, int x, int y) {
+        float scale = ITEM_ICON_SIZE / (float) StatusEffects.ICON_SIZE;
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(x, y, 0);
+            GL11.glScalef(scale, scale, 1);
+            GL11.glColor4f(1, 1, 1, 1);
+            StatusEffects.drawIcon(potion, effect, 0, 0);
+        } finally {
+            GL11.glPopMatrix();
         }
     }
 

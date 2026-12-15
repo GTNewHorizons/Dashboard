@@ -17,6 +17,7 @@ import cpw.mods.fml.common.Loader;
 public enum Mods implements IMod, ITargetMod { // ITargetMod for early mixin(+setCoreModClass)
 
     // spotless:off
+    ANGELICA("angelica"),
     TINKERS("TConstruct", "tinker", () -> TinkersBeltHotbar.register()),
     APPLECORE("AppleCore"),
     EXTRAUTILITIES("ExtraUtilities", () -> ExtraUtilitiesCompat.register()),

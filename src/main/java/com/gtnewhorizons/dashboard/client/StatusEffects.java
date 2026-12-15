@@ -40,7 +40,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class StatusEffects {
 
     private static final ResourceLocation INVENTORY = new ResourceLocation("textures/gui/container/inventory.png");
-    private static final int ICON_SIZE = 18;
+    public static final int ICON_SIZE = 18;
     private static final int ICON_X = 6;
     private static final int ICON_Y = 7;
     private static final int TEXT_X = 28;
@@ -373,8 +373,19 @@ public final class StatusEffects {
         }
     }
 
+    /** The effect's icon, its top left at x, y: from the inventory texture, or drawn by its mod. */
+    public static void drawIcon(Potion potion, PotionEffect effect, int x, int y) {
+        if (potion.hasStatusIcon()) {
+            PreviewDrawing.bindTexture(INVENTORY);
+            int index = potion.getStatusIconIndex();
+            PreviewDrawing.drawTexture(x, y, index % 8 * ICON_SIZE, 198 + index / 8 * ICON_SIZE, ICON_SIZE, ICON_SIZE);
+        }
+        // Forge hook for mods that draw their own icon, given the corner of the inventory's effect box
+        potion.renderInventoryEffect(x - ICON_X, y - ICON_Y, effect, Minecraft.getMinecraft());
+    }
+
     /** "Infinite" instead of vanilla's **:** */
-    private static String getTime(PotionEffect effect) {
+    public static String getTime(PotionEffect effect) {
         return effect.getIsPotionDurationMax() ? StatCollector.translateToLocal("dashboard.status_effects.infinite")
             : Potion.getDurationString(effect);
     }
@@ -418,18 +429,7 @@ public final class StatusEffects {
             float alpha = getPulseAlpha(effect);
             if (DashboardConfig.statusEffectIcon) {
                 GL11.glColor4f(1, 1, 1, alpha);
-                if (potion.hasStatusIcon()) {
-                    int index = potion.getStatusIconIndex();
-                    PreviewDrawing.drawTexture(
-                        x + ICON_X,
-                        y + ICON_Y,
-                        index % 8 * ICON_SIZE,
-                        198 + index / 8 * ICON_SIZE,
-                        ICON_SIZE,
-                        ICON_SIZE);
-                }
-                // Forge hook for mods that draw their own icon
-                potion.renderInventoryEffect(x, y, effect, Minecraft.getMinecraft());
+                drawIcon(potion, effect, x + ICON_X, y + ICON_Y);
             }
             int textColor = Math.max(4, Math.round(alpha * 255)) << 24 | 0xFFFFFF;
             if (isLevelOnIcon()) {
