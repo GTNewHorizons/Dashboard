@@ -325,6 +325,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `chunk_updates`            | Chunks drawn again in the last second, from the F3 screen      |
 | `memory_used` `memory_max` | Memory the game uses right now, and the most it may use, in MB |
 | `entities`                 | Entities loaded around you: mobs, items, players...            |
+| `entities_rendered`        | Entities drawn on screen right now                             |
+| `loaded_chunks`            | Chunks your game has loaded                                    |
 
 ### Server
 

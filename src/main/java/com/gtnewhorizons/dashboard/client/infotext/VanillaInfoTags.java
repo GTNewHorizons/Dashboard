@@ -259,6 +259,13 @@ public final class VanillaInfoTags {
             () -> Runtime.getRuntime()
                 .maxMemory() / BYTES_PER_MB);
         player("entities", "debug", 20, player -> player.worldObj.loadedEntityList.size());
+        InfoTags.register("minecraft:entities_rendered", "debug", 20, VanillaInfoTags::getRenderedEntities);
+        player(
+            "loaded_chunks",
+            "debug",
+            20,
+            player -> player.worldObj.getChunkProvider()
+                .getLoadedChunkCount());
 
         player("server_name", "server", 100, VanillaInfoTags::getServerName);
         player("server_address", "server", 100, player -> {
@@ -533,6 +540,19 @@ public final class VanillaInfoTags {
         int end = parts[part].indexOf(' ');
         try {
             return end > 0 ? Integer.parseInt(parts[part].substring(0, end)) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** The first number of F3's entity line, which Minecraft writes as "E: drawn/loaded. ...". */
+    private static Object getRenderedEntities() {
+        String debug = Minecraft.getMinecraft()
+            .getEntityDebug();
+        int start = debug.indexOf(' ') + 1;
+        int end = debug.indexOf('/');
+        try {
+            return start > 0 && end > start ? Integer.parseInt(debug.substring(start, end)) : null;
         } catch (NumberFormatException e) {
             return null;
         }
