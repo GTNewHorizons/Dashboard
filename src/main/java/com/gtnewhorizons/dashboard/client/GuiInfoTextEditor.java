@@ -273,7 +273,7 @@ public class GuiInfoTextEditor extends GuiScreen {
         y = linesTop;
         for (int index = shownFirstRow; index < shownFirstRow + visibleRows; index++) {
             RowPlace place = rows.get(index);
-            int indent = (place.indent + (place.row > 0 ? 1 : 0)) * INDENT;
+            int indent = Math.min((place.indent + (place.row > 0 ? 1 : 0)) * INDENT, fieldWidth - SMALL_BUTTON);
             HudBounds bounds = new HudBounds(
                 rightX + indent,
                 y,
