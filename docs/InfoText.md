@@ -181,6 +181,7 @@ Without a format, numbers show up to 2 digits after the dot.
 | `{icon:hotbar_1}`        | A hotbar slot, `hotbar_1` to `hotbar_9`                                |
 | `{icon:effect:speed}`    | An effect's icon, by name or id, like `{icon:effect:1}`                |
 | `{icon:effects}`         | The icons of all effects on you, side by side                          |
+| `{icon:effect_1}`        | The icon of one effect on you by its place, `effect_1` to `effect_10`  |
 
 To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
 nothing.
@@ -200,7 +201,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `in_chunk_x` `in_chunk_z`          | Where you are inside your chunk, 0 to 15                        |
 | `facing`                           | The way you look: north, south, east or west                    |
 | `fine_facing`                      | The same in 8 directions, like north_west                       |
-| `facing_name` `fine_facing_name`   | The same to read, like North or North West                      |
+| `facing_name` `fine_facing_name`   | The same to read, like North or North-West                      |
 | `facing_short` `fine_facing_short` | The same in short, like N or NW                                 |
 | `yaw`                              | The way you look, -180 to 180 (0 is south, 90 is west)          |
 | `pitch`                            | How far up or down you look, -90 (up) to 90 (down)              |
@@ -336,15 +337,22 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 ### Potions
 
-| Tag                                      | Value                                                  |
-|------------------------------------------|--------------------------------------------------------|
-| `potions`                                | Your effects, like Speed II 1:30, Haste 0:45           |
-| `potion_count`                           | How many effects are on you                            |
-| `potion_ids`                             | Your effects with their ids, like Speed (1), Haste (3) |
-| `<name>_time`, like `speed_time`         | Seconds left of an effect, 0 when not on you           |
-| `<name>_level`, like `speed_level`       | The effect's level (Speed II is 2), 0 when not on you  |
-| `potion_<id>_time`, like `potion_1_time` | The same by the effect's id                            |
-| `potion_<id>_level`                      | The same by the effect's id                            |
+| Tag                                      | Value                                                          |
+|------------------------------------------|----------------------------------------------------------------|
+| `potions`                                | Your effects, like Speed II 1:30, Haste 0:45                   |
+| `potion_count`                           | How many effects are on you                                    |
+| `potion_ids`                             | Your effects with their ids, like Speed (1), Haste (3)         |
+| `<name>_time`, like `speed_time`         | Seconds left of an effect, 0 when not on you                   |
+| `<name>_level`, like `speed_level`       | The effect's level (Speed II is 2), 0 when not on you          |
+| `potion_<id>_time`, like `potion_1_time` | The same by the effect's id                                    |
+| `potion_<id>_level`                      | The same by the effect's id                                    |
+| `effect_1_name` to `effect_10_name`      | The name of the 1st to 10th effect on you, empty when none     |
+| `effect_1_level` to `effect_10_level`    | Its level, 0 when none                                         |
+| `effect_1_time` to `effect_10_time`      | Its seconds left, 0 when none                                  |
+| `effect_1_bad` to `effect_10_bad`        | `true` when it is a bad effect, like Poison                    |
+
+The numbered effects are in the same order as `{potions}` and `{icon:effects}`, so `effect_1` is always the first one
+there.
 
 Minecraft's effects use these names: `speed`, `slowness`, `haste`, `mining_fatigue`, `strength`, `instant_health`,
 `instant_damage`, `jump_boost`, `nausea`, `regeneration`, `resistance`, `fire_resistance`, `water_breathing`,

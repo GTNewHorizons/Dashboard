@@ -314,6 +314,10 @@ dashboard.info_text.tag.minecraft.speed_time=Seconds left of an effect, 0 when n
 dashboard.info_text.tag.minecraft.speed_level=The level of an effect (Speed II is 2), 0 when not on you.\nWorks for every effect: night_vision_level, haste_level...
 dashboard.info_text.tag.minecraft.potion_1_time=Seconds left of an effect by its id, 0 when not on you.\nWorks for every effect, find ids with {potion_ids}
 dashboard.info_text.tag.minecraft.potion_1_level=The level of an effect by its id, 0 when not on you.\nWorks for every effect, find ids with {potion_ids}
+dashboard.info_text.tag.minecraft.effect_1_name=The name of the first effect on you, empty when none.\nWorks up to effect_10, in the same order as {potions}
+dashboard.info_text.tag.minecraft.effect_1_level=The level of the first effect on you, 0 when none.\nWorks up to effect_10_level
+dashboard.info_text.tag.minecraft.effect_1_time=Seconds left of the first effect on you, 0 when none.\nWorks up to effect_10_time. Show it as 1:30 with {effect_1_time|time}
+dashboard.info_text.tag.minecraft.effect_1_bad=True when the first effect on you is a bad one, like Poison.\nWorks up to effect_10_bad
 
 dashboard.info_text.moon.0=Full Moon
 dashboard.info_text.moon.1=Waning Gibbous
@@ -359,6 +363,7 @@ dashboard.info_text.icon.boots=The boots you wear
 dashboard.info_text.icon.hotbar_1=A hotbar slot, hotbar_1 to hotbar_9
 dashboard.info_text.icon.clock=Any item by its id. Hold an item and use {held_id} to find its id
 dashboard.info_text.icon.effects=The icons of all effects on you, side by side
+dashboard.info_text.icon.effect_1=The icon of the first effect on you, up to effect_10. Nothing when none
 dashboard.info_text.icon.effect:speed=Any effect's icon, by its name or id, like {icon:effect:1}.\nFind ids with {potion_ids}
 
 dashboard.info_text.format.round=Rounds to a whole number: 12.6 shows 13
