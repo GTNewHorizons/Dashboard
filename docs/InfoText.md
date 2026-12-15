@@ -204,22 +204,31 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 ### World
 
-| Tag            | Value                                                              |
-|----------------|--------------------------------------------------------------------|
-| `biome`        | The biome you are in                                               |
-| `biome_id`     | The biome's id                                                     |
-| `dimension`    | The dimension you are in                                           |
-| `dimension_id` | The dimension's id (0 is the Overworld)                            |
-| `difficulty`   | peaceful, easy, normal or hard                                     |
-| `light`        | Block light at your feet, 0 to 15 (torches, not the sun)           |
-| `sky_light`    | Sun light at your feet, 0 to 15 (15 under open sky, even at night) |
-| `weather`      | clear, rain or thunder                                             |
-| `moon_phase`   | The moon phase, 0 (full moon) to 7                                 |
-| `moon_name`    | The moon phase's name, like Full Moon                              |
-| `temperature`  | The temperature where you stand, like 0.8 (below 0.15 it snows)    |
-| `rainfall`     | How rainy the biome is, 0 (dry) to 1 (wet)                         |
-| `can_snow`     | `true` where rain falls as snow                                    |
-| `slime_chunk`  | `true` in a slime chunk. Singleplayer only, `{?}` on servers       |
+| Tag                 | Value                                                                    |
+|---------------------|--------------------------------------------------------------------------|
+| `biome`             | The biome you are in                                                     |
+| `biome_id`          | The biome's id                                                           |
+| `dimension`         | The dimension you are in                                                 |
+| `dimension_id`      | The dimension's id (0 is the Overworld)                                  |
+| `difficulty`        | peaceful, easy, normal or hard                                           |
+| `light`             | Block light at your feet, 0 to 15 (torches, not the sun)                 |
+| `sky_light`         | Sky light at your feet, 0 to 15 (15 under open sky, even at night)       |
+| `sun_light`         | Sky light at your feet right now, 0 to 15 (lower at night and in rain)   |
+| `total_light`       | The brighter of `light` and `sun_light`, what mob spawning uses          |
+| `head_light`        | Block light at your head, 0 to 15                                        |
+| `head_sun_light`    | Sky light at your head right now, 0 to 15                                |
+| `head_total_light`  | The brighter of `head_light` and `head_sun_light`                        |
+| `weather`           | clear, rain or thunder                                                   |
+| `raining`           | `true` while rain falls where you are (not snow, not in deserts)         |
+| `snowing`           | `true` while snow falls where you are                                    |
+| `thundering`        | `true` during a thunderstorm where you are (not in deserts)              |
+| `moon_phase`        | The moon phase, 0 (full moon) to 7                                       |
+| `moon_name`         | The moon phase's name, like Full Moon                                    |
+| `temperature`       | The temperature where you stand, like 0.8 (below 0.15 it snows)          |
+| `biome_temperature` | The biome's own temperature, without the cooling higher up               |
+| `rainfall`          | How rainy the biome is, 0 (dry) to 1 (wet)                               |
+| `can_snow`          | `true` where rain falls as snow                                          |
+| `slime_chunk`       | `true` in a slime chunk. Singleplayer only, `{?}` on servers             |
 
 ### Looked at
 
