@@ -388,6 +388,7 @@ dashboard.info_text.mistake.inner_braces=Inside { } write tags without braces, l
 dashboard.info_text.mistake.unclosed_text=A " is never closed
 dashboard.info_text.mistake.ends_early=Something is missing at the end of a { }
 dashboard.info_text.mistake.missing_bracket=A ( is never closed with )
+dashboard.info_text.mistake.needs_two_values=%s needs two or more values, like max(a, b)
 dashboard.info_text.mistake.not_a_number=Not a number: %s
 dashboard.info_text.mistake.unknown_tag=Unknown tag: %s
 dashboard.info_text.mistake.unknown_item=Unknown item for an icon: %s

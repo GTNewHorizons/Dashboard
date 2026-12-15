@@ -84,7 +84,7 @@ final class InfoTextExpression {
             } else if ("<>!=".indexOf(current) >= 0 && index + 1 < text.length() && text.charAt(index + 1) == '=') {
                 tokens.add(text.substring(index, index + 2));
                 index += 2;
-            } else if ("+-*/%()<>".indexOf(current) >= 0) {
+            } else if ("+-*/%()<>,".indexOf(current) >= 0) {
                 tokens.add(String.valueOf(current));
                 index++;
             } else if (current == '{' || current == '}') {
@@ -241,6 +241,9 @@ final class InfoTextExpression {
                 Boolean value = Boolean.valueOf(token);
                 return (CheckNode) tick -> value;
             }
+            if (isBiggestOrSmallest(token) && accept("(")) {
+                return readBiggestOrSmallest(token);
+            }
             if (Character.isLetter(token.charAt(0)) || token.charAt(0) == '_') {
                 InfoTag tag = InfoTags.find(token);
                 if (tag == null) {
@@ -250,6 +253,38 @@ final class InfoTextExpression {
             }
             throw new ReadException("unexpected", token);
         }
+
+        /** Only when a ( follows the name, so a tag called max or min still reads as a tag. */
+        private Node readBiggestOrSmallest(String name) {
+            List<Node> values = new ArrayList<>();
+            do {
+                values.add(readOr());
+            } while (accept(","));
+            if (!accept(")")) {
+                throw new ReadException("missing_bracket");
+            }
+            if (values.size() < 2) {
+                throw new ReadException("needs_two_values", name);
+            }
+            boolean biggest = name.equals("max");
+            return tick -> {
+                Double result = null;
+                for (Node value : values) {
+                    Double number = asNumber(value.evaluate(tick));
+                    if (number == null) {
+                        return null;
+                    }
+                    if (result == null || (biggest ? number > result : number < result)) {
+                        result = number;
+                    }
+                }
+                return result;
+            };
+        }
+    }
+
+    private static boolean isBiggestOrSmallest(String token) {
+        return token.equals("max") || token.equals("min");
     }
 
     private static boolean isComparison(String token) {
