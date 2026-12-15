@@ -27,7 +27,7 @@ public final class InfoTextRows {
                 index += 2;
                 continue;
             }
-            int end = current == '{' ? line.indexOf('}', index + 1) : -1;
+            int end = current == '{' ? InfoTextLine.findPartEnd(line, index) : -1;
             if (end < 0) {
                 index++;
                 continue;

@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.GuiPlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -27,16 +26,20 @@ import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizon.gtnhlib.util.ClientUtil;
 import com.gtnewhorizon.gtnhlib.util.DirectionUtil;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.network.FMLNetworkEvent;
 import cpw.mods.fml.common.registry.GameData;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /** Minecraft's own values, as minecraft: tags. */
 @SideOnly(Side.CLIENT)
-final class VanillaInfoTags {
+@EventBusSubscriber(side = Side.CLIENT)
+public final class VanillaInfoTags {
 
     private static final int TICKS_PER_DAY = 24000;
     private static final int DAYS_PER_YEAR = 365;
@@ -52,8 +55,7 @@ final class VanillaInfoTags {
     private static final DateTimeFormatter REAL_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final long BYTES_PER_MB = 1024 * 1024;
 
-    private static NetHandlerPlayClient joinedConnection;
-    private static long joinedAt;
+    private static long joinedAt = System.currentTimeMillis();
 
     private VanillaInfoTags() {}
 
@@ -143,7 +145,7 @@ final class VanillaInfoTags {
             () -> LocalDate.now()
                 .getDayOfWeek()
                 .getDisplayName(TextStyle.FULL, Locale.ENGLISH));
-        player("play_time", "time", 20, VanillaInfoTags::getPlayTime);
+        player("play_time", "time", 20, player -> getPlayTime());
 
         player("health", "player", 2, EntityLivingBase::getHealth);
         player("max_health", "player", 2, EntityLivingBase::getMaxHealth);
@@ -487,12 +489,14 @@ final class VanillaInfoTags {
         return server != null ? server.serverName : "";
     }
 
+    /** Singleplayer worlds count too. */
+    @SubscribeEvent
+    public static void onConnected(FMLNetworkEvent.ClientConnectedToServerEvent event) {
+        joinedAt = System.currentTimeMillis();
+    }
+
     /** Seconds since you joined this world or server, kept through deaths and dimension changes. */
-    private static long getPlayTime(EntityClientPlayerMP player) {
-        if (player.sendQueue != joinedConnection) {
-            joinedConnection = player.sendQueue;
-            joinedAt = System.currentTimeMillis();
-        }
+    private static long getPlayTime() {
         return (System.currentTimeMillis() - joinedAt) / 1000;
     }
 }

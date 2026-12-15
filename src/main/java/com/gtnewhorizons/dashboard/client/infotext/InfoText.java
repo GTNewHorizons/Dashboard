@@ -1,7 +1,6 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,12 +39,19 @@ public final class InfoText {
     public static final int LINE_HEIGHT = 10;
     private static final int MARGIN = 2;
     private static final int EMPTY_WIDTH = 40;
-    private static final int MAX_READ_LINES = 512;
-    private static final int ITEM_ICON_SIZE = 8;
+    private static final int MAX_READ_LINES = 4096;
+    static final int ITEM_ICON_SIZE = 8;
 
     /** Every block seen in any layout, by element id. */
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
-    private static final Map<String, InfoTextLine> READ_LINES = new HashMap<>();
+    /** Forgets the line used longest ago once full. */
+    private static final Map<String, InfoTextLine> READ_LINES = new LinkedHashMap<>(16, 0.75F, true) {
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, InfoTextLine> eldest) {
+            return size() > MAX_READ_LINES;
+        }
+    };
 
     private InfoText() {}
 
@@ -117,9 +123,6 @@ public final class InfoText {
     private static InfoTextLine getRead(String line) {
         InfoTextLine read = READ_LINES.get(line);
         if (read == null) {
-            if (READ_LINES.size() >= MAX_READ_LINES) {
-                READ_LINES.clear();
-            }
             read = InfoTextLine.read(line);
             READ_LINES.put(line, read);
         }
@@ -138,6 +141,17 @@ public final class InfoText {
             texts.add(mistake.getText());
         }
         return texts;
+    }
+
+    /** How many of the first lines are shown right now, leaving out those an if hides. */
+    public static int countShownLines(InfoTextBlock text, int lines, boolean markMistakes) {
+        int shown = 0;
+        for (int i = 0; i < Math.min(lines, text.lines.size()); i++) {
+            if (getRead(text.lines.get(i)).getShown(markMistakes) != null) {
+                shown++;
+            }
+        }
+        return shown;
     }
 
     public static void draw(InfoTextBlock text, HudBounds bounds) {
@@ -181,21 +195,27 @@ public final class InfoText {
     /** Icon at half size, so it fits a text line. */
     static void drawItemIcon(ItemStack stack, int x, int y) {
         GL11.glPushMatrix();
-        GL11.glTranslatef(x, y, 0);
-        GL11.glScalef(0.5F, 0.5F, 1);
-        PreviewDrawing.drawItem(stack, 0, 0, false);
-        GL11.glPopMatrix();
+        try {
+            GL11.glTranslatef(x, y, 0);
+            GL11.glScalef(0.5F, 0.5F, 1);
+            PreviewDrawing.drawItem(stack, 0, 0, false);
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
     /** As big as a half size item, so both fit a text line the same. */
     static void drawEffectIcon(Potion potion, PotionEffect effect, int x, int y) {
         float scale = ITEM_ICON_SIZE / (float) StatusEffects.ICON_SIZE;
         GL11.glPushMatrix();
-        GL11.glTranslatef(x, y, 0);
-        GL11.glScalef(scale, scale, 1);
-        GL11.glColor4f(1, 1, 1, 1);
-        StatusEffects.drawIcon(potion, effect, 0, 0);
-        GL11.glPopMatrix();
+        try {
+            GL11.glTranslatef(x, y, 0);
+            GL11.glScalef(scale, scale, 1);
+            GL11.glColor4f(1, 1, 1, 1);
+            StatusEffects.drawIcon(potion, effect, 0, 0);
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
     private static final class Block {

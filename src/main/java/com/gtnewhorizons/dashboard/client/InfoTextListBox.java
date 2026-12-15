@@ -214,12 +214,15 @@ abstract class InfoTextListBox<T> {
             return;
         }
         GuiHelpers.startClip(bounds.x, bounds.y, bounds.width, bounds.height);
-        T hovered = getHoveredItem(mouseX, mouseY);
-        int[] tops = getShownRowTops();
-        for (int i = 0; i < tops.length; i++) {
-            drawRow(scrollbar.getFirst() + i, tops[i], hovered);
+        try {
+            T hovered = getHoveredItem(mouseX, mouseY);
+            int[] tops = getShownRowTops();
+            for (int i = 0; i < tops.length; i++) {
+                drawRow(scrollbar.getFirst() + i, tops[i], hovered);
+            }
+        } finally {
+            GuiHelpers.endClip();
         }
-        GuiHelpers.endClip();
         scrollbar.draw(mouseX, mouseY);
     }
 

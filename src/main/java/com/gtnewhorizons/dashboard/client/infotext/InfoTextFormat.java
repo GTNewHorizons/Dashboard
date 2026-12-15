@@ -125,14 +125,14 @@ final class InfoTextFormat {
             return value != null ? value.toString() : null;
         }
         double number = ((Number) value).doubleValue();
+        if (percent && !time) {
+            number *= 100;
+        }
         if (Double.isNaN(number) || Double.isInfinite(number)) {
             return null;
         }
         if (time) {
             return getTime((long) number);
-        }
-        if (percent) {
-            number *= 100;
         }
         String text;
         if (shortOptions != null) {

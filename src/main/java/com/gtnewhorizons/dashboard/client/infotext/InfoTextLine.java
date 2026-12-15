@@ -27,8 +27,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class InfoTextLine {
 
     static final String BROKEN = "{?}";
-    /** Room left in the text for an icon, about as wide as a half size item. */
-    private static final String ICON_ROOM = "  ";
     private static final String EFFECT_PREFIX = "effect:";
     /** Every effect on you, side by side. */
     private static final String LIVE_EFFECTS = "effects";
@@ -37,10 +35,9 @@ final class InfoTextLine {
     private final List<InfoTextMistake> mistakes;
     /** Lines with an if are hidden while it leaves them empty. Lines typed empty stay, as spacers. */
     private final boolean hasIf;
-    private Shown kept;
-    private int keptTick;
-    private boolean keptMarked;
-    private boolean isKept;
+    private final Shown[] kept = new Shown[2];
+    private final int[] keptTicks = new int[2];
+    private final boolean[] isKept = new boolean[2];
 
     private InfoTextLine(List<Piece> pieces, List<InfoTextMistake> mistakes, boolean hasIf) {
         this.pieces = pieces;
@@ -63,7 +60,7 @@ final class InfoTextLine {
             } else if (current == '{') {
                 List<Piece> target = openIfs.isEmpty() ? pieces : openIfs.peek().current;
                 addText(target, text);
-                int end = line.indexOf('}', index + 1);
+                int end = findPartEnd(line, index);
                 String part = end < 0 ? null
                     : line.substring(index + 1, end)
                         .trim();
@@ -154,6 +151,23 @@ final class InfoTextLine {
 
     static boolean isBrace(char character) {
         return character == '{' || character == '}';
+    }
+
+    /**
+     * Where the part starting at this { ends. A } inside "quotes" does not count, unless the quote is never closed,
+     * like while it is still being typed. -1 when the part has no end.
+     */
+    static int findPartEnd(String text, int open) {
+        boolean inText = false;
+        for (int i = open + 1; i < text.length(); i++) {
+            char character = text.charAt(i);
+            if (character == '"') {
+                inText = !inText;
+            } else if (character == '}' && !inText) {
+                return i;
+            }
+        }
+        return text.indexOf('}', open + 1);
     }
 
     private static void addText(List<Piece> pieces, StringBuilder text) {
@@ -324,16 +338,16 @@ final class InfoTextLine {
      */
     Shown getShown(boolean markMistakes) {
         int tick = InfoTags.getTick();
-        if (isKept && keptTick == tick && keptMarked == markMistakes) {
-            return kept;
+        int slot = markMistakes ? 1 : 0;
+        if (isKept[slot] && keptTicks[slot] == tick) {
+            return kept[slot];
         }
         Shown out = new Shown();
         appendAll(pieces, out, tick, markMistakes);
-        kept = hasIf && out.icons.isEmpty() && !hasVisibleText(out.text) ? null : out;
-        keptTick = tick;
-        keptMarked = markMistakes;
-        isKept = true;
-        return kept;
+        kept[slot] = hasIf && out.icons.isEmpty() && !hasVisibleText(out.text) ? null : out;
+        keptTicks[slot] = tick;
+        isKept[slot] = true;
+        return kept[slot];
     }
 
     /** Anything but § codes. Minecraft's own check misses Angelica's codes, like the six digits of a hex color. */
@@ -393,7 +407,15 @@ final class InfoTextLine {
         private void addIcon(InfoTextIcon icon) {
             icons.add(icon);
             iconPlaces.add(text.length());
-            text.append(ICON_ROOM);
+            appendIconRoom();
+        }
+
+        /** Spaces at least as wide as an icon. */
+        private void appendIconRoom() {
+            int spaceWidth = Math.max(1, Minecraft.getMinecraft().fontRenderer.getCharWidth(' '));
+            for (int room = 0; room < InfoText.ITEM_ICON_SIZE; room += spaceWidth) {
+                text.append(' ');
+            }
         }
 
         String getText() {

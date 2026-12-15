@@ -44,7 +44,7 @@ public final class InfoTextHighlight {
             if (current == '\\' && index + 1 < text.length() && InfoTextLine.isBrace(text.charAt(index + 1))) {
                 index += 2;
             } else if (current == '{') {
-                int end = text.indexOf('}', index + 1);
+                int end = InfoTextLine.findPartEnd(text, index);
                 if (end < 0) {
                     Arrays.fill(kinds, index, text.length(), Kind.MISTAKE);
                     break;

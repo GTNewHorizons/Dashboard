@@ -279,6 +279,8 @@ public class GuiInfoTextEditor extends GuiScreen {
                 y,
                 Math.max(SMALL_BUTTON, fieldWidth - indent),
                 GuiHelpers.BUTTON_HEIGHT);
+            String rowText = lineRows.get(place.line)
+                .get(place.row);
             InfoTextField rowBox = withText(
                 new InfoTextField(
                     fontRendererObj,
@@ -287,8 +289,10 @@ public class GuiInfoTextEditor extends GuiScreen {
                     bounds.width,
                     GuiHelpers.BUTTON_HEIGHT,
                     syntaxHighlight),
-                lineRows.get(place.line)
-                    .get(place.row));
+                rowText);
+            rowBox.setMaxStringLength(
+                MAX_LENGTH - block.lines.get(place.line)
+                    .length() + rowText.length());
             if (place.line == keptLine && place.row == keptRow) {
                 rowBox.setFocused(true);
                 if (keptCursor >= 0) {
@@ -862,12 +866,16 @@ public class GuiInfoTextEditor extends GuiScreen {
             height - BOTTOM_HEIGHT,
             ColorUtils.barSettings.getColor());
         int textTop = previewTop + PREVIEW_PADDING;
+        int linesAbove = InfoText.countShownLines(block, shownFirstLine, true);
         GuiHelpers.startClip(rightX, textTop, previewWidth, previewLines * InfoText.LINE_HEIGHT);
-        InfoText.draw(
-            block,
-            InfoText.measure(block, rightX + PREVIEW_PADDING, textTop - shownFirstLine * InfoText.LINE_HEIGHT),
-            true);
-        GuiHelpers.endClip();
+        try {
+            InfoText.draw(
+                block,
+                InfoText.measure(block, rightX + PREVIEW_PADDING, textTop - linesAbove * InfoText.LINE_HEIGHT),
+                true);
+        } finally {
+            GuiHelpers.endClip();
+        }
     }
 
     private void drawPanel(int mouseX, int mouseY) {
