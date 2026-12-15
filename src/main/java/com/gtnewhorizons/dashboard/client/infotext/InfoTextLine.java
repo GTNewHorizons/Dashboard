@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -32,6 +33,7 @@ final class InfoTextLine {
     private static final String LIVE_EFFECTS = "effects";
     /** One effect on you by its place, like effect_1. */
     private static final String LIVE_EFFECT_NUMBER = "effect_[1-9]\\d?";
+    private static final String LIVE_PING = "ping";
 
     private final List<Piece> pieces;
     private final List<InfoTextMistake> mistakes;
@@ -225,8 +227,8 @@ final class InfoTextLine {
     }
 
     /**
-     * One of your own items, like held or hotbar_1, or the effects on you, all or one by its place like effect_1, which
-     * change as they do. Otherwise an item
+     * One of your own items, like held or hotbar_1, the effects on you, all or one by its place like effect_1, or your
+     * ping bars, which change as they do. Otherwise an item
      * by its id, like minecraft:clock, with its meta after another colon, like minecraft:wool:14, or an effect by its
      * name or id, like effect:speed.
      */
@@ -248,6 +250,15 @@ final class InfoTextLine {
                 PotionEffect effect = player != null ? PotionInfoTags.getEffectAt(player, number) : null;
                 if (effect != null) {
                     out.addIcon(getEffectIcon(effect));
+                }
+            };
+        }
+        if (LIVE_PING.equals(name)) {
+            return (out, tick, markMistakes) -> {
+                EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
+                Integer ping = player != null ? VanillaInfoTags.getPing(player) : null;
+                if (ping != null) {
+                    out.addIcon((x, y) -> InfoText.drawPingIcon(ping, x, y));
                 }
             };
         }

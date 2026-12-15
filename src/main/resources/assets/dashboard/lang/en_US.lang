@@ -368,6 +368,7 @@ dashboard.info_text.icon.hotbar_1=A hotbar slot, hotbar_1 to hotbar_9
 dashboard.info_text.icon.clock=Any item by its id. Hold an item and use {held_id} to find its id
 dashboard.info_text.icon.effects=The icons of all effects on you, side by side
 dashboard.info_text.icon.effect_1=The icon of the first effect on you, up to effect_10. Nothing when none
+dashboard.info_text.icon.ping=Your signal bars from the Tab list, changing with your ping
 dashboard.info_text.icon.effect:speed=Any effect's icon, by its name or id, like {icon:effect:1}.\nFind ids with {potion_ids}
 
 dashboard.info_text.format.round=Rounds to a whole number: 12.6 shows 13

@@ -182,6 +182,7 @@ Without a format, numbers show up to 2 digits after the dot.
 | `{icon:effect:speed}`    | An effect's icon, by name or id, like `{icon:effect:1}`                |
 | `{icon:effects}`         | The icons of all effects on you, side by side                          |
 | `{icon:effect_1}`        | The icon of one effect on you by its place, `effect_1` to `effect_10`  |
+| `{icon:ping}`            | Your signal bars from the Tab list, changing with your ping            |
 
 To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
 nothing.

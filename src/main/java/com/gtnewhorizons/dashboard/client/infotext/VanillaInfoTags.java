@@ -507,7 +507,7 @@ public final class VanillaInfoTags {
     }
 
     /** From the Tab list, null while you are not on it yet. */
-    private static Object getPing(EntityClientPlayerMP player) {
+    static Integer getPing(EntityClientPlayerMP player) {
         String name = player.getCommandSenderName();
         for (GuiPlayerInfo info : player.sendQueue.playerInfoList) {
             if (info.name.equals(name)) {
