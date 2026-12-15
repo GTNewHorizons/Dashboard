@@ -189,6 +189,7 @@ dashboard.info_text.group.armor=Armor
 dashboard.info_text.group.debug=Debug
 dashboard.info_text.group.server=Server
 dashboard.info_text.group.potions=Potions
+dashboard.info_text.group.nearby_players=Nearby players
 dashboard.info_text.group.colors=Colors
 dashboard.info_text.group.icons=Icons
 dashboard.info_text.group.formats=Number formats
@@ -318,6 +319,9 @@ dashboard.info_text.tag.minecraft.effect_1_name=The name of the first effect on 
 dashboard.info_text.tag.minecraft.effect_1_level=The level of the first effect on you, 0 when none.\nWorks up to effect_10_level
 dashboard.info_text.tag.minecraft.effect_1_time=Seconds left of the first effect on you, 0 when none.\nWorks up to effect_10_time. Show it as 1:30 with {effect_1_time|time}
 dashboard.info_text.tag.minecraft.effect_1_bad=True when the first effect on you is a bad one, like Poison.\nWorks up to effect_10_bad
+dashboard.info_text.tag.minecraft.nearby_player_count=How many other players your game can see near you. Sneaking players are not counted
+dashboard.info_text.tag.minecraft.nearby_player_1_name=The name of the closest other player, empty when none.\nWorks up to nearby_player_10_name
+dashboard.info_text.tag.minecraft.nearby_player_1_distance=Blocks to the closest other player, 0 when none.\nWorks up to nearby_player_10_distance
 
 dashboard.info_text.moon.0=Full Moon
 dashboard.info_text.moon.1=Waning Gibbous
