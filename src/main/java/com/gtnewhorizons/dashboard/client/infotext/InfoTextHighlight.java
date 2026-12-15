@@ -143,7 +143,7 @@ public final class InfoTextHighlight {
         }
         if (Character.isLetter(first) || first == '_') {
             return switch (token) {
-                case "and", "or", "not", "true", "false" -> Kind.KEYWORD;
+                case "and", "or", "not", "true", "false", "max", "min" -> Kind.KEYWORD;
                 default -> Kind.TAG;
             };
         }

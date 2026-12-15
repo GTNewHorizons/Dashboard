@@ -116,11 +116,13 @@ gets a red frame telling you so, but still shows.
 
 Inside `{ }` you can also do maths with tags and numbers:
 
-| Write     | Does                                       |
-|-----------|--------------------------------------------|
-| `+ - * /` | Add, subtract, multiply, divide            |
-| `%`       | What is left after dividing: `{day % 365}` |
-| `( )`     | Do this part first: `{(x + 5) * 2}`        |
+| Write         | Does                                                   |
+|---------------|--------------------------------------------------------|
+| `+ - * /`     | Add, subtract, multiply, divide                        |
+| `%`           | What is left after dividing: `{day % 365}`             |
+| `( )`         | Do this part first: `{(x + 5) * 2}`                    |
+| `max( , )`    | The biggest of two or more values: `{max(health, 10)}` |
+| `min( , )`    | The smallest of two or more values: `{min(food, 6)}`   |
 
 Checks give `true` or `false`, mostly for [ifs](#ifs):
 
