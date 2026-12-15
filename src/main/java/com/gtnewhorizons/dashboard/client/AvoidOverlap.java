@@ -265,8 +265,8 @@ final class AvoidOverlap {
     }
 
     /** The side where it has to move the least, so it stays as close to its own spot as it can. */
-    private static HudBounds findClosestSpot(HudBounds bounds, AvoidSide tried, List<HudBounds> inTheWay,
-        int screenWidth, int screenHeight) {
+    static HudBounds findClosestSpot(HudBounds bounds, AvoidSide tried, List<HudBounds> inTheWay, int screenWidth,
+        int screenHeight) {
         HudBounds closest = bounds;
         int closestDistance = Integer.MAX_VALUE;
         for (AvoidSide side : AvoidSide.values()) {
@@ -284,7 +284,7 @@ final class AvoidOverlap {
     }
 
     /** Pushes past each element in the way until it is clear. Null if it ends up off screen. */
-    private static HudBounds pushAside(HudBounds bounds, AvoidSide side, List<HudBounds> inTheWay, int screenWidth,
+    static HudBounds pushAside(HudBounds bounds, AvoidSide side, List<HudBounds> inTheWay, int screenWidth,
         int screenHeight) {
         HudBounds moved = bounds;
         HudBounds overlap = findOverlap(moved, inTheWay);

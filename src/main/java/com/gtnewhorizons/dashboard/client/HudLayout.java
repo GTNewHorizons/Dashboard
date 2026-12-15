@@ -622,7 +622,7 @@ public final class HudLayout {
                 file.getParentFile()
                     .toPath());
             try (Writer writer = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(states, STATES_TYPE, writer);
+                writeStates(states, writer);
             }
             changed = false;
         } catch (Exception e) {
@@ -652,7 +652,7 @@ public final class HudLayout {
         File file = getFile(loadedLayout);
         if (file.isFile()) {
             try (Reader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
-                Map<String, HudElementState> loaded = GSON.fromJson(reader, STATES_TYPE);
+                Map<String, HudElementState> loaded = readStates(reader);
                 if (loaded != null) {
                     return loaded;
                 }
@@ -661,6 +661,15 @@ public final class HudLayout {
             }
         }
         return new LinkedHashMap<>();
+    }
+
+    /** Null for an empty file. */
+    static Map<String, HudElementState> readStates(Reader reader) {
+        return GSON.fromJson(reader, STATES_TYPE);
+    }
+
+    static void writeStates(Map<String, HudElementState> states, Writer writer) {
+        GSON.toJson(states, STATES_TYPE, writer);
     }
 
     /** The first layout keeps the name it had before there were more. */

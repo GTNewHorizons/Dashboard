@@ -337,7 +337,10 @@ final class InfoTextLine {
      * The line as it is drawn right now, or null while an if leaves it empty. Marking makes the {?} of mistakes red.
      */
     Shown getShown(boolean markMistakes) {
-        int tick = InfoTags.getTick();
+        return getShown(markMistakes, InfoTags.getTick());
+    }
+
+    Shown getShown(boolean markMistakes, int tick) {
         int slot = markMistakes ? 1 : 0;
         if (isKept[slot] && keptTicks[slot] == tick) {
             return kept[slot];

@@ -44,6 +44,11 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:TinkersConstruct:1.15.8-GTNH:dev")
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:witchery-69673:2234410"))
 
+    testImplementation(platform("org.junit:junit-bom:5.14.1"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.mockito:mockito-core:5.+")
+
     // configurations.configureEach {
     //     exclude group: "com.github.GTNewHorizons", module: "TinkersConstruct"
     //     exclude group: "com.github.GTNewHorizons", module: "TiC-Tooltips"

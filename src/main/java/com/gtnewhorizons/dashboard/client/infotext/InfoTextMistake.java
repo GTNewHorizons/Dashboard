@@ -21,6 +21,10 @@ final class InfoTextMistake {
         this.detail = detail;
     }
 
+    String getKey() {
+        return key;
+    }
+
     String getText() {
         return StatCollector.translateToLocalFormatted("dashboard.info_text.mistake." + key, detail);
     }
