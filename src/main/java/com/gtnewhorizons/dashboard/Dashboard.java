@@ -14,6 +14,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     version = Tags.VERSION,
     name = "Dashboard",
     acceptedMinecraftVersions = "[1.7.10]",
+    acceptableRemoteVersions = "*",
     guiFactory = "com.gtnewhorizons.dashboard.client.DashboardGuiFactory",
     dependencies = "required-after:gtnhlib@[0.12.13,)")
 public class Dashboard {
