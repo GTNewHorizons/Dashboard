@@ -360,6 +360,17 @@ Minecraft's effects use these names: `speed`, `slowness`, `haste`, `mining_fatig
 and `saturation`. Effects from other mods get a name from their own, in lower case with `_` between words. If a name
 does not work, use the id from `{potion_ids}`.
 
+### Nearby players
+
+| Tag                                                       | Value                                                    |
+|-----------------------------------------------------------|----------------------------------------------------------|
+| `nearby_player_count`                                     | How many other players your game can see near you        |
+| `nearby_player_1_name` to `nearby_player_10_name`         | The name of the closest to 10th closest player, or empty |
+| `nearby_player_1_distance` to `nearby_player_10_distance` | Blocks to that player, 0 when none                       |
+
+Sneaking players are left out, the same as their name tags hide. Use `{nearby_player_1_distance|round}` for whole
+blocks.
+
 ## Example lines
 
 ```

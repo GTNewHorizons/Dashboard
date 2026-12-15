@@ -57,6 +57,7 @@ public final class InfoText {
 
     public static void register() {
         VanillaInfoTags.register();
+        NearbyPlayerInfoTags.register();
         HudRegistry.addLayoutListener(InfoText::refresh);
         refresh();
     }
