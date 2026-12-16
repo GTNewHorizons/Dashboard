@@ -10,13 +10,13 @@ key.categories.dashboard_editor=仪表盘编辑器
 key.dashboard.reset=重置
 key.dashboard.lock=锁定
 key.dashboard.attach=附着
-key.dashboard.snap=吸附到元素（按住）
+key.dashboard.snap=对齐到元素（按住）
 key.dashboard.avoid=选择要避让的元素
 key.dashboard.avoid_direction=切换避让方向
 key.dashboard.hide_menu=隐藏编辑器菜单
 key.dashboard.size_modifier=调整大小（按住）
-key.dashboard.opacity_modifier=调整透明度（按住）
-key.dashboard.free_move_modifier=不吸附移动（按住）
+key.dashboard.opacity_modifier=调整不透明度（按住）
+key.dashboard.free_move_modifier=无对齐移动（按住）
 
 # Messages
 dashboard.message.images_shown=已显示图片
@@ -37,14 +37,14 @@ dashboard.editor.info_text_tooltip.content=文本、实时数值（如坐标或 
 dashboard.editor.customize_tooltip.bars=状态条：主题、填充方向和数字
 dashboard.editor.customize_tooltip.sections=还有准星、状态效果、屏幕叠加层、快捷栏和手持物品
 dashboard.editor.button.elements=元素
-dashboard.editor.elements_tooltip=元素列表，用于寻找隐藏的、太小的或被遮挡的元素
-dashboard.editor.elements_tooltip.hover=§6悬停§7 在行上可高亮其对应元素
-dashboard.editor.elements_tooltip.grab=§6左键点击§7 一行可拾取其元素，再次点击放下
-dashboard.editor.elements_tooltip.toggle=§6右键点击§7 一行可显示或隐藏其元素
+dashboard.editor.elements_tooltip=元素列表，用于寻找隐藏、太小，或被遮挡的元素
+dashboard.editor.elements_tooltip.hover=§6悬停§7 在条目上可高亮对应元素
+dashboard.editor.elements_tooltip.grab=§6左键点击§7 条目可拾取对应元素，再次点击放下
+dashboard.editor.elements_tooltip.toggle=§6右键点击§7 条目可显示或隐藏对应元素
 dashboard.editor.button.mods=模组
-dashboard.editor.mods_tooltip=选择哪些模组的元素在编辑器中显示
-dashboard.editor.mods_tooltip.game=未勾选的模组在游戏中仍会显示
-dashboard.editor.mods_tooltip.ctrl=§6Ctrl+点击§7 某个模组可切换其他所有模组
+dashboard.editor.mods_tooltip=选择哪些模组的元素会在编辑器中显示
+dashboard.editor.mods_tooltip.game=未勾选的模组仍会在游戏中显示
+dashboard.editor.mods_tooltip.ctrl=§6Ctrl+点击§7 某个模组可开关其他所有模组
 dashboard.editor.button.grid=网格
 dashboard.editor.button.grid.on=网格：开
 dashboard.editor.button.grid.off=网格：关
@@ -68,20 +68,20 @@ dashboard.editor.help_tooltip.title_5=有试过关掉再打开吗？
 dashboard.editor.help_tooltip.title_7=这条帮助和 5 秒前的一样
 dashboard.editor.help_tooltip.give_up=好吧，接下来靠你自己了
 dashboard.editor.help_tooltip.point=将鼠标悬停在元素上，然后：
-dashboard.editor.help_tooltip.move=§6拖动§7 移动（按住 §6[%s]§7 暂停吸附）
+dashboard.editor.help_tooltip.move=§6拖动§7 移动（按住 §6[%s]§7 可临时关闭自动对齐）
 dashboard.editor.help_tooltip.nudge=§6方向键§7 每次移动 1 像素
 dashboard.editor.help_tooltip.toggle=§6右键点击§7 显示或隐藏
 dashboard.editor.help_tooltip.reset=§6[%s]§7 重置位置
 dashboard.editor.help_tooltip.resize=§6[%s]+滚轮§7 调整大小
 dashboard.editor.help_tooltip.reset_size=§6[%s]+[%s]§7 重置大小
-dashboard.editor.help_tooltip.opacity=§6[%s]+滚轮§7 使背景半透明（部分元素）
-dashboard.editor.help_tooltip.reset_opacity=§6[%s]+[%s]§7 重置半透明背景
+dashboard.editor.help_tooltip.opacity=§6[%s]+滚轮§7 调整背景不透明度（对部分元素有效）
+dashboard.editor.help_tooltip.reset_opacity=§6[%s]+[%s]§7 重置背景不透明度
 dashboard.editor.help_tooltip.lock=§6[%s]§7 锁定，防止误操作
-dashboard.editor.help_tooltip.attach=§6[%s]§7，然后点击另一个元素使其跟随该元素（再次按 §6[%s]§7 解除附着）
-dashboard.editor.help_tooltip.snap=§6拖动§7 时按住 §6[%s]§7 即可吸附到其他元素
-dashboard.editor.help_tooltip.avoid=§6[%s]§7，然后点击另一个元素为其让出空间（再次按 §6[%s]§7 停止）
+dashboard.editor.help_tooltip.attach=§6[%s]§7 然后点击另一个元素使其跟随该元素（再次按 §6[%s]§7 解除附着）
+dashboard.editor.help_tooltip.snap=§6拖动§7 时按住 §6[%s]§7 即可对齐到其他元素
+dashboard.editor.help_tooltip.avoid=§6[%s]§7 然后点击另一个元素为其让出空间（再次按 §6[%s]§7 停止）
 dashboard.editor.help_tooltip.avoid_direction=§6[%s]§7 选择让出空间的方向
-dashboard.editor.help_tooltip.menu=拖动此菜单可移动它，或按 §6[%s]§7 隐藏
+dashboard.editor.help_tooltip.menu=可拖动来移动此菜单，或按 §6[%s]§7 隐藏
 dashboard.editor.help_tooltip.change_keys=可在 选项 > 控制 > 仪表盘编辑器 中更改部分按键
 dashboard.editor.help_tooltip.layout=正在编辑布局 %s（共 %s 个），游戏中按 §6[%s]§7 切换
 dashboard.editor.help_tooltip.ingameinfo=InGameInfoXML 文本需在游戏中开启后才会在此显示
@@ -137,7 +137,7 @@ dashboard.preview.scoreboard=分数
 
 ## Inventory (added by Dashboard)
 dashboard.element.inventory=物品栏
-dashboard.element.inventory.description=半透明背景上的 27 个物品栏槽位。\n§6[%s]+滚轮§7 调整其透明度。\n默认隐藏。
+dashboard.element.inventory.description=半透明背景上的 27 槽位玩家物品栏。\n§6[%s]+滚轮§7 调整背景不透明度。\n默认隐藏。
 dashboard.element.armor.helmet=盔甲：头盔
 dashboard.element.armor.chestplate=盔甲：胸甲
 dashboard.element.armor.leggings=盔甲：护腿
@@ -146,7 +146,7 @@ dashboard.element.armor.helmet_durability=盔甲：头盔耐久
 dashboard.element.armor.chestplate_durability=盔甲：胸甲耐久
 dashboard.element.armor.leggings_durability=盔甲：护腿耐久
 dashboard.element.armor.boots_durability=盔甲：靴子耐久
-dashboard.element.armor.description=\n彼此紧挨的护甲槽位会连成一条。\n拖动时§6按住 [%s]§7 可吸附到位。\n§6[%s]§7 可将其附着到另一件护甲上，使它们一起移动。\n默认隐藏。
+dashboard.element.armor.description=\n彼此紧挨的盔甲槽位会连成一条。\n§6按住 [%1$s]§7 拖动可对齐到位。\n§6[%3$s]§7 可将其附着到另一盔甲槽位上，使它们一起移动。\n默认隐藏。
 
 ## Item Pickups (added by Dashboard)
 dashboard.element.pickup_feed=物品拾取提示
@@ -154,27 +154,27 @@ dashboard.element.info_text=信息文本：%s
 
 ## Info Text editor
 dashboard.info_text.title=信息文本
-dashboard.info_text.new_block=添加新块
-dashboard.info_text.remove_block=删除块
-dashboard.info_text.block_name=块 %s
+dashboard.info_text.new_block=添加新文本块
+dashboard.info_text.remove_block=删除文本块
+dashboard.info_text.block_name=文本块 %s
 dashboard.info_text.align=对齐
 dashboard.info_text.align.left=左
 dashboard.info_text.align.center=居中
 dashboard.info_text.align.right=右
-dashboard.info_text.add_line=添加一行
-dashboard.info_text.rename=重命名块
+dashboard.info_text.add_line=添加文本行
+dashboard.info_text.rename=重命名文本块
 dashboard.info_text.view=展开视图
 dashboard.info_text.view.tooltip.content=像代码一样展开带条件判断的行：\n每个 {if}、{else_if}、{else} 和 {end_if} 各占一行\n仍作为一行保存
 dashboard.info_text.syntax=语法高亮
 dashboard.info_text.syntax.tooltip.content=为行中的标签、条件、数字、\n带引号的文本、格式和图标着色\n有错误的部分会变红
-dashboard.info_text.line_up=上移一行
-dashboard.info_text.line_down=下移一行
-dashboard.info_text.line_remove=删除行
+dashboard.info_text.line_up=向上移动该行
+dashboard.info_text.line_down=向下移动该行
+dashboard.info_text.line_remove=删除该行
 dashboard.info_text.preview=预览
-dashboard.info_text.preview.tooltip.content=在行下方显示预览、标签和预设行\n关闭后行区域会占用全部高度
+dashboard.info_text.preview.tooltip.content=在文本行下方显示预览、标签和预设文本行\n关闭后文本行区域会占用全部高度
 dashboard.info_text.panel.tags=标签
-dashboard.info_text.panel.preset_lines=预设行
-dashboard.info_text.empty=创建一个块以开始编写
+dashboard.info_text.panel.preset_lines=预设文本行
+dashboard.info_text.empty=创建一个文本块以开始编写
 dashboard.element.pickup_feed.description=短暂显示你拾取的物品。\n同种物品会累加到同一行。\n更多设置（时间、滑出）见：Dashboard config > 其他\n默认隐藏。
 
 dashboard.info_text.group.position=位置
@@ -194,8 +194,8 @@ dashboard.info_text.group.icons=图标
 dashboard.info_text.group.formats=数字格式
 
 ### Tags
-dashboard.info_text.panel.tags.tooltip=行中可用的实时数值
-dashboard.info_text.panel.tags.tooltip.content=§6点击§7 一个标签可将其插入光标处\n§6Shift+点击§7 可复制该标签\n在 | 后设置格式，如 §6{x|round}§7 或 §6{x|decimals=1}§7
+dashboard.info_text.panel.tags.tooltip=文本行中可用的实时数值
+dashboard.info_text.panel.tags.tooltip.content=§6点击§7 标签可将其插入光标处\n§6Shift+点击§7 可复制该标签\n在 | 后设置格式，如 §6{x|round}§7 或 §6{x|decimals=1}§7
 
 dashboard.info_text.tag.minecraft.x=你的 X 坐标
 dashboard.info_text.tag.minecraft.y=你的 Y 坐标（高度）
@@ -360,16 +360,16 @@ dashboard.info_text.mistake.bad_gradient=渐变需要两种颜色，如 {gradien
 dashboard.info_text.mistake.bad_decimals=decimals= 需要一个 0 到 %s 的整数
 
 ### Presets
-dashboard.info_text.panel.preset_lines.tooltip=现成的行
-dashboard.info_text.panel.preset_lines.tooltip.content=§6点击§7 一行可将其添加到当前正在编辑的行下方\n§6Shift+点击§7 可复制该行
+dashboard.info_text.panel.preset_lines.tooltip=预制的文本行
+dashboard.info_text.panel.preset_lines.tooltip.content=§6点击§7 文本行可将其添加到当前正在编辑的文本行下方\n§6Shift+点击§7 可复制该文本行
 
 ## Pictures (added by Dashboard)
-dashboard.element.image.pack=来自资源包的图片\n按 §6[%s]§7 隐藏或显示所有图片（%s）\n§6滚轮§7 缩放，§6中键拖动§7 平移查看（聊天栏中直接§6拖动§7）
-dashboard.element.image.folder=来自 config/dashboard/images 的图片\n按 §6[%s]§7 隐藏或显示所有图片（%s）\n§6滚轮§7 缩放，§6中键拖动§7 平移查看（聊天栏中直接§6拖动§7）
+dashboard.element.image.pack=来自资源包的图片\n隐藏或显示所有图片：§6[%s]§7（%s）\n§6滚轮§7 缩放，§6中键拖动§7 平移查看（聊天栏中直接 §6拖动§7 即可）
+dashboard.element.image.folder=来自 config/dashboard/images 的图片\n隐藏或显示所有图片：§6[%s]§7（%s）\n§6滚轮§7 缩放，§6中键拖动§7 平移查看（聊天栏中直接§6拖动§7）
 
 ## Tinkers' Construct (added by Dashboard)
 dashboard.element.tinkers.belt_hotbar=腰带快捷栏
-dashboard.element.tinkers.belt_hotbar.description=你旅行者腰带中的物品，\n按 §6[%s]§7（%s）可与快捷栏互换。\n§6[%s]+滚轮§7 调整其透明度。\n默认隐藏。
+dashboard.element.tinkers.belt_hotbar.description=你旅行者腰带中的物品，\n与快捷栏互换：§6[%s]§7（%s）\n§6[%s]+滚轮§7 调整其透明度。\n默认隐藏。
 
 ## GraviSuite
 dashboard.element.gravisuite.status=重力装甲状态
@@ -428,7 +428,7 @@ dashboard.element.ingameinfo.own_settings=InGameInfoXML 配置 > alignment offse
 
 ## Draconic Evolution
 dashboard.element.draconicevolution.info_box=龙之进化信息框
-dashboard.element.draconicevolution.armor_hud=龙之进化护甲 HUD
+dashboard.element.draconicevolution.armor_hud=龙之进化盔甲 HUD
 dashboard.element.draconicevolution.magnet_icon=龙之进化磁铁图标
 dashboard.element.draconicevolution.own_settings=§6[%s]§7 (%s) > 配置 HUD 详情
 
@@ -538,9 +538,9 @@ dashboard.element.journeymap.minimap.own_settings=JourneyMap 小地图选项 > �
 
 ## IndustrialCraft 2
 dashboard.element.ic2.armor_charge=盔甲电量
-dashboard.element.ic2.armor_charge.description=戴着纳米或量子头盔且其 HUD 开启时显示\n按 §6[%s]§7（%s）+ §6[%s]§7（%s）切换 HUD 模式
+dashboard.element.ic2.armor_charge.description=穿戴纳米或量子头盔且其 HUD 开启时显示\n切换 HUD 模式：§6[%s]§7（%s）+ §6[%s]§7（%s）
 dashboard.element.ic2.held_item=手持物品信息
-dashboard.element.ic2.held_item.description=在纳米或量子头盔的扩展 HUD 模式下显示\n按 §6[%s]§7（%s）+ §6[%s]§7（%s）切换 HUD 模式
+dashboard.element.ic2.held_item.description=在纳米或量子头盔的扩展 HUD 模式下显示\n切换 HUD 模式：§6[%s]§7（%s）+ §6[%s]§7（%s）
 
 # Customize screen
 dashboard.customize.title=自定义
