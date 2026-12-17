@@ -22,14 +22,4 @@ public class MixinGuiIngameForge_SleepFade {
     private int dashboard$sleepFade(int color) {
         return ScreenOverlays.scaleAlpha(color, ScreenOverlays.getSleepFadeStrength());
     }
-
-    @ModifyArg(
-        method = "renderSleepFade",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;drawRect(IIIII)V", remap = true),
-        index = 4,
-        require = 0,
-        expect = 0)
-    private int dashboard$sleepFadeGui(int color) {
-        return ScreenOverlays.scaleAlpha(color, ScreenOverlays.getSleepFadeStrength());
-    }
 }
