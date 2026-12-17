@@ -461,12 +461,12 @@ public final class VanillaInfoTags {
     }
 
     /** Uses left, null for no item or one without durability. */
-    private static Object getDurability(ItemStack stack) {
-        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() - stack.getItemDamage() : null;
+    private static int getDurability(ItemStack stack) {
+        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() - stack.getItemDamage() : 0;
     }
 
-    private static Object getMaxDurability(ItemStack stack) {
-        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() : null;
+    private static int getMaxDurability(ItemStack stack) {
+        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() : 0;
     }
 
     /** What you ride when it has health, like a horse. Null on foot or in a minecart, the tags then give 0. */

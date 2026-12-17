@@ -76,8 +76,8 @@ shows `X: 120  Y: 64  Z: -35`.
 - Tags have a full name like `{minecraft:x}`. The short name `{x}` works too, as long as only one tag has that name.
 - To show a `{` or `}` as text, write `\{` or `\}`.
 - Something Info Text can not read, or a value that is not known right now, shows `{?}`. For example
-  `{slime_chunk}` shows `{?}` on servers, since only singleplayer knows the world's seed, and `{held_durability}`
-  shows `{?}` for items that do not wear out. An if that checks such a value shows `{?}` too.
+  `{slime_chunk}` shows `{?}` on servers, since only singleplayer knows the world's seed. An if that checks such a
+  value shows `{?}` too.
 
 ## Colors and styles
 
@@ -116,13 +116,14 @@ gets a red frame telling you so, but still shows.
 
 Inside `{ }` you can also do maths with tags and numbers:
 
-| Write         | Does                                                   |
-|---------------|--------------------------------------------------------|
-| `+ - * /`     | Add, subtract, multiply, divide                        |
-| `%`           | What is left after dividing: `{day % 365}`             |
-| `( )`         | Do this part first: `{(x + 5) * 2}`                    |
-| `max( , )`    | The biggest of two or more values: `{max(health, 10)}` |
-| `min( , )`    | The smallest of two or more values: `{min(food, 6)}`   |
+| Write      | Does                                                                        |
+|------------|-----------------------------------------------------------------------------|
+| `+ - * /`  | Add, subtract, multiply, divide                                             |
+| `%`        | What is left after dividing: `{day % 365}`                                  |
+| `( )`      | Do this part first: `{(x + 5) * 2}`                                         |
+| `max( , )` | The biggest of two or more values: `{max(health, 10)}`                      |
+| `min( , )` | The smallest of two or more values: `{min(food, 6)}`                        |
+| `round( )` | Rounds inside maths: `{round(day / 365) + 1}`, `round(x, 2)` for 2 decimals |
 
 Checks give `true` or `false`, mostly for [ifs](#ifs):
 
@@ -167,6 +168,7 @@ Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 | `separators` | Splits big numbers                     | 12345 shows 12,345 |
 | `percent`    | As a percent                           | 0.25 shows 25%     |
 | `time`       | Seconds as a time                      | 90 shows 1:30      |
+| `roman`      | As a Roman number                      | 2 shows II         |
 
 Without a format, numbers show up to 2 digits after the dot.
 
@@ -300,17 +302,17 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `held_id`             | Its id, to use in `{icon:...}`                             |
 | `held_count`          | How many items are in your hand, 0 when none               |
 | `held_total`          | How many of the held item you have in your whole inventory |
-| `held_durability`     | Uses left on the tool in your hand                         |
-| `held_max_durability` | Uses the tool has when new                                 |
+| `held_durability`     | Uses left on the tool in your hand, 0 when none            |
+| `held_max_durability` | Uses the tool has when new, 0 when none                    |
 
 ### Armor
 
-| Tag                                                 | Value                        |
-|-----------------------------------------------------|------------------------------|
-| `helmet_durability` `helmet_max_durability`         | Uses left, and uses when new |
-| `chestplate_durability` `chestplate_max_durability` | The same for the chestplate  |
-| `leggings_durability` `leggings_max_durability`     | The same for the leggings    |
-| `boots_durability` `boots_max_durability`           | The same for the boots       |
+| Tag                                                 | Value                                       |
+|-----------------------------------------------------|---------------------------------------------|
+| `helmet_durability` `helmet_max_durability`         | Uses left, and uses when new, 0 when none   |
+| `chestplate_durability` `chestplate_max_durability` | The same for the chestplate                 |
+| `leggings_durability` `leggings_max_durability`     | The same for the leggings                   |
+| `boots_durability` `boots_max_durability`           | The same for the boots                      |
 
 ### Inventory
 

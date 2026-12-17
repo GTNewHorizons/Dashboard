@@ -1,5 +1,7 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +14,8 @@ import cpw.mods.fml.relauncher.SideOnly;
  */
 @SideOnly(Side.CLIENT)
 final class InfoTextExpression {
+
+    private static final int MAX_DECIMALS = 10;
 
     private final Node root;
     private final InfoTextMistake mistake;
@@ -241,8 +245,8 @@ final class InfoTextExpression {
                 Boolean value = Boolean.valueOf(token);
                 return (CheckNode) tick -> value;
             }
-            if (isBiggestOrSmallest(token) && accept("(")) {
-                return readBiggestOrSmallest(token);
+            if (isFunction(token) && accept("(")) {
+                return readFunction(token);
             }
             if (Character.isLetter(token.charAt(0)) || token.charAt(0) == '_') {
                 InfoTag tag = InfoTags.find(token);
@@ -254,8 +258,8 @@ final class InfoTextExpression {
             throw new ReadException("unexpected", token);
         }
 
-        /** Only when a ( follows the name, so a tag called max or min still reads as a tag. */
-        private Node readBiggestOrSmallest(String name) {
+        /** Only when a ( follows the name, so a tag called max, min or round still reads as a tag. */
+        private Node readFunction(String name) {
             List<Node> values = new ArrayList<>();
             do {
                 values.add(readOr());
@@ -263,28 +267,58 @@ final class InfoTextExpression {
             if (!accept(")")) {
                 throw new ReadException("missing_bracket");
             }
-            if (values.size() < 2) {
-                throw new ReadException("needs_two_values", name);
-            }
-            boolean biggest = name.equals("max");
-            return tick -> {
-                Double result = null;
-                for (Node value : values) {
-                    Double number = asNumber(value.evaluate(tick));
-                    if (number == null) {
-                        return null;
-                    }
-                    if (result == null || (biggest ? number > result : number < result)) {
-                        result = number;
-                    }
-                }
-                return result;
-            };
+            return name.equals("round") ? round(values) : biggestOrSmallest(name, values);
         }
     }
 
-    private static boolean isBiggestOrSmallest(String token) {
-        return token.equals("max") || token.equals("min");
+    static boolean isFunction(String token) {
+        return switch (token) {
+            case "max", "min", "round" -> true;
+            default -> false;
+        };
+    }
+
+    private static Node biggestOrSmallest(String name, List<Node> values) {
+        if (values.size() < 2) {
+            throw new ReadException("needs_two_values", name);
+        }
+        boolean biggest = name.equals("max");
+        return tick -> {
+            Double result = null;
+            for (Node value : values) {
+                Double number = asNumber(value.evaluate(tick));
+                if (number == null) {
+                    return null;
+                }
+                if (result == null || (biggest ? number > result : number < result)) {
+                    result = number;
+                }
+            }
+            return result;
+        };
+    }
+
+    /** round(x) to a whole number, or round(x, 2) to that many decimals, from 0 to 10. */
+    private static Node round(List<Node> values) {
+        if (values.size() > 2) {
+            throw new ReadException("round_values");
+        }
+        Node value = values.get(0);
+        Node decimals = values.size() == 2 ? values.get(1) : tick -> 0.0;
+        return tick -> {
+            Double number = asNumber(value.evaluate(tick));
+            Double places = asNumber(decimals.evaluate(tick));
+            if (number == null || places == null
+                || places < 0
+                || places > MAX_DECIMALS
+                || Double.isNaN(number)
+                || Double.isInfinite(number)) {
+                return null;
+            }
+            return BigDecimal.valueOf(number)
+                .setScale(places.intValue(), RoundingMode.HALF_UP)
+                .doubleValue();
+        };
     }
 
     private static boolean isComparison(String token) {

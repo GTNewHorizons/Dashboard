@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -36,10 +37,36 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class IgiFile {
 
     private static final Set<String> TEXT_TYPES = new HashSet<>(Arrays.asList("str", "num", "var"));
+    private static final Map<String, String> TYPE_ALIASES = new HashMap<>();
+
+    static {
+        alias("str", "string");
+        alias("num", "number", "int", "integer", "float", "double");
+        alias("var", "variable");
+        alias("op", "operation");
+        alias("max", "maximum");
+        alias("min", "minimum");
+        alias("trans", "translate");
+        alias("formattedtime", "rltimef");
+        alias("icon", "img", "image");
+        alias("greater", "more");
+        alias("less", "lesser");
+        alias("equal", "equals");
+        alias("contains", "in");
+        alias("mod", "modulo");
+        alias("modi", "modint", "moduloi", "moduloint");
+        alias("pct", "percent", "percentage");
+    }
     final Map<Area, List<List<Value>>> areas;
 
     private IgiFile(Map<Area, List<List<Value>>> areas) {
         this.areas = areas;
+    }
+
+    private static void alias(String type, String... aliases) {
+        for (String alias : aliases) {
+            TYPE_ALIASES.put(alias, type);
+        }
     }
 
     static IgiFile read(File file) throws IOException {
@@ -96,6 +123,7 @@ final class IgiFile {
             String type = element.getNodeName()
                 .equalsIgnoreCase("value") ? element.getAttribute("type") : element.getNodeName();
             type = type.toLowerCase(Locale.ROOT);
+            type = TYPE_ALIASES.getOrDefault(type, type);
             values.add(
                 TEXT_TYPES.contains(type) ? new Value(type, element.getTextContent(), Collections.emptyList())
                     : new Value(type, null, readValues(element)));

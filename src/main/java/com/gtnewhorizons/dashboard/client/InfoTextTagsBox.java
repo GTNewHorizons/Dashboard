@@ -26,8 +26,8 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     private static final int ENTRY_PADDING = 3;
     private static final int ENTRY_GAP = 3;
-    private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent",
-        "time" };
+    private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent", "time",
+        "roman" };
     private static final String[] ICONS = { "held", "helmet", "chestplate", "leggings", "boots", "hotbar_1", "clock",
         "effects", "effect_1", "effect:speed", "ping" };
     private static final String[][] ANGELICA_COLORS = { { "#FF8800", "hex", "x", "angelica_color" },
