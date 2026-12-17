@@ -1,12 +1,12 @@
 # Dashboard zh_CN translation file
 
 # Keys
-key.categories.dashboard=仪表盘（Dashboard）
-key.dashboard.open_editor=打开仪表盘 HUD 编辑器
+key.categories.dashboard=Dashboard
+key.dashboard.open_editor=打开 Dashboard HUD 编辑器
 key.dashboard.toggle_images=显示/隐藏图片
 key.dashboard.next_layout=下一个 HUD 布局
 
-key.categories.dashboard_editor=仪表盘编辑器
+key.categories.dashboard_editor=Dashboard 编辑器
 key.dashboard.reset=重置
 key.dashboard.lock=锁定
 key.dashboard.attach=附着
@@ -24,7 +24,7 @@ dashboard.message.images_hidden=已隐藏图片
 dashboard.message.layout=HUD 布局 %s
 
 # Editor gui
-dashboard.editor.title=仪表盘 HUD 编辑器
+dashboard.editor.title=Dashboard HUD 编辑器
 
 ## Buttons
 dashboard.editor.button.done=完成
@@ -82,7 +82,7 @@ dashboard.editor.help_tooltip.snap=§6拖动§7 时按住 §6[%s]§7 即可对�
 dashboard.editor.help_tooltip.avoid=§6[%s]§7 然后点击另一个元素为其让出空间（再次按 §6[%s]§7 停止）
 dashboard.editor.help_tooltip.avoid_direction=§6[%s]§7 选择让出空间的方向
 dashboard.editor.help_tooltip.menu=可拖动来移动此菜单，或按 §6[%s]§7 隐藏
-dashboard.editor.help_tooltip.change_keys=可在 选项 > 控制 > 仪表盘编辑器 中更改部分按键
+dashboard.editor.help_tooltip.change_keys=可在 选项 > 控制 > Dashboard 编辑器 中更改部分按键
 dashboard.editor.help_tooltip.layout=正在编辑布局 %s（共 %s 个），游戏中按 §6[%s]§7 切换
 dashboard.editor.help_tooltip.ingameinfo=InGameInfoXML 文本需在游戏中开启后才会在此显示
 dashboard.editor.help_tooltip.journeymap=JourneyMap 的小地图需在其设置中启用后才会在此显示
@@ -789,7 +789,7 @@ dashboard.status_effects.level_outline=等级描边
 dashboard.theme.vanilla=原版
 
 # Config
-dashboard.config.title=仪表盘配置
+dashboard.config.title=Dashboard 配置
 dashboard.config.open_editor=打开 HUD 编辑器
 dashboard.config.open_editor.tooltip=打开 HUD 编辑器，可移动、调整大小和隐藏 HUD 各部分\n仅在世界中可用，因为编辑器会显示 HUD
 
