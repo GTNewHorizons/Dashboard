@@ -3,12 +3,15 @@ package com.gtnewhorizons.dashboard.client.infotext;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.config.Configuration;
 
@@ -22,6 +25,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class IgiImport {
 
     private static final String DEFAULT_FILE_NAME = "InGameInfo.xml";
+    private static final int DEFAULT_SCALE = 10;
+    private static final Pattern OFFSET = Pattern.compile("-?\\d{1,6} -?\\d{1,6}");
 
     private IgiImport() {}
 
@@ -30,7 +35,8 @@ public final class IgiImport {
      * added.
      */
     public static List<String> importFile(int roomForBlocks) throws Failure {
-        String fileName = readFileName();
+        Configuration config = readConfig();
+        String fileName = readFileName(config);
         if (!fileName.toLowerCase(Locale.ROOT)
             .endsWith(".xml")) {
             throw new Failure("not_xml", fileName);
@@ -67,6 +73,13 @@ public final class IgiImport {
             throw new Failure("no_room", areas.size());
         }
 
+        int guiScale = HudLayout.getGameGuiScale();
+        int sizeStep = MathHelper.clamp_int(
+            Math.round(guiScale * readScale(config)) - guiScale,
+            -HudLayout.MAX_SIZE_STEP,
+            HudLayout.MAX_SIZE_STEP);
+        float scale = Math.max(1, guiScale + sizeStep) / (float) guiScale;
+
         List<String> ids = new ArrayList<>();
         for (Map.Entry<IgiFile.Area, List<String>> entry : areas.entrySet()) {
             IgiFile.Area area = entry.getKey();
@@ -77,23 +90,66 @@ public final class IgiImport {
                 "dashboard.info_text.import.area." + area.name()
                     .toLowerCase(Locale.ROOT));
             block.alignment = area.alignment;
-            block.lines.addAll(entry.getValue());
-            HudLayout.pinInfoTextBlock(id, area.getAnchorX(), area.getAnchorY());
+            List<String> lines = entry.getValue();
+            if (area.getAnchorY() == 1) {
+                Collections.reverse(lines);
+            }
+            block.lines.addAll(lines);
+
+            int[] offset = readOffset(config, area);
+            float offsetY = offset[1];
+            if (area.getAnchorY() == 0.5F) {
+                offsetY += InfoText.measure(block, 0, 0).height / 2F;
+            } else if (area.getAnchorY() == 1) {
+                offsetY -= 1;
+            }
+            HudLayout.pinInfoTextBlock(
+                id,
+                area.getAnchorX(),
+                area.getAnchorY(),
+                Math.round(offset[0] * scale),
+                Math.round(offsetY * scale),
+                sizeStep);
             ids.add(id);
         }
         return ids;
     }
 
+    /** Null when there is none. */
+    private static Configuration readConfig() {
+        File file = new File(getConfigFolder(), "InGameInfoXML.cfg");
+        return file.isFile() ? new Configuration(file) : null;
+    }
+
     /** The name set in its config, which players can change. */
-    private static String readFileName() {
-        File config = new File(getConfigFolder(), "InGameInfoXML.cfg");
-        if (!config.isFile()) {
+    private static String readFileName(Configuration config) {
+        if (config == null) {
             return DEFAULT_FILE_NAME;
         }
-        String name = new Configuration(config).get(Configuration.CATEGORY_GENERAL, "filename", DEFAULT_FILE_NAME)
+        String name = config.get(Configuration.CATEGORY_GENERAL, "filename", DEFAULT_FILE_NAME)
             .getString()
             .trim();
         return name.isEmpty() ? DEFAULT_FILE_NAME : name;
+    }
+
+    /** Its config keeps the scale in tenths, from 1 to 20. */
+    private static float readScale(Configuration config) {
+        int tenths = config != null ? config.get(Configuration.CATEGORY_GENERAL, "scale", DEFAULT_SCALE)
+            .getInt(DEFAULT_SCALE) : DEFAULT_SCALE;
+        return MathHelper.clamp_int(tenths, 1, 20) / 10F;
+    }
+
+    /** How far it moves the area, x and y. Its default when the config has none or a broken one. */
+    private static int[] readOffset(Configuration config, IgiFile.Area area) {
+        String text = config != null ? config.get("alignment", area.getConfigName(), area.defaultOffset)
+            .getString()
+            .trim() : area.defaultOffset;
+        if (!OFFSET.matcher(text)
+            .matches()) {
+            text = area.defaultOffset;
+        }
+        String[] parts = text.split(" ");
+        return new int[] { Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) };
     }
 
     /**

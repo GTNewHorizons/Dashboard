@@ -300,7 +300,7 @@ public final class HudLayout {
         return Math.max(1, gameScale + step) / (float) gameScale;
     }
 
-    static int getGameGuiScale() {
+    public static int getGameGuiScale() {
         return getResolution().getScaleFactor();
     }
 
@@ -567,14 +567,19 @@ public final class HudLayout {
     }
 
     /**
-     * Pins the block to a screen edge or the center, from 0 to 1 on each side. Written straight into its state, since
-     * a new block is not an element until the layout listeners run.
+     * Pins the block to a screen edge or the center, from 0 to 1 on each side, moved from there by the offsets, at a
+     * size like {@link #getSizeStep}. Written straight into its state, since a new block is not an element until the
+     * layout listeners run.
      */
-    public static void pinInfoTextBlock(String id, float anchorX, float anchorY) {
+    public static void pinInfoTextBlock(String id, float anchorX, float anchorY, int offsetX, int offsetY,
+        int sizeStep) {
         HudElementState state = getStates().get(id);
         state.moved = true;
         state.anchorX = anchorX;
         state.anchorY = anchorY;
+        state.offsetX = offsetX;
+        state.offsetY = offsetY;
+        state.sizeStep = sizeStep == 0 ? null : sizeStep;
         markChanged();
     }
 

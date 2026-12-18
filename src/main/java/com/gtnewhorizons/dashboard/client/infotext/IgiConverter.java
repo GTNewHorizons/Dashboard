@@ -414,12 +414,17 @@ final class IgiConverter {
         return text.matches("-?\\d{1,9}") ? Integer.parseInt(text) : null;
     }
 
-    /** A tag as it shows in a line. Effects get their level after the name like it does, as in Speed II. */
+    /**
+     * A tag as it shows in a line. Effects get their level after the name like it does, as in Speed II. */
     private static String getTagText(String name) {
         String ours = findTag(name);
         if (ours.startsWith("effect_") && ours.endsWith("_name")) {
             String level = ours.substring(0, ours.length() - "name".length()) + "level";
             return "{" + ours + "}{if " + level + " > 1} {" + level + "|roman}{end_if}";
+        }
+        // Wider than ours and leaves a gap, so files write text right after it.
+        if (ours.equals("icon:ping")) {
+            return "{icon:ping} ";
         }
         return "{" + ours + "}";
     }

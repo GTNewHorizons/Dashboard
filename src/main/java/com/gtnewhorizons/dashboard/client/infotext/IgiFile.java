@@ -164,20 +164,28 @@ final class IgiFile {
     /** The nine spots of the screen InGame Info XML can draw at. */
     enum Area {
 
-        TOP_LEFT(InfoTextBlock.Alignment.LEFT),
-        TOP_CENTER(InfoTextBlock.Alignment.CENTER),
-        TOP_RIGHT(InfoTextBlock.Alignment.RIGHT),
-        MIDDLE_LEFT(InfoTextBlock.Alignment.LEFT),
-        MIDDLE_CENTER(InfoTextBlock.Alignment.CENTER),
-        MIDDLE_RIGHT(InfoTextBlock.Alignment.RIGHT),
-        BOTTOM_LEFT(InfoTextBlock.Alignment.LEFT),
-        BOTTOM_CENTER(InfoTextBlock.Alignment.CENTER),
-        BOTTOM_RIGHT(InfoTextBlock.Alignment.RIGHT);
+        TOP_LEFT(InfoTextBlock.Alignment.LEFT, "2 2"),
+        TOP_CENTER(InfoTextBlock.Alignment.CENTER, "0 2"),
+        TOP_RIGHT(InfoTextBlock.Alignment.RIGHT, "-2 2"),
+        MIDDLE_LEFT(InfoTextBlock.Alignment.LEFT, "2 0"),
+        MIDDLE_CENTER(InfoTextBlock.Alignment.CENTER, "0 0"),
+        MIDDLE_RIGHT(InfoTextBlock.Alignment.RIGHT, "-2 0"),
+        BOTTOM_LEFT(InfoTextBlock.Alignment.LEFT, "2 -2"),
+        BOTTOM_CENTER(InfoTextBlock.Alignment.CENTER, "0 -45"),
+        BOTTOM_RIGHT(InfoTextBlock.Alignment.RIGHT, "-2 -2");
 
         final InfoTextBlock.Alignment alignment;
+        final String defaultOffset;
 
-        Area(InfoTextBlock.Alignment alignment) {
+        Area(InfoTextBlock.Alignment alignment, String defaultOffset) {
             this.alignment = alignment;
+            this.defaultOffset = defaultOffset;
+        }
+
+        /** Its key in the config, like topleft. */
+        String getConfigName() {
+            return name().replace("_", "")
+                .toLowerCase(Locale.ROOT);
         }
 
         float getAnchorX() {
