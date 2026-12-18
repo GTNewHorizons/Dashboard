@@ -61,7 +61,8 @@ class InfoTextLineTest {
             "{if 1 > 2}a{else}c{end_if} => c", "{if 1 < 2}x{if 2 < 1}y{else}z{end_if}{end_if} => xz", "\\{x\\} => {x}",
             "{red}A{bold}B{blue}C => §cA§lB§9C", "{hp} => 7", "{test:hp * 2} => 14", "{name == \"Steve\"} => true",
             "{\"a}b\" == \"a}b\"} => true", "{broken} => {?}", "{test:same} + {other:same} => 1 + 2",
-            "{#FF0000}A => §4A", "{rainbow}A => A" })
+            "{#FF0000}A => §4A", "{rainbow}A => A", "{max(2, hp, 5)} => 7", "{min(3, 1 + 1) * 2} => 4",
+            "{max(1, \"a\")} => {?}" })
     void showsLine(String line, String expected) {
         assertEquals(expected, show(line));
     }
@@ -75,7 +76,8 @@ class InfoTextLineTest {
             "{if 1 < 2}a{else}b{else}c{end_if} => after_else", "{if 2 + 2}a{end_if} => not_a_check",
             "{1|bogus} => unknown_format", "{1|} => empty_format", "{1|decimals=11} => bad_decimals",
             "{#GG0000} => bad_hex", "{gradient #FF0000} => bad_gradient", "{#FF0000} => needs_angelica_color",
-            "{rainbow} => needs_angelica" })
+            "{rainbow} => needs_angelica", "{max(1)} => needs_two_values", "{min(1, 2} => missing_bracket",
+            "{1, 2} => unexpected" })
     void findsMistake(String line, String expectedKey) {
         List<InfoTextMistake> mistakes = InfoTextLine.read(line)
             .getMistakes();
