@@ -180,6 +180,14 @@ final class IgiFile {
             this.alignment = alignment;
         }
 
+        float getAnchorX() {
+            return ordinal() % 3 / 2F;
+        }
+
+        float getAnchorY() {
+            return ordinal() / 3 / 2F;
+        }
+
         /** Like InGame Info XML: starts with top, mid or bot, ends with left, center or right. Null otherwise. */
         static Area read(String name) {
             String lower = name.toLowerCase(Locale.ROOT);

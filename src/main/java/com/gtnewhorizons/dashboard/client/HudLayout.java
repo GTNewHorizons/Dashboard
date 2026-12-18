@@ -566,6 +566,18 @@ public final class HudLayout {
         return id;
     }
 
+    /**
+     * Pins the block to a screen edge or the center, from 0 to 1 on each side. Written straight into its state, since
+     * a new block is not an element until the layout listeners run.
+     */
+    public static void pinInfoTextBlock(String id, float anchorX, float anchorY) {
+        HudElementState state = getStates().get(id);
+        state.moved = true;
+        state.anchorX = anchorX;
+        state.anchorY = anchorY;
+        markChanged();
+    }
+
     /** Removes the block, detaches elements attached to it and takes it out of avoid lists. */
     public static void removeInfoTextBlock(String id) {
         ScaledResolution screen = getResolution();

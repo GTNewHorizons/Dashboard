@@ -10,7 +10,9 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Maths and checks. Read once into a tree, which only fills in the tag values when drawn. Null means it can not be
- * worked out right now, like a tag outside a world or dividing by zero, and shows as {?}.
+ * worked out right now, like a tag outside a world, and shows as {?}. Dividing by zero gives not-a-number instead, like
+ * InGame Info XML: it shows as {?} too, but checks with it are false, so 0 / 0 durability on an empty slot hides
+ * quietly.
  */
 @SideOnly(Side.CLIENT)
 final class InfoTextExpression {
@@ -290,9 +292,7 @@ final class InfoTextExpression {
                 if (number == null) {
                     return null;
                 }
-                if (result == null || (biggest ? number > result : number < result)) {
-                    result = number;
-                }
+                result = result == null ? number : biggest ? Math.max(result, number) : Math.min(result, number);
             }
             return result;
         };
@@ -308,12 +308,11 @@ final class InfoTextExpression {
         return tick -> {
             Double number = asNumber(value.evaluate(tick));
             Double places = asNumber(decimals.evaluate(tick));
-            if (number == null || places == null
-                || places < 0
-                || places > MAX_DECIMALS
-                || Double.isNaN(number)
-                || Double.isInfinite(number)) {
+            if (number == null || places == null || places < 0 || places > MAX_DECIMALS) {
                 return null;
+            }
+            if (Double.isNaN(number) || Double.isInfinite(number)) {
+                return number;
             }
             return BigDecimal.valueOf(number)
                 .setScale(places.intValue(), RoundingMode.HALF_UP)
@@ -339,8 +338,8 @@ final class InfoTextExpression {
                 case "+" -> first + second;
                 case "-" -> first - second;
                 case "*" -> first * second;
-                case "/" -> second == 0 ? null : first / second;
-                default -> second == 0 ? null : first % second;
+                case "/" -> first / second;
+                default -> first % second;
             };
         };
     }

@@ -150,6 +150,7 @@ final class IgiConverter {
         tag("held_max_durability", "equippedmaxdamage");
         tag("icon:held", "equippedicon", "equippedlargeicon");
         for (String armor : new String[] { "helmet", "chestplate", "leggings", "boots" }) {
+            tag(armor + "_name", armor + "name");
             tag(armor + "_durability", armor + "damageleft");
             tag(armor + "_max_durability", armor + "maxdamage");
             tag("icon:" + armor, armor + "icon", armor + "largeicon");

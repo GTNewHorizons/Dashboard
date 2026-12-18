@@ -135,7 +135,7 @@ Checks give `true` or `false`, mostly for [ifs](#ifs):
 | `"text"`         | Text, in quotes                                             |
 | `true` `false`   | Yes and no                                                  |
 
-Inside `{ }`, write tags without their own braces: `{day - 32}`, not `{{day} - 32}`. Dividing by zero shows `{?}`.
+Inside `{ }`, write tags without their own braces: `{day - 32}`, not `{{day} - 32}`. Dividing by zero shows `{?}`, but a check with it is false, so `{if helmet_durability / helmet_max_durability > 0.5}` is simply false with no helmet.
 
 ## Ifs
 
@@ -309,6 +309,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 | Tag                                                 | Value                                       |
 |-----------------------------------------------------|---------------------------------------------|
+| `helmet_name` `chestplate_name` `leggings_name` `boots_name` | The name of each piece, empty when none |
 | `helmet_durability` `helmet_max_durability`         | Uses left, and uses when new, 0 when none   |
 | `chestplate_durability` `chestplate_max_durability` | The same for the chestplate                 |
 | `leggings_durability` `leggings_max_durability`     | The same for the leggings                   |

@@ -20,6 +20,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 import com.gtnewhorizons.dashboard.api.HudBounds;
+import com.gtnewhorizons.dashboard.client.infotext.IgiImport;
 import com.gtnewhorizons.dashboard.client.infotext.InfoText;
 import com.gtnewhorizons.dashboard.client.infotext.InfoTextBlock;
 import com.gtnewhorizons.dashboard.client.infotext.InfoTextRows;
@@ -42,6 +43,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int BUTTON_VIEW = 6;
     private static final int BUTTON_PREVIEW = 7;
     private static final int BUTTON_SYNTAX = 8;
+    private static final int BUTTON_IMPORT = 9;
     /** Plus the panel's place in {@link Panel}. */
     private static final int BUTTON_PANEL = 50;
     /** Plus the block's place in the list. */
@@ -65,7 +67,7 @@ public class GuiInfoTextEditor extends GuiScreen {
     /** Per if a row sits inside, in the Expanded view. */
     private static final int INDENT = 12;
     // Limits
-    private static final int MAX_LENGTH = 1000;
+    private static final int MAX_LENGTH = 10000;
     private static final int MAX_NAME_LENGTH = 32;
     private static final int MAX_LINES = 100;
     private static final int MAX_BLOCKS = 20;
@@ -108,6 +110,10 @@ public class GuiInfoTextEditor extends GuiScreen {
     private boolean colorGridShown;
     private int focusLine = -1;
     private boolean rebuildNeeded;
+    private String importMessage;
+    private boolean importFailed;
+    private String shownImportMessage;
+    private HudBounds importMessageBounds;
 
     public GuiInfoTextEditor(GuiScreen parent) {
         this.parent = parent;
@@ -140,10 +146,11 @@ public class GuiInfoTextEditor extends GuiScreen {
                     .next();
         }
 
-        // The two block buttons stay at the bottom, the list grows down towards them, then scrolls
+        // The block buttons stay at the bottom, the list grows down towards them, then scrolls
         int removeBlockY = height - BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
         int newBlockY = removeBlockY - ROW_HEIGHT;
-        int roomForBlocks = newBlockY - GAP - TOP + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
+        int importY = newBlockY - ROW_HEIGHT;
+        int roomForBlocks = importY - GAP - TOP + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
         int visibleBlocks = Math.min(blocks.size(), Math.max(1, roomForBlocks / ROW_HEIGHT));
         blocksScrollbar.place(
             MARGIN + BLOCK_LIST_WIDTH - Scrollbar.WIDTH,
@@ -167,6 +174,8 @@ public class GuiInfoTextEditor extends GuiScreen {
             buttonList.add(button);
             y += ROW_HEIGHT;
         }
+        addButton(BUTTON_IMPORT, MARGIN, importY, BLOCK_LIST_WIDTH, translate("import")).enabled = blocks.size()
+            < MAX_BLOCKS;
         addButton(BUTTON_NEW_BLOCK, MARGIN, newBlockY, BLOCK_LIST_WIDTH, translate("new_block")).enabled = blocks.size()
             < MAX_BLOCKS;
         addButton(
@@ -183,6 +192,10 @@ public class GuiInfoTextEditor extends GuiScreen {
             height - BOTTOM_HEIGHT + (BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT) / 2,
             doneWidth,
             done);
+        int messageWidth = width / 2 - doneWidth / 2 - GAP - MARGIN;
+        importMessageBounds = new HudBounds(MARGIN, height - BOTTOM_HEIGHT, messageWidth, BOTTOM_HEIGHT);
+        shownImportMessage = importMessage != null ? GuiHelpers.fitToWidth(fontRendererObj, importMessage, messageWidth)
+            : null;
 
         rightX = MARGIN + BLOCK_LIST_WIDTH + GAP * 2;
         rightWidth = width - rightX - MARGIN;
@@ -532,9 +545,26 @@ public class GuiInfoTextEditor extends GuiScreen {
             HudLayout.markChanged();
         } else if (button.id == BUTTON_ADD_LINE && block != null) {
             addLine(block, block.lines.size(), "");
+        } else if (button.id == BUTTON_IMPORT) {
+            importIgi();
         }
         // Rebuilt on the next frame, since the clicked button list is still being looped over
         rebuildNeeded = true;
+    }
+
+    /** Adds the blocks and shows the first one, or tells why nothing was added. */
+    private void importIgi() {
+        try {
+            List<String> ids = IgiImport.importFile(MAX_BLOCKS - blocks.size());
+            selectedId = ids.get(0);
+            showSelectedBlock = true;
+            linesScrollbar.scrollToTop();
+            importMessage = StatCollector.translateToLocalFormatted("dashboard.info_text.import.done", ids.size());
+            importFailed = false;
+        } catch (IgiImport.Failure e) {
+            importMessage = e.getMessage();
+            importFailed = true;
+        }
     }
 
     /** Ends renaming, keeping the typed name or going back to the old one. */
@@ -768,8 +798,19 @@ public class GuiInfoTextEditor extends GuiScreen {
                 colorGrid.draw(fontRendererObj, mouseX, mouseY);
             }
         }
+        if (shownImportMessage != null) {
+            fontRendererObj.drawString(
+                shownImportMessage,
+                importMessageBounds.x,
+                GuiHelpers
+                    .getTextY(fontRendererObj, importMessageBounds.y + (BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT) / 2),
+                (importFailed ? ColorUtils.textUnknown : ColorUtils.text).getColor());
+        }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = getButtonTooltip();
+        if (tooltip == null && shownImportMessage != null && importMessageBounds.contains(mouseX, mouseY)) {
+            tooltip = GuiHelpers.getCutTooltip(shownImportMessage, importMessage);
+        }
         if (tooltip == null && block != null) {
             tooltip = getMistakesTooltip(block, mouseX, mouseY);
         }
@@ -801,6 +842,12 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
             if (button.id == BUTTON_ADD_LINE) {
                 return GuiHelpers.getTooltip("dashboard.info_text.add_line");
+            }
+            if (button.id == BUTTON_IMPORT) {
+                List<String> lines = new ArrayList<>();
+                lines.add(translate("import.tooltip"));
+                GuiHelpers.addGrayLines(lines, translate("import.tooltip.content"));
+                return lines;
             }
             if (button.id == BUTTON_VIEW) {
                 return getToggleTooltip("view", expandedView);

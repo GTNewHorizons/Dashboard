@@ -231,6 +231,10 @@ public final class VanillaInfoTags {
 
         for (int i = ARMOR_SLOTS.length - 1; i >= 0; i--) {
             int slot = i;
+            player(ARMOR_SLOTS[slot] + "_name", "armor", 5, player -> {
+                ItemStack worn = player.inventory.armorInventory[slot];
+                return worn != null ? worn.getDisplayName() : "";
+            });
             player(
                 ARMOR_SLOTS[slot] + "_durability",
                 "armor",
