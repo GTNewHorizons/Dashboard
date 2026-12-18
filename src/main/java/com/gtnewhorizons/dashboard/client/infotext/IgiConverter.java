@@ -464,18 +464,22 @@ final class IgiConverter {
     }
 
     /**
-     * An item by its id, and its meta when given. Its pictures from .png files have no Info Text icon. Items of mods
-     * that are not installed are left out, like it draws nothing for them.
+     * An item by its id and its meta when given, or a whole picture from a .png file. Its forms that cut out part of a
+     * picture have no Info Text icon. Items and pictures of mods that are not installed are left out, like it draws
+     * nothing for an unknown item.
      */
     private static String convertIcon(List<IgiFile.Value> values) {
-        boolean isItem = (values.size() == 1 || values.size() == 2) && values.get(0).text != null
-            && !values.get(0).text.endsWith(".png")
-            && (values.size() == 1 || values.get(1).text != null);
-        if (!isItem) {
+        boolean shortForm = (values.size() == 1 || values.size() == 2) && values.get(0).text != null;
+        if (!shortForm) {
             return "{" + UNSUPPORTED + "icon}";
         }
         String name = values.get(0).text.trim();
-        if (values.size() == 2) {
+        if (name.endsWith(".png")) {
+            name = "texture:" + name;
+        } else if (values.size() == 2) {
+            if (values.get(1).text == null) {
+                return "{" + UNSUPPORTED + "icon}";
+            }
             name += ":" + values.get(1).text.trim();
         }
         return InfoTextLine.findIcon(name) != null ? "{icon:" + name + "}" : "";

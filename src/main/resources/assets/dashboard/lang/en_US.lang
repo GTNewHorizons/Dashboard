@@ -393,7 +393,8 @@ dashboard.info_text.icon.clock=Any item by its id. Hold an item and use {held_id
 dashboard.info_text.icon.effects=The icons of all effects on you, side by side
 dashboard.info_text.icon.effect_1=The icon of the first effect on you, up to effect_10. Nothing when none
 dashboard.info_text.icon.ping=Your signal bars from the Tab list, changing with your ping
-dashboard.info_text.icon.effect:speed=Any effect's icon, by its name or id, like {icon:effect:1}.\nFind ids with {potion_ids}
+dashboard.info_text.icon.effect=Any effect's icon, by its name or id, like {icon:effect:1}.\nFind ids with {potion_ids}
+dashboard.info_text.icon.texture=Any picture from the game's or a mod's files, by its path.\nWith a mod first, like texture:thaumcraft:textures/aspects/aqua.png
 
 dashboard.info_text.format.round=Rounds to a whole number: 12.6 shows 13
 dashboard.info_text.format.floor=Rounds down to a whole number: 12.9 shows 12
@@ -417,6 +418,7 @@ dashboard.info_text.mistake.not_a_number=Not a number: %s
 dashboard.info_text.mistake.unknown_tag=Unknown tag: %s
 dashboard.info_text.mistake.unknown_item=Unknown item for an icon: %s
 dashboard.info_text.mistake.unknown_effect=Unknown effect for an icon: %s
+dashboard.info_text.mistake.unknown_texture=No picture at this path for an icon: %s
 dashboard.info_text.mistake.unclosed_part=A { is never closed with }
 dashboard.info_text.mistake.else_without_if={else} or {else_if} without an {if} before it
 dashboard.info_text.mistake.after_else=Nothing more can follow {else} in the same {if}

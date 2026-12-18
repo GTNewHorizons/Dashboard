@@ -11,6 +11,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
@@ -220,6 +221,12 @@ public final class InfoText {
         } finally {
             GL11.glPopMatrix();
         }
+    }
+
+    /** The whole picture squeezed into an item icon's square, whatever its size. */
+    static void drawTextureIcon(ResourceLocation texture, int x, int y) {
+        PreviewDrawing.bindTexture(texture);
+        Gui.func_146110_a(x, y, 0, 0, ITEM_ICON_SIZE, ITEM_ICON_SIZE, ITEM_ICON_SIZE, ITEM_ICON_SIZE);
     }
 
     /** The Tab list's signal bars, shrunk to an item's width and kept on the line's bottom. */

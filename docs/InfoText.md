@@ -174,7 +174,7 @@ Without a format, numbers show up to 2 digits after the dot.
 
 ## Icons
 
-`{icon:...}` draws a small item or effect icon in the line:
+`{icon:...}` draws a small item, effect or picture icon in the line:
 
 | Write                    | Draws                                                                  |
 |--------------------------|------------------------------------------------------------------------|
@@ -187,6 +187,7 @@ Without a format, numbers show up to 2 digits after the dot.
 | `{icon:effects}`         | The icons of all effects on you, side by side                          |
 | `{icon:effect_1}`        | The icon of one effect on you by its place, `effect_1` to `effect_10`  |
 | `{icon:ping}`            | Your signal bars from the Tab list, changing with your ping            |
+| `{icon:texture:textures/items/apple.png}` | Any picture from the game's or a mod's files, by its path, with the mod first like `texture:thaumcraft:textures/aspects/aqua.png`. Drawn whole at icon size |
 
 To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
 nothing.
