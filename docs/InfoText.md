@@ -200,8 +200,9 @@ Click **Import IGI** in the editor to turn your InGame Info XML lines into Info 
 need to be installed, only its files.
 
 - **Which file**: the one named in `config/InGameInfoXML.cfg` (`InGameInfo.xml` when there is none), from
-  `config/InGameInfoXML/`. The one for your game's language, like `InGameInfo_de_DE.xml`, comes first. Only `.xml`
-  files can be imported, not its `.json` or `.txt` ones.
+  `config/InGameInfoXML/`. The one for your game's language, like `InGameInfo_de_DE.xml`, comes first. When there is
+  neither that nor the plain one, another language's is used, `InGameInfo_en_US.xml` first. Only `.xml` files can be
+  imported, not its `.json` or `.txt` ones.
 - **Blocks**: one block per screen area that has lines, named like **IGI Import - Top Left** and aligned like the
   area. Your own blocks stay as they are. Imported blocks keep all their lines, even past the usual 100.
 - **Place and size**: each block is moved like the `alignment` settings in the cfg say, and sized like its `scale`, as

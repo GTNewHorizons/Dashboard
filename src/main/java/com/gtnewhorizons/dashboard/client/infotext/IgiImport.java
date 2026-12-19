@@ -3,6 +3,7 @@ package com.gtnewhorizons.dashboard.client.infotext;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -51,7 +52,7 @@ public final class IgiImport {
         if (second == null) {
             return new Result(
                 ids,
-                StatCollector.translateToLocalFormatted("dashboard.info_text.import.done", ids.size()));
+                StatCollector.translateToLocalFormatted("dashboard.info_text.import.done", ids.size(), file.getName()));
         }
         int active = HudLayout.getActiveLayout();
         int layout = active % HudLayout.LAYOUT_COUNT + 1;
@@ -63,6 +64,7 @@ public final class IgiImport {
                 StatCollector.translateToLocalFormatted(
                     "dashboard.info_text.import.done_second",
                     ids.size(),
+                    file.getName(),
                     added,
                     second.getName(),
                     layout));
@@ -72,6 +74,7 @@ public final class IgiImport {
                 StatCollector.translateToLocalFormatted(
                     "dashboard.info_text.import.second_failed",
                     ids.size(),
+                    file.getName(),
                     second.getName(),
                     layout,
                     e.getMessage()));
@@ -197,8 +200,8 @@ public final class IgiImport {
     }
 
     /**
-     * Like InGame Info XML: the file for the game's language first, like InGameInfo_de_DE.xml. Null when neither is
-     * there.
+     * Like InGame Info XML: the file for the game's language first, like InGameInfo_de_DE.xml, then the plain one. When
+     * only other languages have one, en_US or else the first by name. Null when there is none.
      */
     private static File findFile(String fileName) {
         File folder = new File(getConfigFolder(), "InGameInfoXML");
@@ -207,12 +210,29 @@ public final class IgiImport {
             .getCurrentLanguage()
             .getLanguageCode();
         String[] parts = fileName.split("\\.", 2);
-        File local = new File(folder, parts[0] + "_" + language + (parts.length > 1 ? "." + parts[1] : ""));
+        String extension = parts.length > 1 ? "." + parts[1] : "";
+        File local = new File(folder, parts[0] + "_" + language + extension);
         if (local.isFile()) {
             return local;
         }
         File plain = new File(folder, fileName);
-        return plain.isFile() ? plain : null;
+        if (plain.isFile()) {
+            return plain;
+        }
+        File english = new File(folder, parts[0] + "_en_US" + extension);
+        if (english.isFile()) {
+            return english;
+        }
+        Pattern otherLanguage = Pattern
+            .compile(Pattern.quote(parts[0]) + "_[a-zA-Z]{2,3}_[a-zA-Z]{2}" + Pattern.quote(extension));
+        File[] others = folder.listFiles(
+            file -> file.isFile() && otherLanguage.matcher(file.getName())
+                .matches());
+        if (others == null || others.length == 0) {
+            return null;
+        }
+        Arrays.sort(others);
+        return others[0];
     }
 
     /** Like InGame Info XML: a 2 before the last dot, like InGameInfo2.xml. */
