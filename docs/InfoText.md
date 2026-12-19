@@ -12,6 +12,7 @@ and hide it in the editor like any other.
 - [Ifs](#ifs)
 - [Number formats](#number-formats)
 - [Icons](#icons)
+- [Importing from InGame Info XML](#importing-from-ingame-info-xml)
 - [Every tag](#every-tag)
 - [Example lines](#example-lines)
 
@@ -29,7 +30,8 @@ The top half lists the lines of the picked block, one text box per line. The bot
 **Tags** and **Preset Lines** boxes.
 
 - **Blocks**: pick a block at the top, **Add new block** makes another (up to 20), **Remove block** deletes it. Click
-  the rename button to give it a name (up to 32 characters).
+  the rename button to give it a name (up to 32 characters). **Import IGI** brings in your InGame Info XML lines, see
+  [Importing from InGame Info XML](#importing-from-ingame-info-xml).
 - **Lines**: **Add a line** adds one (up to 100 per block). The arrows next to each line move it up or down, the cross
   removes it.
 - **Align**: lines in a block line up on the left, in the center or on the right.
@@ -191,6 +193,26 @@ Without a format, numbers show up to 2 digits after the dot.
 
 To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
 nothing.
+
+## Importing from InGame Info XML
+
+Click **Import IGI** in the editor to turn your InGame Info XML lines into Info Text blocks. InGame Info XML does not
+need to be installed, only its files.
+
+- **Which file**: the one named in `config/InGameInfoXML.cfg` (`InGameInfo.xml` when there is none), from
+  `config/InGameInfoXML/`. The one for your game's language, like `InGameInfo_de_DE.xml`, comes first. Only `.xml`
+  files can be imported, not its `.json` or `.txt` ones.
+- **Blocks**: one block per screen area that has lines, named like **IGI Import - Top Left** and aligned like the
+  area. Your own blocks stay as they are.
+- **Place and size**: each block is moved like the `alignment` settings in the cfg say, and sized like its `scale`, as
+  close as Dashboard's size steps get.
+- **Second file**: `InGameInfo2.xml`, which its toggle key switches to, goes into the next layout, so your layout key
+  switches between the two.
+- **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
+  item icons and picture icons (as `{icon:texture:...}`). Lines that could never show are left out.
+- **What does not yet**: tags of other mods (Blood Magic, Thaumcraft warp, `{gtnewore}`) and server tags like the next
+  rain stay as they are, and show as mistakes until Dashboard has them. Other parts it cannot convert, like icons cut
+  out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
 
 ## Every tag
 
