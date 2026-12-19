@@ -415,7 +415,8 @@ final class IgiConverter {
     }
 
     /**
-     * A tag as it shows in a line. Effects get their level after the name like it does, as in Speed II. */
+     * A tag as it shows in a line. Effects get their level after the name like it does, as in Speed II.
+     */
     private static String getTagText(String name) {
         String ours = findTag(name);
         if (ours.startsWith("effect_") && ours.endsWith("_name")) {
