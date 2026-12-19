@@ -137,7 +137,7 @@ Checks give `true` or `false`, mostly for [ifs](#ifs):
 | `"text"`         | Text, in quotes                                             |
 | `true` `false`   | Yes and no                                                  |
 
-Inside `{ }`, write tags without their own braces: `{day - 32}`, not `{{day} - 32}`. Dividing by zero shows `{?}`, but a check with it is false, so `{if helmet_durability / helmet_max_durability > 0.5}` is simply false with no helmet.
+Inside `{ }`, write tags without their own braces: `{day - 32}`, not `{{day} - 32}`. Dividing by zero shows `{?}`. `0 / 0` is not a number, and checks like `>` with it are false, so `{if helmet_durability / helmet_max_durability > 0.5}` is simply false with no helmet.
 
 ## Ifs
 
@@ -203,7 +203,7 @@ need to be installed, only its files.
   `config/InGameInfoXML/`. The one for your game's language, like `InGameInfo_de_DE.xml`, comes first. Only `.xml`
   files can be imported, not its `.json` or `.txt` ones.
 - **Blocks**: one block per screen area that has lines, named like **IGI Import - Top Left** and aligned like the
-  area. Your own blocks stay as they are.
+  area. Your own blocks stay as they are. Imported blocks keep all their lines, even past the usual 100.
 - **Place and size**: each block is moved like the `alignment` settings in the cfg say, and sized like its `scale`, as
   close as Dashboard's size steps get.
 - **Second file**: `InGameInfo2.xml`, which its toggle key switches to, goes into the next layout, so your layout key

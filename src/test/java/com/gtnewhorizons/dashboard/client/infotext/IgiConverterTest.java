@@ -60,7 +60,8 @@ class IgiConverterTest {
             "<pct><var>health</var><num>20</num></pct> => {health / 20 * 100}",
             "<icon><str>minecraft:clock</str></icon> => {icon:minecraft:clock}",
             "<icon><str>thaumcraft:textures/aspects/aqua.png</str></icon> => {icon:texture:thaumcraft:textures/aspects/aqua.png}",
-            "<icon><str>nomod:missing</str></icon> => ''", "<file><str>a.txt</str></file> => {igi:file}" })
+            "<icon><str>nomod:missing</str></icon> => ''", "<file><str>a.txt</str></file> => {igi:file}",
+            "<trans/> => {igi:trans}" })
     void convertsLine(String line, String expected) throws IOException {
         assertEquals(expected, convert(line));
     }

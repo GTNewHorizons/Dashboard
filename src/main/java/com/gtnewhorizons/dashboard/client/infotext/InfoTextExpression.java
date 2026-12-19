@@ -10,14 +10,12 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Maths and checks. Read once into a tree, which only fills in the tag values when drawn. Null means it can not be
- * worked out right now, like a tag outside a world, and shows as {?}. Dividing by zero gives not-a-number instead, like
- * InGame Info XML: it shows as {?} too, but checks with it are false, so 0 / 0 durability on an empty slot hides
- * quietly.
+ * worked out right now, like a tag outside a world, and shows as {?}. Dividing by zero gives infinity or, for 0 / 0,
+ * not-a-number instead, like InGame Info XML: both show as {?} too, but checks like {@code <} or {@code >} with
+ * not-a-number are false, so 0 / 0 durability on an empty slot hides quietly.
  */
 @SideOnly(Side.CLIENT)
 final class InfoTextExpression {
-
-    private static final int MAX_DECIMALS = 10;
 
     private final Node root;
     private final InfoTextMistake mistake;
@@ -308,7 +306,10 @@ final class InfoTextExpression {
         return tick -> {
             Double number = asNumber(value.evaluate(tick));
             Double places = asNumber(decimals.evaluate(tick));
-            if (number == null || places == null || places < 0 || places > MAX_DECIMALS) {
+            if (number == null || places == null
+                || places != Math.floor(places)
+                || places < 0
+                || places > InfoTextFormat.MAX_DECIMALS) {
                 return null;
             }
             if (Double.isNaN(number) || Double.isInfinite(number)) {

@@ -281,12 +281,15 @@ final class IgiConverter {
         if (decimals == null) {
             return "{" + toMaths("round", inside) + "}";
         }
-        String format = decimals > 0 ? "|decimals=" + decimals : "|round";
+        String format = decimals > 0 ? "|decimals=" + Math.min(decimals, InfoTextFormat.MAX_DECIMALS) : "|round";
         return "{" + toMaths(inside.get(0)) + format + "}";
     }
 
     /** Translated once now, into the game's language, when its key and values are plain text. */
     private static String convertTranslation(List<IgiFile.Value> inside) {
+        if (inside.isEmpty()) {
+            throw new NoInfoText("trans");
+        }
         Object[] values = new Object[inside.size()];
         for (int i = 0; i < inside.size(); i++) {
             String text = inside.get(i).text;

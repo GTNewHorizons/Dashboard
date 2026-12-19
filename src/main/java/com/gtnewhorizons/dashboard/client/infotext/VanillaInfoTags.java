@@ -464,7 +464,7 @@ public final class VanillaInfoTags {
         return StatCollector.translateToLocal("dashboard.info_text." + key);
     }
 
-    /** Uses left, null for no item or one without durability. */
+    /** Uses left, 0 for no item or one without durability. */
     private static int getDurability(ItemStack stack) {
         return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() - stack.getItemDamage() : 0;
     }

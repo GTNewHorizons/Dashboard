@@ -26,7 +26,7 @@ final class InfoTextFormat {
         false,
         false,
         null);
-    private static final int MAX_DECIMALS = 10;
+    static final int MAX_DECIMALS = 10;
     private static final int SECONDS_PER_MINUTE = 60;
     private static final int SECONDS_PER_HOUR = 3600;
 
