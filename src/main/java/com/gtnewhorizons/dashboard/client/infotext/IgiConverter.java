@@ -468,19 +468,20 @@ final class IgiConverter {
     }
 
     /**
-     * An item by its id and its meta when given, or a whole picture from a .png file. Its forms that cut out part of a
-     * picture have no Info Text icon. Items and pictures of mods that are not installed are left out, like it draws
-     * nothing for an unknown item.
+     * An item by its id and its meta when given, or a whole picture from a .png file. Its 5 value form draws a whole
+     * picture at its own place and size, which becomes the picture at the usual icon size. The forms that cut out part
+     * of a picture have no Info Text icon. Items and pictures of mods that are not installed are left out, like it
+     * draws nothing for an unknown item.
      */
     private static String convertIcon(List<IgiFile.Value> values) {
-        boolean shortForm = (values.size() == 1 || values.size() == 2) && values.get(0).text != null;
-        if (!shortForm) {
+        int size = values.size();
+        if ((size != 1 && size != 2 && size != 5) || values.get(0).text == null) {
             return "{" + UNSUPPORTED + "icon}";
         }
         String name = values.get(0).text.trim();
-        if (name.endsWith(".png")) {
+        if (size == 5 || name.endsWith(".png")) {
             name = "texture:" + name;
-        } else if (values.size() == 2) {
+        } else if (size == 2) {
             if (values.get(1).text == null) {
                 return "{" + UNSUPPORTED + "icon}";
             }
