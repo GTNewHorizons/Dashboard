@@ -622,6 +622,15 @@ public final class HudLayout {
             StatCollector.translateToLocalFormatted("dashboard.message.layout", getActiveLayout()));
     }
 
+    /**
+     * Makes another layout the active one for changes made in the background, without keeping that choice or telling
+     * the player. Switching back saves the changes, like a switch by key does.
+     */
+    public static void loadLayout(int layout) {
+        DashboardOtherConfig.activeLayout = layout;
+        getStates();
+    }
+
     /** Called whenever an editor screen closes, so it only writes when something changed. */
     public static void save() {
         if (!changed) {

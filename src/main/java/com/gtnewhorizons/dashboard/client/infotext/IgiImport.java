@@ -31,10 +31,11 @@ public final class IgiImport {
     private IgiImport() {}
 
     /**
-     * Adds the blocks to the active layout and gives their ids. Throws with a message ready to show when nothing was
-     * added.
+     * Adds the blocks to the active layout. Its second file, which its toggle key switches to, goes into the next
+     * layout, so the layout key switches between them the same way. Throws with a message ready to show when nothing
+     * was added.
      */
-    public static List<String> importFile(int roomForBlocks) throws Failure {
+    public static Result importFiles(int maxBlocks) throws Failure {
         Configuration config = readConfig();
         String fileName = readFileName(config);
         if (!fileName.toLowerCase(Locale.ROOT)
@@ -45,6 +46,42 @@ public final class IgiImport {
         if (file == null) {
             throw new Failure("no_file", "config/InGameInfoXML/" + fileName);
         }
+        List<String> ids = importFile(file, config, maxBlocks);
+        File second = findFile(getSecondName(fileName));
+        if (second == null) {
+            return new Result(
+                ids,
+                StatCollector.translateToLocalFormatted("dashboard.info_text.import.done", ids.size()));
+        }
+        int active = HudLayout.getActiveLayout();
+        int layout = active % HudLayout.LAYOUT_COUNT + 1;
+        HudLayout.loadLayout(layout);
+        try {
+            int added = importFile(second, config, maxBlocks).size();
+            return new Result(
+                ids,
+                StatCollector.translateToLocalFormatted(
+                    "dashboard.info_text.import.done_second",
+                    ids.size(),
+                    added,
+                    second.getName(),
+                    layout));
+        } catch (Failure e) {
+            return new Result(
+                ids,
+                StatCollector.translateToLocalFormatted(
+                    "dashboard.info_text.import.second_failed",
+                    ids.size(),
+                    second.getName(),
+                    layout,
+                    e.getMessage()));
+        } finally {
+            HudLayout.loadLayout(active);
+        }
+    }
+
+    /** Adds one file's blocks to the active layout and gives their ids. */
+    private static List<String> importFile(File file, Configuration config, int maxBlocks) throws Failure {
         IgiFile read;
         try {
             read = IgiFile.read(file);
@@ -69,7 +106,8 @@ public final class IgiImport {
         if (areas.isEmpty()) {
             throw new Failure("no_lines", file.getName());
         }
-        if (areas.size() > roomForBlocks) {
+        if (areas.size() > maxBlocks - HudLayout.getInfoTextBlocks()
+            .size()) {
             throw new Failure("no_room", areas.size());
         }
 
@@ -171,8 +209,26 @@ public final class IgiImport {
         return plain.isFile() ? plain : null;
     }
 
+    /** Like InGame Info XML: a 2 before the last dot, like InGameInfo2.xml. */
+    private static String getSecondName(String fileName) {
+        int dot = fileName.lastIndexOf('.');
+        return fileName.substring(0, dot) + "2" + fileName.substring(dot);
+    }
+
     private static File getConfigFolder() {
         return new File(Minecraft.getMinecraft().mcDataDir, "config");
+    }
+
+    /** The blocks added to the active layout, and what was done. */
+    public static final class Result {
+
+        public final List<String> ids;
+        public final String message;
+
+        private Result(List<String> ids, String message) {
+            this.ids = ids;
+            this.message = message;
+        }
     }
 
     /** Why nothing was imported, translated. */

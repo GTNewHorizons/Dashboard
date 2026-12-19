@@ -555,11 +555,11 @@ public class GuiInfoTextEditor extends GuiScreen {
     /** Adds the blocks and shows the first one, or tells why nothing was added. */
     private void importIgi() {
         try {
-            List<String> ids = IgiImport.importFile(MAX_BLOCKS - blocks.size());
-            selectedId = ids.get(0);
+            IgiImport.Result result = IgiImport.importFiles(MAX_BLOCKS);
+            selectedId = result.ids.get(0);
             showSelectedBlock = true;
             linesScrollbar.scrollToTop();
-            importMessage = StatCollector.translateToLocalFormatted("dashboard.info_text.import.done", ids.size());
+            importMessage = result.message;
             importFailed = false;
         } catch (IgiImport.Failure e) {
             importMessage = e.getMessage();
