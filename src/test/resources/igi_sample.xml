@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+    <lines at="topleft">
+        <line>
+            <str>Hello</str>
+            <VALUE type="String"> world</VALUE>
+        </line>
+        <line>
+            <percent>
+                <var>health</var>
+                <num>20</num>
+            </percent>
+        </line>
+    </lines>
+    <Lines at="bottomright">
+        <line>
+            <str>replaced</str>
+        </line>
+    </Lines>
+    <lines at="bottomright">
+        <line>
+            <str>kept</str>
+        </line>
+    </lines>
+    <lines at="midcenter">
+        <line>
+            <var>fps</var>
+        </line>
+    </lines>
+    <lines at="nowhere">
+        <line>
+            <str>left out</str>
+        </line>
+    </lines>
+</config>

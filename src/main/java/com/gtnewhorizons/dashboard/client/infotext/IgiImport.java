@@ -112,10 +112,7 @@ public final class IgiImport {
         }
 
         int guiScale = HudLayout.getGameGuiScale();
-        int sizeStep = MathHelper.clamp_int(
-            Math.round(guiScale * readScale(config)) - guiScale,
-            -HudLayout.MAX_SIZE_STEP,
-            HudLayout.MAX_SIZE_STEP);
+        int sizeStep = toSizeStep(guiScale, readScale(config));
         float scale = Math.max(1, guiScale + sizeStep) / (float) guiScale;
 
         List<String> ids = new ArrayList<>();
@@ -134,23 +131,32 @@ public final class IgiImport {
             }
             block.lines.addAll(lines);
 
-            int[] offset = readOffset(config, area);
-            float offsetY = offset[1];
-            if (area.getAnchorY() == 0.5F) {
-                offsetY += InfoText.measure(block, 0, 0).height / 2F;
-            } else if (area.getAnchorY() == 1) {
-                offsetY -= 1;
-            }
-            HudLayout.pinInfoTextBlock(
-                id,
-                area.getAnchorX(),
-                area.getAnchorY(),
-                Math.round(offset[0] * scale),
-                Math.round(offsetY * scale),
-                sizeStep);
+            int height = area.getAnchorY() == 0.5F ? InfoText.measure(block, 0, 0).height : 0;
+            int[] offset = toOffset(area, readOffset(config, area), scale, height);
+            HudLayout.pinInfoTextBlock(id, area.getAnchorX(), area.getAnchorY(), offset[0], offset[1], sizeStep);
             ids.add(id);
         }
         return ids;
+    }
+
+    /** Dashboard only sizes in whole GUI scales, so its scale becomes the closest one. */
+    static int toSizeStep(int guiScale, float igiScale) {
+        return MathHelper
+            .clamp_int(Math.round(guiScale * igiScale) - guiScale, -HudLayout.MAX_SIZE_STEP, HudLayout.MAX_SIZE_STEP);
+    }
+
+    /**
+     * Its move of the area as Dashboard's offset from the area's anchor, grown with the block's scale like it does
+     * there. The height, unscaled, is only needed for middle areas.
+     */
+    static int[] toOffset(IgiFile.Area area, int[] igiOffset, float scale, int height) {
+        float offsetY = igiOffset[1];
+        if (area.getAnchorY() == 0.5F) {
+            offsetY += height / 2F;
+        } else if (area.getAnchorY() == 1) {
+            offsetY -= 1;
+        }
+        return new int[] { Math.round(igiOffset[0] * scale), Math.round(offsetY * scale) };
     }
 
     /** Null when there is none. */
