@@ -195,6 +195,16 @@ dashboard.info_text.import.area.middle_right=IGI Import - Middle Right
 dashboard.info_text.import.area.bottom_left=IGI Import - Bottom Left
 dashboard.info_text.import.area.bottom_center=IGI Import - Bottom Center
 dashboard.info_text.import.area.bottom_right=IGI Import - Bottom Right
+dashboard.info_text.layout=Layout %s of %s
+dashboard.info_text.layout.tooltip=Switch layout
+dashboard.info_text.layout.tooltip.content=Shows the next layout's blocks to edit\nThe same as the layout key: the HUD keeps showing it\nShift + click goes back
+dashboard.info_text.copy=Copy from layout
+dashboard.info_text.copy.cancel=Cancel
+dashboard.info_text.copy.tooltip=Copy a block from another layout
+dashboard.info_text.copy.tooltip.content=Lists the blocks of your other layouts, each after its layout's number\nClick one to add a copy here, with the same place, size and look\nYour blocks stay as they are
+dashboard.info_text.copy.entry=%s: %s
+dashboard.info_text.copy.done=Copied %s from layout %s
+dashboard.info_text.copy.none=Your other layouts have no blocks
 dashboard.element.pickup_feed.description=Shows the items you pick up for a moment.\nMore of the same item adds to its row.\nMore settings (time, slide out): Dashboard config > Other\nHidden by default.
 
 dashboard.info_text.group.position=Position

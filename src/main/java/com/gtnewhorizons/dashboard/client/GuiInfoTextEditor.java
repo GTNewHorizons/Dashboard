@@ -44,6 +44,8 @@ public class GuiInfoTextEditor extends GuiScreen {
     private static final int BUTTON_PREVIEW = 7;
     private static final int BUTTON_SYNTAX = 8;
     private static final int BUTTON_IMPORT = 9;
+    private static final int BUTTON_COPY = 10;
+    private static final int BUTTON_LAYOUT = 11;
     /** Plus the panel's place in {@link Panel}. */
     private static final int BUTTON_PANEL = 50;
     /** Plus the block's place in the list. */
@@ -110,10 +112,11 @@ public class GuiInfoTextEditor extends GuiScreen {
     private boolean colorGridShown;
     private int focusLine = -1;
     private boolean rebuildNeeded;
-    private String importMessage;
-    private boolean importFailed;
-    private String shownImportMessage;
-    private HudBounds importMessageBounds;
+    private List<CopySource> copySources;
+    private String message;
+    private boolean messageFailed;
+    private String shownMessage;
+    private HudBounds messageBounds;
 
     public GuiInfoTextEditor(GuiScreen parent) {
         this.parent = parent;
@@ -150,13 +153,16 @@ public class GuiInfoTextEditor extends GuiScreen {
         int removeBlockY = height - BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
         int newBlockY = removeBlockY - ROW_HEIGHT;
         int importY = newBlockY - ROW_HEIGHT;
-        int roomForBlocks = importY - GAP - TOP + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
-        int visibleBlocks = Math.min(blocks.size(), Math.max(1, roomForBlocks / ROW_HEIGHT));
+        int copyY = importY - ROW_HEIGHT;
+        int roomForBlocks = copyY - GAP - TOP + ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT;
+        boolean copying = copySources != null;
+        int listSize = copying ? copySources.size() : blocks.size();
+        int visibleBlocks = Math.min(listSize, Math.max(1, roomForBlocks / ROW_HEIGHT));
         blocksScrollbar.place(
             MARGIN + BLOCK_LIST_WIDTH - Scrollbar.WIDTH,
             TOP,
             visibleBlocks * ROW_HEIGHT - (ROW_HEIGHT - GuiHelpers.BUTTON_HEIGHT),
-            blocks.size(),
+            listSize,
             visibleBlocks);
         blockIds = new ArrayList<>(blocks.keySet());
         if (showSelectedBlock) {
@@ -167,23 +173,38 @@ public class GuiInfoTextEditor extends GuiScreen {
         int blockWidth = BLOCK_LIST_WIDTH - (blocksScrollbar.isNeeded() ? Scrollbar.WIDTH + 2 : 0);
         int y = TOP;
         for (int index = shownFirstBlock; index < shownFirstBlock + visibleBlocks; index++) {
-            String id = blockIds.get(index);
-            GuiButton button = GuiHelpers.button(BUTTON_BLOCK + index, MARGIN, blockWidth, getBlockName(id));
+            String id = copying ? null : blockIds.get(index);
+            GuiButton button = GuiHelpers.button(BUTTON_BLOCK + index, MARGIN, blockWidth, getListName(index));
             button.yPosition = y;
-            button.enabled = !id.equals(selectedId);
+            button.enabled = copying || !id.equals(selectedId);
             buttonList.add(button);
             y += ROW_HEIGHT;
         }
-        addButton(BUTTON_IMPORT, MARGIN, importY, BLOCK_LIST_WIDTH, translate("import")).enabled = blocks.size()
-            < MAX_BLOCKS;
-        addButton(BUTTON_NEW_BLOCK, MARGIN, newBlockY, BLOCK_LIST_WIDTH, translate("new_block")).enabled = blocks.size()
-            < MAX_BLOCKS;
+        addButton(
+            BUTTON_LAYOUT,
+            MARGIN,
+            (TOP - GuiHelpers.BUTTON_HEIGHT) / 2,
+            BLOCK_LIST_WIDTH,
+            StatCollector.translateToLocalFormatted(
+                "dashboard.info_text.layout",
+                HudLayout.getActiveLayout(),
+                HudLayout.LAYOUT_COUNT));
+        boolean hasRoom = blocks.size() < MAX_BLOCKS;
+        addButton(
+            BUTTON_COPY,
+            MARGIN,
+            copyY,
+            BLOCK_LIST_WIDTH,
+            translate(copying ? "copy.cancel" : "copy")).enabled = copying || hasRoom;
+        addButton(BUTTON_IMPORT, MARGIN, importY, BLOCK_LIST_WIDTH, translate("import")).enabled = hasRoom && !copying;
+        addButton(BUTTON_NEW_BLOCK, MARGIN, newBlockY, BLOCK_LIST_WIDTH, translate("new_block")).enabled = hasRoom
+            && !copying;
         addButton(
             BUTTON_REMOVE_BLOCK,
             MARGIN,
             removeBlockY,
             BLOCK_LIST_WIDTH,
-            translate("remove_block")).enabled = selectedId != null;
+            translate("remove_block")).enabled = selectedId != null && !copying;
         String done = StatCollector.translateToLocal("dashboard.editor.button.done");
         int doneWidth = ButtonFit.getWidth(done, BOTTOM_BUTTON_WIDTH);
         addButton(
@@ -193,9 +214,8 @@ public class GuiInfoTextEditor extends GuiScreen {
             doneWidth,
             done);
         int messageWidth = width / 2 - doneWidth / 2 - GAP - MARGIN;
-        importMessageBounds = new HudBounds(MARGIN, height - BOTTOM_HEIGHT, messageWidth, BOTTOM_HEIGHT);
-        shownImportMessage = importMessage != null ? GuiHelpers.fitToWidth(fontRendererObj, importMessage, messageWidth)
-            : null;
+        messageBounds = new HudBounds(MARGIN, height - BOTTOM_HEIGHT, messageWidth, BOTTOM_HEIGHT);
+        shownMessage = message != null ? GuiHelpers.fitToWidth(fontRendererObj, message, messageWidth) : null;
 
         rightX = MARGIN + BLOCK_LIST_WIDTH + GAP * 2;
         rightWidth = width - rightX - MARGIN;
@@ -472,6 +492,15 @@ public class GuiInfoTextEditor extends GuiScreen {
         return InfoText.getName(id, blocks.get(id));
     }
 
+    /** A block of this layout, or while copying one of another layout's, after its layout's number. */
+    private String getListName(int index) {
+        if (copySources == null) {
+            return getBlockName(blockIds.get(index));
+        }
+        CopySource source = copySources.get(index);
+        return StatCollector.translateToLocalFormatted("dashboard.info_text.copy.entry", source.layout, source.name);
+    }
+
     private static boolean canAddLine(InfoTextBlock block) {
         return block.lines.size() < MAX_LINES;
     }
@@ -535,6 +564,8 @@ public class GuiInfoTextEditor extends GuiScreen {
                 default -> block.lines.remove(line);
             }
             HudLayout.markChanged();
+        } else if (button.id >= BUTTON_BLOCK && copySources != null) {
+            copyBlock(copySources.get(button.id - BUTTON_BLOCK));
         } else if (button.id >= BUTTON_BLOCK) {
             selectedId = blockIds.get(button.id - BUTTON_BLOCK);
             linesScrollbar.scrollToTop();
@@ -547,6 +578,10 @@ public class GuiInfoTextEditor extends GuiScreen {
             addLine(block, block.lines.size(), "");
         } else if (button.id == BUTTON_IMPORT) {
             importIgi();
+        } else if (button.id == BUTTON_COPY) {
+            toggleCopying();
+        } else if (button.id == BUTTON_LAYOUT) {
+            switchLayout();
         }
         // Rebuilt on the next frame, since the clicked button list is still being looped over
         rebuildNeeded = true;
@@ -556,15 +591,70 @@ public class GuiInfoTextEditor extends GuiScreen {
     private void importIgi() {
         try {
             IgiImport.Result result = IgiImport.importFiles(MAX_BLOCKS);
-            selectedId = result.ids.get(0);
-            showSelectedBlock = true;
-            linesScrollbar.scrollToTop();
-            importMessage = result.message;
-            importFailed = false;
+            showBlock(result.ids.get(0));
+            showMessage(result.message, false);
         } catch (IgiImport.Failure e) {
-            importMessage = e.getMessage();
-            importFailed = true;
+            showMessage(e.getMessage(), true);
         }
+    }
+
+    /** Shows the next layout's blocks from the first. */
+    private void switchLayout() {
+        HudLayout.switchLayout(GuiHelpers.getClickStep());
+        histories.clear();
+        copySources = null;
+        selectedId = null;
+        message = null;
+        blocksScrollbar.scrollToTop();
+        linesScrollbar.scrollToTop();
+    }
+
+    /** Lists the other layouts' blocks to pick one, or goes back to this layout's. */
+    private void toggleCopying() {
+        if (copySources != null) {
+            copySources = null;
+            return;
+        }
+        List<CopySource> sources = new ArrayList<>();
+        for (int layout = 1; layout <= HudLayout.LAYOUT_COUNT; layout++) {
+            if (layout == HudLayout.getActiveLayout()) {
+                continue;
+            }
+            for (Map.Entry<String, InfoTextBlock> entry : HudLayout.getInfoTextBlocks(layout)
+                .entrySet()) {
+                sources.add(new CopySource(layout, entry.getKey(), InfoText.getName(entry.getKey(), entry.getValue())));
+            }
+        }
+        if (sources.isEmpty()) {
+            showMessage(translate("copy.none"), true);
+            return;
+        }
+        copySources = sources;
+        blocksScrollbar.scrollToTop();
+    }
+
+    private void copyBlock(CopySource source) {
+        copySources = null;
+        String id = HudLayout.copyInfoTextBlock(source.layout, source.id);
+        if (id == null) {
+            return;
+        }
+        showBlock(id);
+        showMessage(
+            StatCollector.translateToLocalFormatted("dashboard.info_text.copy.done", source.name, source.layout),
+            false);
+    }
+
+    private void showBlock(String id) {
+        selectedId = id;
+        showSelectedBlock = true;
+        linesScrollbar.scrollToTop();
+    }
+
+    /** At the bottom left, in red when something could not be done. */
+    private void showMessage(String text, boolean failed) {
+        message = text;
+        messageFailed = failed;
     }
 
     /** Ends renaming, keeping the typed name or going back to the old one. */
@@ -798,18 +888,17 @@ public class GuiInfoTextEditor extends GuiScreen {
                 colorGrid.draw(fontRendererObj, mouseX, mouseY);
             }
         }
-        if (shownImportMessage != null) {
+        if (shownMessage != null) {
             fontRendererObj.drawString(
-                shownImportMessage,
-                importMessageBounds.x,
-                GuiHelpers
-                    .getTextY(fontRendererObj, importMessageBounds.y + (BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT) / 2),
-                (importFailed ? ColorUtils.textUnknown : ColorUtils.text).getColor());
+                shownMessage,
+                messageBounds.x,
+                GuiHelpers.getTextY(fontRendererObj, messageBounds.y + (BOTTOM_HEIGHT - GuiHelpers.BUTTON_HEIGHT) / 2),
+                (messageFailed ? ColorUtils.textUnknown : ColorUtils.text).getColor());
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tooltip = getButtonTooltip();
-        if (tooltip == null && shownImportMessage != null && importMessageBounds.contains(mouseX, mouseY)) {
-            tooltip = GuiHelpers.getCutTooltip(shownImportMessage, importMessage);
+        if (tooltip == null && shownMessage != null && messageBounds.contains(mouseX, mouseY)) {
+            tooltip = GuiHelpers.getCutTooltip(shownMessage, message);
         }
         if (tooltip == null && block != null) {
             tooltip = getMistakesTooltip(block, mouseX, mouseY);
@@ -834,8 +923,7 @@ public class GuiInfoTextEditor extends GuiScreen {
                 continue;
             }
             if (isBlockButton(button)) {
-                String id = blockIds.get(button.id - BUTTON_BLOCK);
-                return GuiHelpers.getCutTooltip(button.displayString, getBlockName(id));
+                return GuiHelpers.getCutTooltip(button.displayString, getListName(button.id - BUTTON_BLOCK));
             }
             if (button.id == BUTTON_RENAME) {
                 return GuiHelpers.getTooltip("dashboard.info_text.rename");
@@ -844,10 +932,13 @@ public class GuiInfoTextEditor extends GuiScreen {
                 return GuiHelpers.getTooltip("dashboard.info_text.add_line");
             }
             if (button.id == BUTTON_IMPORT) {
-                List<String> lines = new ArrayList<>();
-                lines.add(translate("import.tooltip"));
-                GuiHelpers.addGrayLines(lines, translate("import.tooltip.content"));
-                return lines;
+                return getTooltip("import");
+            }
+            if (button.id == BUTTON_COPY && copySources == null) {
+                return getTooltip("copy");
+            }
+            if (button.id == BUTTON_LAYOUT) {
+                return getTooltip("layout");
             }
             if (button.id == BUTTON_VIEW) {
                 return getToggleTooltip("view", expandedView);
@@ -859,11 +950,7 @@ public class GuiInfoTextEditor extends GuiScreen {
                 return getToggleTooltip("syntax", syntaxHighlight);
             }
             if (getPanel(button) != null) {
-                String key = getPanel(button).getKey();
-                List<String> lines = new ArrayList<>();
-                lines.add(translate(key + ".tooltip"));
-                GuiHelpers.addGrayLines(lines, translate(key + ".tooltip.content"));
-                return lines;
+                return getTooltip(getPanel(button).getKey());
             }
             if (button.id >= BUTTON_LINE) {
                 return GuiHelpers.getTooltip(switch ((button.id - BUTTON_LINE) % 3) {
@@ -874,6 +961,14 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
         }
         return null;
+    }
+
+    /** Its key's tooltip title, then its content. */
+    private static List<String> getTooltip(String key) {
+        List<String> lines = new ArrayList<>();
+        lines.add(translate(key + ".tooltip"));
+        GuiHelpers.addGrayLines(lines, translate(key + ".tooltip.content"));
+        return lines;
     }
 
     private static List<String> getToggleTooltip(String key, boolean on) {
@@ -1016,6 +1111,20 @@ public class GuiInfoTextEditor extends GuiScreen {
             this.line = line;
             this.row = row;
             this.indent = indent;
+        }
+    }
+
+    /** A block of another layout that can be copied. */
+    private static final class CopySource {
+
+        private final int layout;
+        private final String id;
+        private final String name;
+
+        private CopySource(int layout, String id, String name) {
+            this.layout = layout;
+            this.id = id;
+            this.name = name;
         }
     }
 
