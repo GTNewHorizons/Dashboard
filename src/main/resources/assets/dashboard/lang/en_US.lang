@@ -344,6 +344,7 @@ dashboard.info_text.tag.minecraft.held_max_durability=Uses the tool in your hand
 dashboard.info_text.tag.minecraft.ping=Your ping to the server in ms, from the Tab list
 dashboard.info_text.tag.minecraft.players=How many players are online
 dashboard.info_text.tag.minecraft.view_distance=The server's view distance, in chunks
+dashboard.info_text.tag.minecraft.tps=The server's ticks per second, 20 at most. Lower means it lags.\nNeeds Dashboard on the server
 dashboard.info_text.tag.minecraft.potion_count=How many effects are on you
 dashboard.info_text.tag.minecraft.potions=Your effects, like Speed II 1:30, Haste 0:45
 dashboard.info_text.tag.minecraft.potion_ids=Your effects with their ids, like Speed (1), Haste (3)
@@ -952,3 +953,13 @@ dashboard.config.other.extra_utilities_tps_with_hud=Extra Utilities TPS With HUD
 dashboard.config.other.extra_utilities_tps_with_hud.tooltip=Draw the Extra Utilities /xu_tps line with the HUD, behind open screens\nOff: over everything, like Extra Utilities does
 dashboard.config.other.active_layout=Active Layout
 dashboard.config.other.active_layout.tooltip=Which of the HUD layouts is used. Each one remembers its own element positions, sizes and looks
+
+dashboard.config.server=Server
+dashboard.config.server.tooltip=Read by the server, which is your own world's in singleplayer
+
+dashboard.config.server.server_tags=Server Tags
+dashboard.config.server.server_tags.tooltip=Send values only the server knows, like TPS, to players with Dashboard whose Info Text shows them
+dashboard.config.server.debug_tags=Debug Tags
+dashboard.config.server.debug_tags.tooltip=Send the debug tags too, like TPS
+dashboard.config.server.debug_tags_ops_only=Debug Tags Only For Ops
+dashboard.config.server.debug_tags_ops_only.tooltip=Send the debug tags only to ops

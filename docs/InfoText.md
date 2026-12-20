@@ -163,18 +163,19 @@ Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 {speed|decimals=1}   {xp_progress|percent|round}
 ```
 
-| Format       | Does                                   | Example            |
-|--------------|----------------------------------------|--------------------|
-| `round`      | Rounds to a whole number               | 12.6 shows 13      |
-| `floor`      | Rounds down to a whole number          | 12.9 shows 12      |
-| `decimals=N` | Up to N digits after the dot (0 to 10) | 12.345 shows 12.3  |
-| `short`      | Shortens big numbers                   | 12345 shows 12.35K |
-| `separators` | Splits big numbers                     | 12345 shows 12,345 |
-| `percent`    | As a percent                           | 0.25 shows 25%     |
-| `time`       | Seconds as a time                      | 90 shows 1:30      |
-| `roman`      | As a Roman number                      | 2 shows II         |
+| Format       | Does                                     | Example                   |
+|--------------|------------------------------------------|---------------------------|
+| `round`      | Rounds to a whole number                 | 12.6 shows 13             |
+| `floor`      | Rounds down to a whole number            | 12.9 shows 12             |
+| `decimals=N` | Exactly N digits after the dot (0 to 10) | 20 shows 20.00 with N = 2 |
+| `short`      | Shortens big numbers                     | 12345 shows 12.35K        |
+| `separators` | Splits big numbers                       | 12345 shows 12,345        |
+| `percent`    | As a percent                             | 0.25 shows 25%            |
+| `time`       | Seconds as a time                        | 90 shows 1:30             |
+| `roman`      | As a Roman number                        | 2 shows II                |
 
-Without a format, numbers show up to 2 digits after the dot.
+Without a format, numbers show up to 2 digits after the dot, leaving out zeros at the end. With `short` or
+`separators`, zeros at the end are left out too.
 
 ## Icons
 
