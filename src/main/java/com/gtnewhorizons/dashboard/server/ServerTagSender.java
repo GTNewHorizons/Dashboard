@@ -101,11 +101,18 @@ public final class ServerTagSender {
         if (!DashboardServerConfig.serverTags) {
             return false;
         }
-        if (!tag.isDebug()) {
-            return true;
-        }
-        return DashboardServerConfig.debugTags
-            && (!DashboardServerConfig.debugTagsOpsOnly || player.canCommandSenderUseCommand(OP_LEVEL, ""));
+        return switch (tag.getAccess()) {
+            case ANYONE -> true;
+            case DEBUG -> DashboardServerConfig.debugTags
+                && (!DashboardServerConfig.debugTagsOpsOnly || player.canCommandSenderUseCommand(OP_LEVEL, ""));
+            case SEED -> DashboardServerConfig.shareSeed || isWorldOwner(player);
+        };
+    }
+
+    /** The player whose singleplayer world it is, also once opened to LAN. */
+    private static boolean isWorldOwner(EntityPlayerMP player) {
+        return !player.mcServer.isDedicatedServer() && player.getCommandSenderName()
+            .equals(player.mcServer.getServerOwner());
     }
 
     private static final class Subscription {

@@ -80,8 +80,8 @@ shows `X: 120  Y: 64  Z: -35`.
 - Tags have a full name like `{minecraft:x}`. The short name `{x}` works too, as long as only one tag has that name.
 - To show a `{` or `}` as text, write `\{` or `\}`.
 - Something Info Text can not read, or a value that is not known right now, shows `{?}`. For example
-  `{slime_chunk}` shows `{?}` on servers, since only singleplayer knows the world's seed. An if that checks such a
-  value shows `{?}` too.
+  `{slime_chunk}` shows `{?}` on servers that keep the world's seed secret. An if that checks such a value shows
+  `{?}` too.
 
 ## Colors and styles
 
@@ -268,7 +268,13 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `biome_temperature` | The biome's own temperature, without the cooling higher up               |
 | `rainfall`          | How rainy the biome is, 0 (dry) to 1 (wet)                               |
 | `can_snow`          | `true` where rain falls as snow                                          |
-| `slime_chunk`       | `true` in a slime chunk. Singleplayer only, `{?}` on servers             |
+| `slime_chunk`       | `true` in a slime chunk. On servers only when they share the seed *      |
+| `seed`              | The world seed. On servers only when they share it *                     |
+| `rain_time`         | Seconds until rain starts, or stops while it rains *                     |
+| `thunder_time`      | Seconds until a thunderstorm starts, or stops during one *               |
+
+\* Needs Dashboard on the server. Its config decides whether the seed is shared (off unless the owner turns it on).
+The `time` format shows seconds as 1:02:05.
 
 ### Looked at
 

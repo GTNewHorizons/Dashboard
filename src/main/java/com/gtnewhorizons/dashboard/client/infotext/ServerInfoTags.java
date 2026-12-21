@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.WorldClient;
 
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizons.dashboard.server.DashboardNetwork;
@@ -30,6 +31,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class ServerInfoTags {
 
     private static final String PREFIX = "minecraft:";
+    private static final int TICKS_PER_SECOND = 20;
     private static final Map<ServerTag, Pattern> USES = new EnumMap<>(ServerTag.class);
     private static final Map<String, Object> VALUES = new HashMap<>();
 
@@ -42,10 +44,36 @@ public final class ServerInfoTags {
     static void register() {
         for (ServerTag tag : ServerTag.values()) {
             String name = tag.getName();
-            InfoTags.register(PREFIX + name, "server", 1, () -> VALUES.get(name));
+            InfoTags.register(
+                PREFIX + name,
+                tag.getGroup(),
+                tag.isCountdown() ? TICKS_PER_SECOND : 1,
+                tag.isCountdown() ? () -> getSecondsLeft(VALUES.get(name)) : () -> VALUES.get(name));
+            // {slime_chunk} works it out from the seed
+            String names = tag == ServerTag.SEED ? "(" + name + "|slime_chunk)" : name;
             // The name alone or with its prefix, but not inside a longer name like my_tps
-            USES.put(tag, Pattern.compile("(?<![\\w:])(" + PREFIX + ")?" + name + "(?![\\w:])"));
+            USES.put(tag, Pattern.compile("(?<![\\w:])(" + PREFIX + ")?" + names + "(?![\\w:])"));
         }
+    }
+
+    /** The seed the server sent, null when it did not. */
+    static Long getSeed() {
+        Object seed = VALUES.get(ServerTag.SEED.getName());
+        try {
+            return seed != null ? Long.parseLong(seed.toString()) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** From the world tick it ends at, rounded up so it shows 0 only once it ended. */
+    private static Object getSecondsLeft(Object endTick) {
+        WorldClient world = Minecraft.getMinecraft().theWorld;
+        if (!(endTick instanceof Number) || world == null) {
+            return null;
+        }
+        double ticksLeft = ((Number) endTick).doubleValue() - world.getTotalWorldTime();
+        return (long) Math.max(0, Math.ceil(ticksLeft / TICKS_PER_SECOND));
     }
 
     /** The lines of the shown blocks changed, so the server may need to send other tags. */
