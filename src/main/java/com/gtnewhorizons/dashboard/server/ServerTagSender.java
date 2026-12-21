@@ -83,15 +83,18 @@ public final class ServerTagSender {
     }
 
     private static void send(EntityPlayerMP player, Subscription subscription) {
-        Map<String, Object> changed = new HashMap<>();
+        Map<String, Object> changed = null;
         for (ServerTag tag : subscription.tags) {
             Object value = isAllowed(player, tag) ? tag.read(player) : null;
             if (!subscription.sent.containsKey(tag) || tag.hasChanged(subscription.sent.get(tag), value)) {
                 subscription.sent.put(tag, value);
+                if (changed == null) {
+                    changed = new HashMap<>();
+                }
                 changed.put(tag.getName(), value);
             }
         }
-        if (!changed.isEmpty()) {
+        if (changed != null) {
             DashboardNetwork.getChannel()
                 .sendTo(new ValuesPacket(changed), player);
         }
