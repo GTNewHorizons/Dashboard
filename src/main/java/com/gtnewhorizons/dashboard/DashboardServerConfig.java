@@ -22,7 +22,7 @@ public class DashboardServerConfig {
     @Config.DefaultBoolean(false)
     public static boolean debugTagsOpsOnly;
 
-    @Config.Comment("Send the world seed, which also shows slime chunks. With it players can find every ore and structure. In singleplayer you always get it")
+    @Config.Comment("Send the world seed, which also shows slime chunks. With it players can find every ore and structure. Who may use /seed always gets it: ops, and everyone in singleplayer")
     @Config.LangKey("dashboard.config.server.share_seed")
     @Config.DefaultBoolean(false)
     public static boolean shareSeed;

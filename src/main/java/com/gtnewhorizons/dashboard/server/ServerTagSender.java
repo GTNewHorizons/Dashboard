@@ -105,14 +105,9 @@ public final class ServerTagSender {
             case ANYONE -> true;
             case DEBUG -> DashboardServerConfig.debugTags
                 && (!DashboardServerConfig.debugTagsOpsOnly || player.canCommandSenderUseCommand(OP_LEVEL, ""));
-            case SEED -> DashboardServerConfig.shareSeed || isWorldOwner(player);
+            // Whoever may type /seed anyway: ops, and everyone in singleplayer and LAN worlds
+            case SEED -> DashboardServerConfig.shareSeed || player.canCommandSenderUseCommand(OP_LEVEL, "seed");
         };
-    }
-
-    /** The player whose singleplayer world it is, also once opened to LAN. */
-    private static boolean isWorldOwner(EntityPlayerMP player) {
-        return !player.mcServer.isDedicatedServer() && player.getCommandSenderName()
-            .equals(player.mcServer.getServerOwner());
     }
 
     private static final class Subscription {

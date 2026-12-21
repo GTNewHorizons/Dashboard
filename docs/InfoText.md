@@ -13,6 +13,7 @@ and hide it in the editor like any other.
 - [Number formats](#number-formats)
 - [Icons](#icons)
 - [Importing from InGame Info XML](#importing-from-ingame-info-xml)
+- [On servers](#on-servers)
 - [Every tag](#every-tag)
 - [Example lines](#example-lines)
 
@@ -215,9 +216,27 @@ need to be installed, only its files.
 - **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
   item icons and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
   bigger). Lines that could never show are left out.
-- **What does not yet**: tags of other mods (Blood Magic, Thaumcraft warp, `{gtnewore}`) and server tags like the next
-  rain stay as they are, and show as mistakes until Dashboard has them. Other parts it cannot convert, like icons cut
+- **What does not yet**: tags of other mods (Blood Magic, Thaumcraft warp, `{gtnewore}`) and `nextrain` stay as they
+  are, and show as mistakes until Dashboard has them. For the next rain, write `{rain_time|time}` instead. Other parts it cannot convert, like icons cut
   out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
+
+## On servers
+
+Info Text works on every server, Dashboard does not need to be installed there. A few tags only the server knows, like
+`{tps}`, `{rain_time}` or `{seed}`. They need Dashboard on the server too, and show `{?}` until it sends them. The
+server only sends the ones your shown blocks use, at most once a second.
+
+The server's owner picks what it sends in `config/dashboard/server.cfg`:
+
+| Setting            | Default | What it does                                                      |
+|--------------------|---------|-------------------------------------------------------------------|
+| `serverTags`       | on      | Send server tags at all                                           |
+| `debugTags`        | on      | Send the [server debug](#server-debug) tags, like `{tps}`         |
+| `debugTagsOpsOnly` | off     | Send the debug tags only to ops                                   |
+| `shareSeed`        | off     | Send the world seed to everyone, for `{seed}` and `{slime_chunk}` |
+
+Whoever may type `/seed` always gets the seed: ops on servers, and everyone in singleplayer and LAN worlds. In
+singleplayer, your world runs its own server with the same settings, in the Dashboard config under **Server**.
 
 ## Every tag
 
@@ -268,13 +287,12 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `biome_temperature` | The biome's own temperature, without the cooling higher up               |
 | `rainfall`          | How rainy the biome is, 0 (dry) to 1 (wet)                               |
 | `can_snow`          | `true` where rain falls as snow                                          |
-| `slime_chunk`       | `true` in a slime chunk. On servers only when they share the seed *      |
-| `seed`              | The world seed. On servers only when they share it *                     |
+| `slime_chunk`       | `true` in a slime chunk. On servers for ops, or with a shared seed *     |
+| `seed`              | The world seed. On servers for ops, or when the server shares it *       |
 | `rain_time`         | Seconds until rain starts, or stops while it rains *                     |
 | `thunder_time`      | Seconds until a thunderstorm starts, or stops during one *               |
 
-\* Needs Dashboard on the server. Its config decides whether the seed is shared (off unless the owner turns it on).
-The `time` format shows seconds as 1:02:05.
+\* Needs Dashboard on the server, see [On servers](#on-servers). The `time` format shows seconds as 1:02:05.
 
 ### Looked at
 
@@ -379,7 +397,7 @@ The `time` format shows seconds as 1:02:05.
 
 ### Server debug
 
-These need Dashboard on the server. Its config can turn them off or give them only to ops.
+These need Dashboard on the server, which can turn them off or give them only to ops, see [On servers](#on-servers).
 
 | Tag                                      | Value                                                             |
 |------------------------------------------|-------------------------------------------------------------------|
