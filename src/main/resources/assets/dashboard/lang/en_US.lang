@@ -356,6 +356,7 @@ dashboard.info_text.tag.minecraft.server_memory_max=The most memory the server m
 dashboard.info_text.tag.minecraft.server_uptime=Seconds since the server started. The time format shows it as 1:02:05.\nNeeds Dashboard on the server
 dashboard.info_text.tag.minecraft.seed=The world seed.\nOn servers only for ops, or when the server shares it.\nNeeds Dashboard on the server
 dashboard.info_text.tag.minecraft.rain_time=Seconds until it starts raining, or stops when it rains.\nThe time format shows it as 1:02:05. Needs Dashboard on the server
+dashboard.info_text.tag.minecraft.next_rain=Time until rain starts or stops, as text: 45s, 12m or 2h.\nnone where it can not rain, ? while not known. rain_time gives a number instead.\nNeeds Dashboard on the server
 dashboard.info_text.tag.minecraft.thunder_time=Seconds until a thunderstorm starts, or stops during one.\nThe time format shows it as 1:02:05. Needs Dashboard on the server
 dashboard.info_text.tag.minecraft.potion_count=How many effects are on you
 dashboard.info_text.tag.minecraft.potions=Your effects, like Speed II 1:30, Haste 0:45

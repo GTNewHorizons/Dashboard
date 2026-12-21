@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.util.MathHelper;
 
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizons.dashboard.server.DashboardNetwork;
@@ -49,11 +50,20 @@ public final class ServerInfoTags {
                 tag.getGroup(),
                 tag.isCountdown() ? TICKS_PER_SECOND : 1,
                 tag.isCountdown() ? () -> getSecondsLeft(VALUES.get(name)) : () -> VALUES.get(name));
-            // {slime_chunk} works it out from the seed
-            String names = tag == ServerTag.SEED ? "(" + name + "|slime_chunk)" : name;
+            String names = "(" + name + getAlsoUsedBy(tag) + ")";
             // The name alone or with its prefix, but not inside a longer name like my_tps
             USES.put(tag, Pattern.compile("(?<![\\w:])(" + PREFIX + ")?" + names + "(?![\\w:])"));
         }
+        InfoTags.register(PREFIX + "next_rain", "world", TICKS_PER_SECOND, ServerInfoTags::getNextRain);
+    }
+
+    /** Client tags worked out from a server tag, so lines using them need it too. */
+    private static String getAlsoUsedBy(ServerTag tag) {
+        return switch (tag) {
+            case SEED -> "|slime_chunk";
+            case RAIN_TIME -> "|next_rain";
+            default -> "";
+        };
     }
 
     /** The seed the server sent, null when it did not. */
@@ -74,6 +84,31 @@ public final class ServerInfoTags {
         }
         double ticksLeft = ((Number) endTick).doubleValue() - world.getTotalWorldTime();
         return (long) Math.max(0, Math.ceil(ticksLeft / TICKS_PER_SECOND));
+    }
+
+    /** The rain timer as text, so lines can check it: 45s, 12m or 2h, none where it can not rain, ? while not known. */
+    private static String getNextRain() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        WorldClient world = minecraft.theWorld;
+        if (world == null || minecraft.thePlayer == null) {
+            return "?";
+        }
+        int x = MathHelper.floor_double(minecraft.thePlayer.posX);
+        int z = MathHelper.floor_double(minecraft.thePlayer.posZ);
+        if (!world.blockExists(x, 64, z)) {
+            return "?";
+        }
+        if (!world.provider.canDoRainSnowIce(world.getChunkFromBlockCoords(x, z))) {
+            return "none";
+        }
+        Object secondsLeft = getSecondsLeft(VALUES.get(ServerTag.RAIN_TIME.getName()));
+        if (!(secondsLeft instanceof Long seconds)) {
+            return "?";
+        }
+        if (seconds < 60) {
+            return seconds + "s";
+        }
+        return seconds < 3600 ? seconds / 60 + "m" : seconds / 3600 + "h";
     }
 
     /** The lines of the shown blocks changed, so the server may need to send other tags. */

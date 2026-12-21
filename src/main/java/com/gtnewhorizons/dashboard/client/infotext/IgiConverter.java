@@ -138,6 +138,7 @@ final class IgiConverter {
         tag("raining", "raining");
         tag("thundering", "thundering");
         tag("snowing", "snowing");
+        tag("next_rain", "nextrain");
         // Swamps always count for it, like their witch huts
         tag("slime_chunk or biome_id == 6", "slimes");
         tag("biome_temperature * 100", "temperature");

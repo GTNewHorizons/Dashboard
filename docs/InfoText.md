@@ -216,8 +216,8 @@ need to be installed, only its files.
 - **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
   item icons and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
   bigger). Lines that could never show are left out.
-- **What does not yet**: tags of other mods (Blood Magic, Thaumcraft warp, `{gtnewore}`) and `nextrain` stay as they
-  are, and show as mistakes until Dashboard has them. For the next rain, write `{rain_time|time}` instead. Other parts it cannot convert, like icons cut
+- **What does not yet**: tags of other mods (Blood Magic, Thaumcraft warp, `{gtnewore}`) stay as they are, and show as
+  mistakes until Dashboard has them. Other parts it cannot convert, like icons cut
   out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
 
 ## On servers
@@ -291,6 +291,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `seed`              | The world seed. On servers for ops, or when the server shares it *       |
 | `rain_time`         | Seconds until rain starts, or stops while it rains *                     |
 | `thunder_time`      | Seconds until a thunderstorm starts, or stops during one *               |
+| `next_rain`         | `rain_time` like InGame Info XML writes it: 45s, 12m, 2h, none or ? *    |
 
 \* Needs Dashboard on the server, see [On servers](#on-servers). The `time` format shows seconds as 1:02:05.
 
