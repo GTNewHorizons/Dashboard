@@ -3,10 +3,12 @@ package com.gtnewhorizons.dashboard;
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import com.gtnewhorizons.dashboard.server.DashboardNetwork;
+import com.gtnewhorizons.dashboard.server.ServerTag;
 
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartedEvent;
 
 public class CommonProxy {
 
@@ -23,4 +25,8 @@ public class CommonProxy {
     public void init(FMLInitializationEvent event) {}
 
     public void postInit(FMLPostInitializationEvent event) {}
+
+    public void serverStarted(FMLServerStartedEvent event) {
+        ServerTag.onServerStarted();
+    }
 }

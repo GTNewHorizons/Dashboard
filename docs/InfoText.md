@@ -377,6 +377,21 @@ The `time` format shows seconds as 1:02:05.
 | `players`        | How many players are online                                                |
 | `view_distance`  | The server's view distance, in chunks                                      |
 
+### Server debug
+
+These need Dashboard on the server. Its config can turn them off or give them only to ops.
+
+| Tag                                      | Value                                                             |
+|------------------------------------------|-------------------------------------------------------------------|
+| `tps`                                    | The server's ticks per second, 20 at most. Lower means it lags    |
+| `mspt`                                   | How long a server tick takes in ms. Over 50 means it lags         |
+| `dimension_tps` `dimension_mspt`         | The same for the dimension you are in                             |
+| `server_chunks`                          | Chunks the server has loaded in your dimension                    |
+| `server_entities`                        | Entities the server has loaded in your dimension                  |
+| `server_tile_entities`                   | Tile entities, like machines and chests, in your dimension        |
+| `server_memory_used` `server_memory_max` | The server's memory right now, and the most it may use, in MB     |
+| `server_uptime`                          | Seconds since the server started. The `time` format shows 1:02:05 |
+
 ### Potions
 
 | Tag                                      | Value                                                          |
