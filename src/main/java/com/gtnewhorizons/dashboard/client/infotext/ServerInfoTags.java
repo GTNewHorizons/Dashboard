@@ -127,6 +127,8 @@ public final class ServerInfoTags {
             }
         }
         needed = names;
+        VALUES.keySet()
+            .retainAll(needed);
         sendNeeded();
     }
 
@@ -138,6 +140,9 @@ public final class ServerInfoTags {
 
     public static void receive(Map<String, Object> values) {
         for (Map.Entry<String, Object> entry : values.entrySet()) {
+            if (!sent.contains(entry.getKey())) {
+                continue;
+            }
             if (entry.getValue() != null) {
                 VALUES.put(entry.getKey(), entry.getValue());
             } else {
