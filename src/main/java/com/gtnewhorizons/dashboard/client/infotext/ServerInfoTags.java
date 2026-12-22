@@ -1,12 +1,15 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import net.minecraft.client.Minecraft;
@@ -34,6 +37,8 @@ public final class ServerInfoTags {
     private static final String PREFIX = "minecraft:";
     private static final int TICKS_PER_SECOND = 20;
     private static final Map<ServerTag, Pattern> USES = new EnumMap<>(ServerTag.class);
+    private static final Pattern PART = Pattern.compile("\\{([^}]*)\\}");
+    private static final Pattern QUOTED = Pattern.compile("\"[^\"]*\"");
     private static final Map<String, Object> VALUES = new HashMap<>();
 
     private static Set<String> needed = Collections.emptySet();
@@ -113,11 +118,15 @@ public final class ServerInfoTags {
 
     /** The lines of the shown blocks changed, so the server may need to send other tags. */
     static void updateNeeded(Collection<String> lines) {
+        List<String> codes = new ArrayList<>();
+        for (String line : lines) {
+            codes.add(getCode(line));
+        }
         Set<String> names = new HashSet<>();
         for (Map.Entry<ServerTag, Pattern> entry : USES.entrySet()) {
-            for (String line : lines) {
+            for (String code : codes) {
                 if (entry.getValue()
-                    .matcher(line)
+                    .matcher(code)
                     .find()) {
                     names.add(
                         entry.getKey()
@@ -130,6 +139,19 @@ public final class ServerInfoTags {
         VALUES.keySet()
             .retainAll(needed);
         sendNeeded();
+    }
+
+    /** Only the code inside { }, so plain words never count as tag names. */
+    private static String getCode(String line) {
+        StringBuilder code = new StringBuilder();
+        Matcher part = PART.matcher(line);
+        while (part.find()) {
+            code.append(' ')
+                .append(
+                    QUOTED.matcher(part.group(1))
+                        .replaceAll(""));
+        }
+        return code.toString();
     }
 
     public static void onHandshake() {
