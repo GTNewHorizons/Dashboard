@@ -155,7 +155,10 @@ public enum ServerTag {
     }
 
     /** The world tick when the ticks left run out. The client's world counts the same ticks. */
-    private static long getEndTick(EntityPlayerMP player, ToIntFunction<WorldInfo> ticksLeft) {
+    private static Long getEndTick(EntityPlayerMP player, ToIntFunction<WorldInfo> ticksLeft) {
+        if (player.worldObj.provider.hasNoSky) {
+            return null;
+        }
         return player.worldObj.getTotalWorldTime() + ticksLeft.applyAsInt(player.worldObj.getWorldInfo());
     }
 }

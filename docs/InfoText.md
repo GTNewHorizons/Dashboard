@@ -289,8 +289,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `can_snow`          | `true` where rain falls as snow                                          |
 | `slime_chunk`       | `true` in a slime chunk. On servers for ops, or with a shared seed *     |
 | `seed`              | The world seed. On servers for ops, or when the server shares it *       |
-| `rain_time`         | Seconds until rain starts, or stops while it rains *                     |
-| `thunder_time`      | Seconds until a thunderstorm starts, or stops during one *               |
+| `rain_time`         | Seconds until rain starts, or stops when it rains. `{?}` in the Nether * |
+| `thunder_time`      | Seconds until a thunderstorm starts or stops. `{?}` in the Nether *      |
 | `next_rain`         | `rain_time` like InGame Info XML writes it: 45s, 12m, 2h, none or ? *    |
 
 \* Needs Dashboard on the server, see [On servers](#on-servers). The `time` format shows seconds as 1:02:05.
