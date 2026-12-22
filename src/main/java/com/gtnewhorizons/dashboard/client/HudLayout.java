@@ -579,12 +579,16 @@ public final class HudLayout {
             return null;
         }
         HudElementState copy = GSON.fromJson(GSON.toJsonTree(from), HudElementState.class);
-        if (copy.attachedTo != null) {
+        if (copy.attachedTo != null && copy.attachedTo.startsWith(InfoText.ID_PREFIX)) {
             copy.attachedTo = null;
             copy.moved = false;
         }
-        copy.avoid = null;
-        copy.avoidFirstSide = null;
+        if (copy.avoid != null) {
+            String[] avoid = Arrays.stream(copy.avoid)
+                .filter(other -> !other.startsWith(InfoText.ID_PREFIX))
+                .toArray(String[]::new);
+            copy.avoid = avoid.length > 0 ? avoid : null;
+        }
         return putInfoTextBlock(copy);
     }
 
