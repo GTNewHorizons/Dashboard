@@ -34,9 +34,6 @@ public final class ServerTagSender {
     private ServerTagSender() {}
 
     static void subscribe(EntityPlayerMP player, List<String> names) {
-        if (!DashboardServerConfig.serverTags) {
-            return;
-        }
         Set<ServerTag> tags = EnumSet.noneOf(ServerTag.class);
         for (String name : names) {
             ServerTag tag = ServerTag.find(name);
@@ -56,7 +53,7 @@ public final class ServerTagSender {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (DashboardServerConfig.serverTags && event.player instanceof EntityPlayerMP player) {
+        if (event.player instanceof EntityPlayerMP player) {
             DashboardNetwork.getChannel()
                 .sendTo(new HandshakePacket(), player);
         }
