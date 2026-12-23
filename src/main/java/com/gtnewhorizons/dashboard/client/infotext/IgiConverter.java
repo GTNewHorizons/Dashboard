@@ -161,6 +161,12 @@ final class IgiConverter {
         tag("bloodmagic:lp", "bmlpnum", "bmcurrentlpnum");
         tag("bloodmagic:max_lp|separators", "bmmaxlp", "bmmaximumlp");
         tag("bloodmagic:max_lp", "bmmaxlpnum", "bmmaximumlpnum");
+        tag("gregtech:new_ore_gen", "gtnewore", "gtneworegenpattern");
+        tag("thaumcraft:warp_total", "tcwarptotal");
+        tag("thaumcraft:warp_permanent", "tcwarpperm");
+        tag("thaumcraft:warp_sticky", "tcwarpsticky");
+        tag("thaumcraft:warp_temporary", "tcwarptemp");
+        tag("thaumcraft:warp_equipped", "tcwarpequipped");
     }
 
     private IgiConverter() {}
