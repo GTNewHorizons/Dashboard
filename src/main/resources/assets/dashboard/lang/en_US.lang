@@ -431,6 +431,12 @@ dashboard.info_text.format.percent=As a percent: 0.25 shows 25%
 dashboard.info_text.format.time=Seconds as a time: 90 shows 1:30, 3725 shows 1:02:05
 dashboard.info_text.format.roman=As a Roman number: 2 shows II
 
+### Tags API
+#### Blood Magic
+dashboard.info_text.group.bloodmagic=Blood Magic
+dashboard.info_text.tag.bloodmagic.lp=Life Points (LP) in your Soul Network.\nNeeds Blood Magic
+dashboard.info_text.tag.bloodmagic.max_lp=The most LP your Soul Network can hold, set by the best Blood Orb you bound.\nNeeds Blood Magic
+
 ### Mistakes
 dashboard.info_text.mistakes=Mistakes in this line
 dashboard.info_text.mistake.unexpected=Not expected here: %s
