@@ -62,6 +62,7 @@ public final class InfoText {
     public static void register() {
         VanillaInfoTags.register();
         NearbyPlayerInfoTags.register();
+        ServerInfoTags.register();
         HudRegistry.addLayoutListener(InfoText::refresh);
         refresh();
     }
@@ -78,9 +79,15 @@ public final class InfoText {
         for (Block block : BLOCKS.values()) {
             block.text = null;
         }
+        List<String> shownLines = new ArrayList<>();
         for (Map.Entry<String, InfoTextBlock> entry : active.entrySet()) {
-            BLOCKS.computeIfAbsent(entry.getKey(), Block::new).text = entry.getValue();
+            Block block = BLOCKS.computeIfAbsent(entry.getKey(), Block::new);
+            block.text = entry.getValue();
+            if (HudLayout.isVisible(block.element)) {
+                shownLines.addAll(block.text.lines);
+            }
         }
+        ServerInfoTags.updateNeeded(shownLines);
     }
 
     @SubscribeEvent

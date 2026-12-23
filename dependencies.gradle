@@ -47,7 +47,7 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.14.1"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    testImplementation("org.mockito:mockito-core:5.+")
+    testImplementation("org.mockito:mockito-core:5.25.0")
 
     // configurations.configureEach {
     //     exclude group: "com.github.GTNewHorizons", module: "TinkersConstruct"

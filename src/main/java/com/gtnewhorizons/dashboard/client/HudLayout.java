@@ -543,8 +543,18 @@ public final class HudLayout {
 
     /** The Info Text blocks of the active layout, by element id. */
     public static Map<String, InfoTextBlock> getInfoTextBlocks() {
+        return findInfoTextBlocks(getStates());
+    }
+
+    /** Any layout's blocks. The others are read from their files, which are up to date since only one is loaded. */
+    public static Map<String, InfoTextBlock> getInfoTextBlocks(int layout) {
+        Map<String, HudElementState> active = getStates();
+        return findInfoTextBlocks(layout == loadedLayout ? active : load(layout));
+    }
+
+    private static Map<String, InfoTextBlock> findInfoTextBlocks(Map<String, HudElementState> layoutStates) {
         Map<String, InfoTextBlock> blocks = new LinkedHashMap<>();
-        for (Map.Entry<String, HudElementState> entry : getStates().entrySet()) {
+        for (Map.Entry<String, HudElementState> entry : layoutStates.entrySet()) {
             if (entry.getValue().infoText != null) {
                 blocks.put(entry.getKey(), entry.getValue().infoText);
             }
@@ -554,13 +564,41 @@ public final class HudLayout {
 
     /** A new empty Info Text block in the active layout, numbered with the first free id. */
     public static String addInfoTextBlock() {
+        HudElementState state = new HudElementState();
+        state.infoText = new InfoTextBlock();
+        return putInfoTextBlock(state);
+    }
+
+    /**
+     * Copies another layout's block into the active one, placed and styled the same. Attachments and avoid choices are
+     * about that layout's elements, so they are left out. Null when the block is gone.
+     */
+    public static String copyInfoTextBlock(int layout, String id) {
+        HudElementState from = load(layout).get(id);
+        if (from == null || from.infoText == null) {
+            return null;
+        }
+        HudElementState copy = GSON.fromJson(GSON.toJsonTree(from), HudElementState.class);
+        if (copy.attachedTo != null && copy.attachedTo.startsWith(InfoText.ID_PREFIX)) {
+            copy.attachedTo = null;
+            copy.moved = false;
+        }
+        if (copy.avoid != null) {
+            String[] avoid = Arrays.stream(copy.avoid)
+                .filter(other -> !other.startsWith(InfoText.ID_PREFIX))
+                .toArray(String[]::new);
+            copy.avoid = avoid.length > 0 ? avoid : null;
+        }
+        return putInfoTextBlock(copy);
+    }
+
+    /** Under the first free id. */
+    private static String putInfoTextBlock(HudElementState state) {
         int number = 1;
         while (getStates().containsKey(InfoText.ID_PREFIX + number)) {
             number++;
         }
         String id = InfoText.ID_PREFIX + number;
-        HudElementState state = new HudElementState();
-        state.infoText = new InfoTextBlock();
         getStates().put(id, state);
         markChanged();
         return id;
@@ -613,13 +651,18 @@ public final class HudLayout {
         HudRegistry.notifyLayoutChanged();
     }
 
-    /** Cycles to the next layout. */
+    /** Cycles to the next layout and says which one it is. */
     public static void switchToNextLayout() {
-        DashboardOtherConfig.activeLayout = getActiveLayout() % LAYOUT_COUNT + 1;
-        ConfigurationManager.save(DashboardOtherConfig.class);
-        getStates();
+        switchLayout(1);
         VanillaHudElements.showShadowedActionBarText(
             StatCollector.translateToLocalFormatted("dashboard.message.layout", getActiveLayout()));
+    }
+
+    /** Cycles the layouts, back with a step of -1, and keeps the choice. */
+    public static void switchLayout(int step) {
+        DashboardOtherConfig.activeLayout = GuiHelpers.wrap(getActiveLayout() - 1 + step, LAYOUT_COUNT) + 1;
+        ConfigurationManager.save(DashboardOtherConfig.class);
+        getStates();
     }
 
     /**
@@ -666,7 +709,7 @@ public final class HudLayout {
             }
             changed = false;
             loadedLayout = layout;
-            states = load();
+            states = load(layout);
             if (switched) {
                 HudRegistry.notifyLayoutChanged();
             }
@@ -674,8 +717,8 @@ public final class HudLayout {
         return states;
     }
 
-    private static Map<String, HudElementState> load() {
-        File file = getFile(loadedLayout);
+    private static Map<String, HudElementState> load(int layout) {
+        File file = getFile(layout);
         if (file.isFile()) {
             try (Reader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
                 Map<String, HudElementState> loaded = readStates(reader);

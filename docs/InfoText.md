@@ -13,6 +13,7 @@ and hide it in the editor like any other.
 - [Number formats](#number-formats)
 - [Icons](#icons)
 - [Importing from InGame Info XML](#importing-from-ingame-info-xml)
+- [On servers](#on-servers)
 - [Every tag](#every-tag)
 - [Example lines](#example-lines)
 
@@ -31,7 +32,9 @@ The top half lists the lines of the picked block, one text box per line. The bot
 
 - **Blocks**: pick a block at the top, **Add new block** makes another (up to 20), **Remove block** deletes it. Click
   the rename button to give it a name (up to 32 characters). **Import IGI** brings in your InGame Info XML lines, see
-  [Importing from InGame Info XML](#importing-from-ingame-info-xml).
+  [Importing from InGame Info XML](#importing-from-ingame-info-xml). **Copy from layout** lists the blocks of your
+  other layouts: click one to add a copy with the same place, size and look (**Cancel** goes back). The **Layout**
+  button at the top switches to your next layout like the layout key does, **Shift + click** goes back.
 - **Lines**: **Add a line** adds one (up to 100 per block). The arrows next to each line move it up or down, the cross
   removes it.
 - **Align**: lines in a block line up on the left, in the center or on the right.
@@ -78,8 +81,8 @@ shows `X: 120  Y: 64  Z: -35`.
 - Tags have a full name like `{minecraft:x}`. The short name `{x}` works too, as long as only one tag has that name.
 - To show a `{` or `}` as text, write `\{` or `\}`.
 - Something Info Text can not read, or a value that is not known right now, shows `{?}`. For example
-  `{slime_chunk}` shows `{?}` on servers, since only singleplayer knows the world's seed. An if that checks such a
-  value shows `{?}` too.
+  `{slime_chunk}` shows `{?}` on servers that keep the world's seed secret. An if that checks such a value shows
+  `{?}` too.
 
 ## Colors and styles
 
@@ -161,18 +164,19 @@ Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 {speed|decimals=1}   {xp_progress|percent|round}
 ```
 
-| Format       | Does                                   | Example            |
-|--------------|----------------------------------------|--------------------|
-| `round`      | Rounds to a whole number               | 12.6 shows 13      |
-| `floor`      | Rounds down to a whole number          | 12.9 shows 12      |
-| `decimals=N` | Up to N digits after the dot (0 to 10) | 12.345 shows 12.3  |
-| `short`      | Shortens big numbers                   | 12345 shows 12.35K |
-| `separators` | Splits big numbers                     | 12345 shows 12,345 |
-| `percent`    | As a percent                           | 0.25 shows 25%     |
-| `time`       | Seconds as a time                      | 90 shows 1:30      |
-| `roman`      | As a Roman number                      | 2 shows II         |
+| Format       | Does                                     | Example                   |
+|--------------|------------------------------------------|---------------------------|
+| `round`      | Rounds to a whole number                 | 12.6 shows 13             |
+| `floor`      | Rounds down to a whole number            | 12.9 shows 12             |
+| `decimals=N` | Exactly N digits after the dot (0 to 10) | 20 shows 20.00 with N = 2 |
+| `short`      | Shortens big numbers                     | 12345 shows 12.35K        |
+| `separators` | Splits big numbers                       | 12345 shows 12,345        |
+| `percent`    | As a percent                             | 0.25 shows 25%            |
+| `time`       | Seconds as a time                        | 90 shows 1:30             |
+| `roman`      | As a Roman number                        | 2 shows II                |
 
-Without a format, numbers show up to 2 digits after the dot.
+Without a format, numbers show up to 2 digits after the dot, leaving out zeros at the end. With `short` or
+`separators`, zeros at the end are left out too.
 
 ## Icons
 
@@ -200,8 +204,9 @@ Click **Import IGI** in the editor to turn your InGame Info XML lines into Info 
 need to be installed, only its files.
 
 - **Which file**: the one named in `config/InGameInfoXML.cfg` (`InGameInfo.xml` when there is none), from
-  `config/InGameInfoXML/`. The one for your game's language, like `InGameInfo_de_DE.xml`, comes first. Only `.xml`
-  files can be imported, not its `.json` or `.txt` ones.
+  `config/InGameInfoXML/`. The one for your game's language, like `InGameInfo_de_DE.xml`, comes first. When there is
+  neither that nor the plain one, another language's is used, `InGameInfo_en_US.xml` first. Only `.xml` files can be
+  imported, not its `.json` or `.txt` ones.
 - **Blocks**: one block per screen area that has lines, named like **IGI Import - Top Left** and aligned like the
   area. Your own blocks stay as they are. Imported blocks keep all their lines, even past the usual 100.
 - **Place and size**: each block is moved like the `alignment` settings in the cfg say, and sized like its `scale`, as
@@ -209,10 +214,29 @@ need to be installed, only its files.
 - **Second file**: `InGameInfo2.xml`, which its toggle key switches to, goes into the next layout, so your layout key
   switches between the two.
 - **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
-  item icons and picture icons (as `{icon:texture:...}`). Lines that could never show are left out.
-- **What does not yet**: tags of other mods (Blood Magic, Thaumcraft warp, `{gtnewore}`) and server tags like the next
-  rain stay as they are, and show as mistakes until Dashboard has them. Other parts it cannot convert, like icons cut
+  item icons and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
+  bigger). Lines that could never show are left out.
+- **What does not yet**: tags of other mods (Blood Magic, Thaumcraft warp, `{gtnewore}`) stay as they are, and show as
+  mistakes until Dashboard has them. Other parts it cannot convert, like icons cut
   out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
+
+## On servers
+
+Info Text works on every server, Dashboard does not need to be installed there. A few tags only the server knows, like
+`{tps}`, `{rain_time}` or `{seed}`. They need Dashboard on the server too, and show `{?}` until it sends them. The
+server only sends the ones your shown blocks use, at most once a second.
+
+The server's owner picks what it sends in `config/dashboard/server.cfg`:
+
+| Setting            | Default | What it does                                                      |
+|--------------------|---------|-------------------------------------------------------------------|
+| `serverTags`       | on      | Send server tags at all                                           |
+| `debugTags`        | on      | Send the [server debug](#server-debug) tags, like `{tps}`         |
+| `debugTagsOpsOnly` | off     | Send the debug tags only to ops                                   |
+| `shareSeed`        | off     | Send the world seed to everyone, for `{seed}` and `{slime_chunk}` |
+
+Whoever may type `/seed` always gets the seed: ops on servers, and everyone in singleplayer and LAN worlds. In
+singleplayer, your world runs its own server with the same settings, in the Dashboard config under **Server**.
 
 ## Every tag
 
@@ -263,7 +287,13 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `biome_temperature` | The biome's own temperature, without the cooling higher up               |
 | `rainfall`          | How rainy the biome is, 0 (dry) to 1 (wet)                               |
 | `can_snow`          | `true` where rain falls as snow                                          |
-| `slime_chunk`       | `true` in a slime chunk. Singleplayer only, `{?}` on servers             |
+| `slime_chunk`       | `true` in a slime chunk. On servers for ops, or with a shared seed *     |
+| `seed`              | The world seed. On servers for ops, or when the server shares it *       |
+| `rain_time`         | Seconds until rain starts, or stops when it rains. `{?}` in the Nether * |
+| `thunder_time`      | Seconds until a thunderstorm starts or stops. `{?}` in the Nether *      |
+| `next_rain`         | `rain_time` like InGame Info XML writes it: 45s, 12m, 2h, none or ? *    |
+
+\* Needs Dashboard on the server, see [On servers](#on-servers). The `time` format shows seconds as 1:02:05.
 
 ### Looked at
 
@@ -365,6 +395,21 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `ping`           | Your ping to the server in ms, from the Tab list                           |
 | `players`        | How many players are online                                                |
 | `view_distance`  | The server's view distance, in chunks                                      |
+
+### Server debug
+
+These need Dashboard on the server, which can turn them off or give them only to ops, see [On servers](#on-servers).
+
+| Tag                                      | Value                                                             |
+|------------------------------------------|-------------------------------------------------------------------|
+| `tps`                                    | The server's ticks per second, 20 at most. Lower means it lags    |
+| `mspt`                                   | How long a server tick takes in ms. Over 50 means it lags         |
+| `dimension_tps` `dimension_mspt`         | The same for the dimension you are in                             |
+| `server_chunks`                          | Chunks the server has loaded in your dimension                    |
+| `server_entities`                        | Entities the server has loaded in your dimension                  |
+| `server_tile_entities`                   | Tile entities, like machines and chests, in your dimension        |
+| `server_memory_used` `server_memory_max` | The server's memory right now, and the most it may use, in MB     |
+| `server_uptime`                          | Seconds since the server started. The `time` format shows 1:02:05 |
 
 ### Potions
 

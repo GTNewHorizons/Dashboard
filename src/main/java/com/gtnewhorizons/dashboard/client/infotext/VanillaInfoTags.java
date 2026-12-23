@@ -408,22 +408,30 @@ public final class VanillaInfoTags {
     }
 
     /**
-     * Like Minecraft's Chunk.getRandomWithSeed, its int maths overflowing the same way. Only in singleplayer, where the
-     * seed is known, so null on servers.
+     * Like Minecraft's Chunk.getRandomWithSeed, its int maths overflowing the same way. Null on servers that do not
+     * share their seed.
      */
     private static Boolean isSlimeChunk(EntityClientPlayerMP player) {
-        IntegratedServer server = Minecraft.getMinecraft()
-            .getIntegratedServer();
-        if (server == null || server.worldServers == null || server.worldServers.length == 0) {
+        Long seed = getSeed();
+        if (seed == null) {
             return null;
         }
-        long seed = server.worldServers[0].getSeed();
         int x = MathHelper.floor_double(player.posX) >> 4;
         int z = MathHelper.floor_double(player.posZ) >> 4;
         Random random = new Random(
             seed + (long) (x * x * 4987142) + (long) (x * 5947611) + (long) (z * z) * 4392871L + (long) (z * 389711)
                 ^ SLIME_SEED);
         return random.nextInt(SLIME_CHANCE) == 0;
+    }
+
+    /** Your own world's in singleplayer, else what the server sent. */
+    private static Long getSeed() {
+        IntegratedServer server = Minecraft.getMinecraft()
+            .getIntegratedServer();
+        if (server != null && server.worldServers != null && server.worldServers.length > 0) {
+            return server.worldServers[0].getSeed();
+        }
+        return ServerInfoTags.getSeed();
     }
 
     /** Blocks per second, from how far you moved in the last tick. */

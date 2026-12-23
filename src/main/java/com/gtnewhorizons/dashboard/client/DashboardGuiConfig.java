@@ -12,6 +12,7 @@ import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import com.gtnewhorizons.dashboard.Dashboard;
 import com.gtnewhorizons.dashboard.DashboardConfig;
 import com.gtnewhorizons.dashboard.DashboardOtherConfig;
+import com.gtnewhorizons.dashboard.DashboardServerConfig;
 
 import cpw.mods.fml.client.config.DummyConfigElement;
 import cpw.mods.fml.client.config.GuiConfig;
@@ -43,7 +44,11 @@ public class DashboardGuiConfig extends GuiConfig {
                 "dashboard.config.open_editor",
                 OpenEditorEntry.class));
         elements.addAll(
-            ConfigurationManager.getConfigElementsMulti(true, DashboardConfig.class, DashboardOtherConfig.class));
+            ConfigurationManager.getConfigElementsMulti(
+                true,
+                DashboardConfig.class,
+                DashboardOtherConfig.class,
+                DashboardServerConfig.class));
         return elements;
     }
 
