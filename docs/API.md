@@ -1,11 +1,12 @@
 # Dashboard API
 
-How a mod makes its own HUD movable, resizable and hideable in Dashboard's HUD editor, without depending on Dashboard.
+How a mod makes its own HUD movable, resizable and hideable in Dashboard's HUD editor, and adds its own
+[Info Text tags](#info-text-tags), without depending on Dashboard.
 
-Up to date with **Dashboard 1.0.31**. The [version table](#2-minimum-dashboard-version) shows which release added
+Up to date with **Dashboard 1.0.34**. The [version table](#2-minimum-dashboard-version) shows which release added
 what.
 
-The whole API is five classes in
+The whole API is six classes in
 [`com.gtnewhorizons.dashboard.api`](../src/main/java/com/gtnewhorizons/dashboard/api), only for use on the client:
 
 | Class | What it is |
@@ -15,6 +16,7 @@ The whole API is five classes in
 | [`HudBounds`](../src/main/java/com/gtnewhorizons/dashboard/api/HudBounds.java) | A rectangle in GUI scaled pixels |
 | [`HudShift`](../src/main/java/com/gtnewhorizons/dashboard/api/HudShift.java) | Remembers a started move, for code that starts and ends it in different places, like two mixin hooks |
 | [`AvoidSide`](../src/main/java/com/gtnewhorizons/dashboard/api/AvoidSide.java) | Which way an element moves to make room, see [Avoid Overlap](#avoid-overlap) |
+| [`InfoTagRegistry`](../src/main/java/com/gtnewhorizons/dashboard/api/InfoTagRegistry.java) | Adding tags players can show in their Info Text, see [Info Text tags](#info-text-tags) |
 
 ## How it works
 
@@ -83,6 +85,8 @@ Compiling against that same minimum makes it impossible to use newer API by acci
 | 1.0.24 to 1.0.29 | No API changes |
 | 1.0.30 | `setDisplayName`: a name worked out each time it is shown, for elements the player names |
 | 1.0.31 | `setAttachedByDefault` and `setLockedByDefault`. Botania's element names removed |
+| 1.0.32 to 1.0.33 | No API changes |
+| 1.0.34 | [Info Text tags](#info-text-tags): `InfoTagRegistry` |
 
 ### 3. One helper class
 
@@ -339,6 +343,50 @@ The element moves past every element in the way, only to spots fully on screen. 
 player picked in the editor is tried first. Nothing moves while the editor is open, so players arrange elements at
 their own spots there.
 
+## Info Text tags
+
+Players write their own HUD text with **Info Text**, using tags for live values like `{health}` or `{biome}`, see the
+[Info Text guide](InfoText.md). A mod can add its own tags, like `{mymod:mana}`. They work like Dashboard's: listed in
+the Tags box with a tooltip, and usable in maths, ifs and number formats.
+
+Set up the dependency and minimum version like for elements (steps [1](#1-dependency) and
+[2](#2-minimum-dashboard-version)), with at least 1.0.34. Register from the same helper class, behind the same loaded
+check, in `preInit` or `init`:
+
+```java
+@SideOnly(Side.CLIENT)
+public final class DashboardTags {
+
+    private DashboardTags() {}
+
+    public static void register() {
+        InfoTagRegistry.registerPlayer("mymod:mana", "mymod", 5, ManaHelper::getMana);
+        InfoTagRegistry.registerPlayer("mymod:max_mana", "mymod", 20, ManaHelper::getMaxMana);
+        InfoTagRegistry.register("mymod:season", "mymod", 200, SeasonHandler::getSeasonName);
+    }
+}
+```
+
+| Method | Use it for |
+|---|---|
+| `register(id, group, refreshTicks, value)` | Any value |
+| `registerPlayer(id, group, refreshTicks, player -> value)` | Values about the player. Only read in a world, `{?}` outside one |
+| `isRegistered(id)` | Code that only registers a tag when nobody else did |
+
+- **Id:** `modid:name`, like element ids. Players save it in their lines, so **never rename it**. They can also write
+  the name alone, like `{mana}`, while no other tag has it. Registering an id twice throws, Dashboard's own included.
+- **Group:** the heading in the Tags box. Tags with the same group are listed together, and Dashboard's own groups like
+  `world` or `player` can be joined. Null leaves the tag out of the Tags box, players can still write it.
+- **Refresh:** how many game ticks the last value is kept before it is read again. 1 for values that change all the
+  time, like a position, 20 for most, more for values that hardly change. Values are only read while a shown line uses
+  the tag, so unused tags cost nothing.
+- **Value:** a number, `true` or `false`, or text. Numbers work with maths and formats like `{mymod:mana|short}`, and
+  `true` or `false` with ifs. Null means not known right now and shows `{?}`, and so does a value that throws, so one
+  broken tag never breaks the HUD.
+- **Lang keys:** the tooltip is `dashboard.info_text.tag.<id with ':' as '.'>`, like
+  `dashboard.info_text.tag.mymod.mana`, and the heading `dashboard.info_text.group.<group>`. They follow the same rule
+  as [element names](#element-ids-and-names): usually in Dashboard's `en_US.lang`, or in the mod's own.
+
 ## Special cases
 
 **Drawing during a vanilla HUD event.** Dashboard moves Minecraft's own HUD from that element's
@@ -387,5 +435,7 @@ runtimeOnlyNonPublishable("com.github.GTNewHorizons:Dashboard:<version>:dev")
    mod, check nothing moves twice.
 2. **The newest Dashboard:** the same checks.
 3. **Without Dashboard:** the HUD looks and works as before.
+   For tags: they are listed in the Tags box with their tooltips, a line using them shows the value, and `{?}` outside a
+   world for `registerPlayer` tags.
 4. **One version below the minimum:** Forge stops at its version screen instead of crashing. Worth it when the minimum
    is above 1.0.2.

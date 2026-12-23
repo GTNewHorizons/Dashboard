@@ -26,10 +26,10 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
 
     private static final int ENTRY_PADDING = 3;
     private static final int ENTRY_GAP = 3;
-    private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent",
-        "time" };
+    private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent", "time",
+        "roman" };
     private static final String[] ICONS = { "held", "helmet", "chestplate", "leggings", "boots", "hotbar_1", "clock",
-        "effects", "effect:speed" };
+        "effects", "effect_1", "effect:speed", "ping", "texture:textures/items/apple.png" };
     private static final String[][] ANGELICA_COLORS = { { "#FF8800", "hex", "x", "angelica_color" },
         { "gradient #FF0000 #00FF00", "gradient", "g", "angelica_color" },
         { "rainbow", "rainbow", "q", "angelica_color" }, { "wave", "wave", "z", "angelica_style" },
@@ -44,20 +44,17 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     }
 
     /**
-     * Each group under its heading, its entries filling each row and wrapping to the next one when out of room. The
-     * colors, icons and number formats come last.
+     * Each group under its heading, its entries filling each row and wrapping to the next one when out of room.
+     * Minecraft's tags come first, even when a mod registered its own before them, then the mods' tags, then the
+     * colors,
+     * icons and number formats.
      */
     @Override
     void buildRows() {
         rows.clear();
         Map<String, List<TagEntry>> groups = new LinkedHashMap<>();
-        for (InfoTag tag : InfoTags.getAll()) {
-            if (tag.getGroup() == null) {
-                continue;
-            }
-            groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
-                .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
-        }
+        addTags(groups, true);
+        addTags(groups, false);
         List<TagEntry> colors = new ArrayList<>();
         for (EnumChatFormatting formatting : EnumChatFormatting.values()) {
             colors.add(
@@ -74,7 +71,8 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
         groups.put("colors", colors);
         List<TagEntry> icons = new ArrayList<>();
         for (String icon : ICONS) {
-            icons.add(new TagEntry("{icon:" + icon + "}", "dashboard.info_text.icon." + icon));
+            String kind = icon.contains(":") ? icon.substring(0, icon.indexOf(':')) : icon;
+            icons.add(new TagEntry("{icon:" + icon + "}", "dashboard.info_text.icon." + kind));
         }
         groups.put("icons", icons);
         List<TagEntry> formats = new ArrayList<>();
@@ -109,6 +107,16 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
                 entryX += entry.width + ENTRY_GAP;
             }
             rows.add(row);
+        }
+    }
+
+    private static void addTags(Map<String, List<TagEntry>> groups, boolean minecraft) {
+        for (InfoTag tag : InfoTags.getAll()) {
+            if (tag.getGroup() != null && tag.getId()
+                .startsWith("minecraft:") == minecraft) {
+                groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
+                    .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
+            }
         }
     }
 

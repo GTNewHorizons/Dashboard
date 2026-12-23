@@ -12,6 +12,8 @@ and hide it in the editor like any other.
 - [Ifs](#ifs)
 - [Number formats](#number-formats)
 - [Icons](#icons)
+- [Importing from InGame Info XML](#importing-from-ingame-info-xml)
+- [On servers](#on-servers)
 - [Every tag](#every-tag)
 - [Example lines](#example-lines)
 
@@ -29,7 +31,10 @@ The top half lists the lines of the picked block, one text box per line. The bot
 **Tags** and **Preset Lines** boxes.
 
 - **Blocks**: pick a block at the top, **Add new block** makes another (up to 20), **Remove block** deletes it. Click
-  the rename button to give it a name (up to 32 characters).
+  the rename button to give it a name (up to 32 characters). **Import IGI** brings in your InGame Info XML lines, see
+  [Importing from InGame Info XML](#importing-from-ingame-info-xml). **Copy from layout** lists the blocks of your
+  other layouts: click one to add a copy with the same place, size and look (**Cancel** goes back). The **Layout**
+  button at the top switches to your next layout like the layout key does, **Shift + click** goes back.
 - **Lines**: **Add a line** adds one (up to 100 per block). The arrows next to each line move it up or down, the cross
   removes it.
 - **Align**: lines in a block line up on the left, in the center or on the right.
@@ -76,8 +81,8 @@ shows `X: 120  Y: 64  Z: -35`.
 - Tags have a full name like `{minecraft:x}`. The short name `{x}` works too, as long as only one tag has that name.
 - To show a `{` or `}` as text, write `\{` or `\}`.
 - Something Info Text can not read, or a value that is not known right now, shows `{?}`. For example
-  `{slime_chunk}` shows `{?}` on servers, since only singleplayer knows the world's seed, and `{held_durability}`
-  shows `{?}` for items that do not wear out. An if that checks such a value shows `{?}` too.
+  `{slime_chunk}` shows `{?}` on servers that keep the world's seed secret. An if that checks such a value shows
+  `{?}` too.
 
 ## Colors and styles
 
@@ -116,11 +121,14 @@ gets a red frame telling you so, but still shows.
 
 Inside `{ }` you can also do maths with tags and numbers:
 
-| Write     | Does                                       |
-|-----------|--------------------------------------------|
-| `+ - * /` | Add, subtract, multiply, divide            |
-| `%`       | What is left after dividing: `{day % 365}` |
-| `( )`     | Do this part first: `{(x + 5) * 2}`        |
+| Write      | Does                                                                        |
+|------------|-----------------------------------------------------------------------------|
+| `+ - * /`  | Add, subtract, multiply, divide                                             |
+| `%`        | What is left after dividing: `{day % 365}`                                  |
+| `( )`      | Do this part first: `{(x + 5) * 2}`                                         |
+| `max( , )` | The biggest of two or more values: `{max(health, 10)}`                      |
+| `min( , )` | The smallest of two or more values: `{min(food, 6)}`                        |
+| `round( )` | Rounds inside maths: `{round(day / 365) + 1}`, `round(x, 2)` for 2 decimals |
 
 Checks give `true` or `false`, mostly for [ifs](#ifs):
 
@@ -132,7 +140,7 @@ Checks give `true` or `false`, mostly for [ifs](#ifs):
 | `"text"`         | Text, in quotes                                             |
 | `true` `false`   | Yes and no                                                  |
 
-Inside `{ }`, write tags without their own braces: `{day - 32}`, not `{{day} - 32}`. Dividing by zero shows `{?}`.
+Inside `{ }`, write tags without their own braces: `{day - 32}`, not `{{day} - 32}`. Dividing by zero shows `{?}`. `0 / 0` is not a number, and checks like `>` with it are false, so `{if helmet_durability / helmet_max_durability > 0.5}` is simply false with no helmet.
 
 ## Ifs
 
@@ -156,21 +164,23 @@ Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 {speed|decimals=1}   {xp_progress|percent|round}
 ```
 
-| Format       | Does                                   | Example            |
-|--------------|----------------------------------------|--------------------|
-| `round`      | Rounds to a whole number               | 12.6 shows 13      |
-| `floor`      | Rounds down to a whole number          | 12.9 shows 12      |
-| `decimals=N` | Up to N digits after the dot (0 to 10) | 12.345 shows 12.3  |
-| `short`      | Shortens big numbers                   | 12345 shows 12.35K |
-| `separators` | Splits big numbers                     | 12345 shows 12,345 |
-| `percent`    | As a percent                           | 0.25 shows 25%     |
-| `time`       | Seconds as a time                      | 90 shows 1:30      |
+| Format       | Does                                     | Example                   |
+|--------------|------------------------------------------|---------------------------|
+| `round`      | Rounds to a whole number                 | 12.6 shows 13             |
+| `floor`      | Rounds down to a whole number            | 12.9 shows 12             |
+| `decimals=N` | Exactly N digits after the dot (0 to 10) | 20 shows 20.00 with N = 2 |
+| `short`      | Shortens big numbers                     | 12345 shows 12.35K        |
+| `separators` | Splits big numbers                       | 12345 shows 12,345        |
+| `percent`    | As a percent                             | 0.25 shows 25%            |
+| `time`       | Seconds as a time                        | 90 shows 1:30             |
+| `roman`      | As a Roman number                        | 2 shows II                |
 
-Without a format, numbers show up to 2 digits after the dot.
+Without a format, numbers show up to 2 digits after the dot, leaving out zeros at the end. With `short` or
+`separators`, zeros at the end are left out too.
 
 ## Icons
 
-`{icon:...}` draws a small item or effect icon in the line:
+`{icon:...}` draws a small item, effect or picture icon in the line:
 
 | Write                    | Draws                                                                  |
 |--------------------------|------------------------------------------------------------------------|
@@ -181,9 +191,53 @@ Without a format, numbers show up to 2 digits after the dot.
 | `{icon:hotbar_1}`        | A hotbar slot, `hotbar_1` to `hotbar_9`                                |
 | `{icon:effect:speed}`    | An effect's icon, by name or id, like `{icon:effect:1}`                |
 | `{icon:effects}`         | The icons of all effects on you, side by side                          |
+| `{icon:effect_1}`        | The icon of one effect on you by its place, `effect_1` to `effect_10`  |
+| `{icon:ping}`            | Your signal bars from the Tab list, changing with your ping            |
+| `{icon:texture:textures/items/apple.png}` | Any picture from the game's or a mod's files, by its path, with the mod first like `texture:thaumcraft:textures/aspects/aqua.png`. Drawn whole at icon size |
 
 To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
 nothing.
+
+## Importing from InGame Info XML
+
+Click **Import IGI** in the editor to turn your InGame Info XML lines into Info Text blocks. InGame Info XML does not
+need to be installed, only its files.
+
+- **Which file**: the one named in `config/InGameInfoXML.cfg` (`InGameInfo.xml` when there is none), from
+  `config/InGameInfoXML/`. The one for your game's language, like `InGameInfo_de_DE.xml`, comes first. When there is
+  neither that nor the plain one, another language's is used, `InGameInfo_en_US.xml` first. Only `.xml` files can be
+  imported, not its `.json` or `.txt` ones.
+- **Blocks**: one block per screen area that has lines, named like **IGI Import - Top Left** and aligned like the
+  area. Your own blocks stay as they are. Imported blocks keep all their lines, even past the usual 100.
+- **Place and size**: each block is moved like the `alignment` settings in the cfg say, and sized like its `scale`, as
+  close as Dashboard's size steps get.
+- **Second file**: `InGameInfo2.xml`, which its toggle key switches to, goes into the next layout, so your layout key
+  switches between the two.
+- **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
+  item icons and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
+  bigger). Lines that could never show are left out.
+- **Mod tags**: Blood Magic's LP tags become [its tags](#mod-tags). Other mods' tags (Thaumcraft warp, `{gtnewore}`)
+  stay as they are, and show as mistakes until those mods add theirs.
+- **What does not**: other parts it cannot convert, like icons cut
+  out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
+
+## On servers
+
+Info Text works on every server, Dashboard does not need to be installed there. A few tags only the server knows, like
+`{tps}`, `{rain_time}` or `{seed}`. They need Dashboard on the server too, and show `{?}` until it sends them. The
+server only sends the ones your shown blocks use, at most once a second.
+
+The server's owner picks what it sends in `config/dashboard/server.cfg`:
+
+| Setting            | Default | What it does                                                      |
+|--------------------|---------|-------------------------------------------------------------------|
+| `serverTags`       | on      | Send server tags at all                                           |
+| `debugTags`        | on      | Send the [server debug](#server-debug) tags, like `{tps}`         |
+| `debugTagsOpsOnly` | off     | Send the debug tags only to ops                                   |
+| `shareSeed`        | off     | Send the world seed to everyone, for `{seed}` and `{slime_chunk}` |
+
+Whoever may type `/seed` always gets the seed: ops on servers, and everyone in singleplayer and LAN worlds. In
+singleplayer, your world runs its own server with the same settings, in the Dashboard config under **Server**.
 
 ## Every tag
 
@@ -191,35 +245,56 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 ### Position
 
-| Tag                           | Value                                                  |
-|-------------------------------|--------------------------------------------------------|
-| `x` `y` `z`                   | Your position, in whole blocks (`y` is the height)     |
-| `exact_x` `exact_y` `exact_z` | Your exact position, like 12.37                        |
-| `chunk_x` `chunk_z`           | The chunk you are in                                   |
-| `in_chunk_x` `in_chunk_z`     | Where you are inside your chunk, 0 to 15               |
-| `facing`                      | The way you look: north, south, east or west           |
-| `yaw`                         | The way you look, -180 to 180 (0 is south, 90 is west) |
-| `pitch`                       | How far up or down you look, -90 (up) to 90 (down)     |
-| `speed`                       | How fast you move, in blocks per second                |
+| Tag                                | Value                                                           |
+|------------------------------------|-----------------------------------------------------------------|
+| `x` `y` `z`                        | Your position, in whole blocks (`y` is the height of your feet) |
+| `exact_x` `exact_y` `exact_z`      | Your exact position, like 12.37                                 |
+| `eye_y`                            | The exact height of your eyes, like 65.62                       |
+| `chunk_x` `chunk_z`                | The chunk you are in                                            |
+| `in_chunk_x` `in_chunk_z`          | Where you are inside your chunk, 0 to 15                        |
+| `facing`                           | The way you look: north, south, east or west                    |
+| `fine_facing`                      | The same in 8 directions, like north_west                       |
+| `facing_name` `fine_facing_name`   | The same to read, like North or North-West                      |
+| `facing_short` `fine_facing_short` | The same in short, like N or NW                                 |
+| `yaw`                              | The way you look, -180 to 180 (0 is south, 90 is west)          |
+| `pitch`                            | How far up or down you look, -90 (up) to 90 (down)              |
+| `speed`                            | How fast you move, in blocks per second                         |
+| `horizontal_speed`                 | The same, leaving out falling and jumping                       |
+| `speed_x` `speed_y` `speed_z`      | How fast you move along one direction, in blocks per second     |
 
 ### World
 
-| Tag            | Value                                                              |
-|----------------|--------------------------------------------------------------------|
-| `biome`        | The biome you are in                                               |
-| `biome_id`     | The biome's id                                                     |
-| `dimension`    | The dimension you are in                                           |
-| `dimension_id` | The dimension's id (0 is the Overworld)                            |
-| `difficulty`   | peaceful, easy, normal or hard                                     |
-| `light`        | Block light at your feet, 0 to 15 (torches, not the sun)           |
-| `sky_light`    | Sun light at your feet, 0 to 15 (15 under open sky, even at night) |
-| `weather`      | clear, rain or thunder                                             |
-| `moon_phase`   | The moon phase, 0 (full moon) to 7                                 |
-| `moon_name`    | The moon phase's name, like Full Moon                              |
-| `temperature`  | The temperature where you stand, like 0.8 (below 0.15 it snows)    |
-| `rainfall`     | How rainy the biome is, 0 (dry) to 1 (wet)                         |
-| `can_snow`     | `true` where rain falls as snow                                    |
-| `slime_chunk`  | `true` in a slime chunk. Singleplayer only, `{?}` on servers       |
+| Tag                 | Value                                                                    |
+|---------------------|--------------------------------------------------------------------------|
+| `biome`             | The biome you are in                                                     |
+| `biome_id`          | The biome's id                                                           |
+| `dimension`         | The dimension you are in                                                 |
+| `dimension_id`      | The dimension's id (0 is the Overworld)                                  |
+| `difficulty`        | peaceful, easy, normal or hard                                           |
+| `light`             | Block light at your feet, 0 to 15 (torches, not the sun)                 |
+| `sky_light`         | Sky light at your feet, 0 to 15 (15 under open sky, even at night)       |
+| `sun_light`         | Sky light at your feet right now, 0 to 15 (lower at night and in rain)   |
+| `total_light`       | The brighter of `light` and `sun_light`, what mob spawning uses          |
+| `head_light`        | Block light at your head, 0 to 15                                        |
+| `head_sun_light`    | Sky light at your head right now, 0 to 15                                |
+| `head_total_light`  | The brighter of `head_light` and `head_sun_light`                        |
+| `weather`           | clear, rain or thunder                                                   |
+| `raining`           | `true` while rain falls where you are (not snow, not in deserts)         |
+| `snowing`           | `true` while snow falls where you are                                    |
+| `thundering`        | `true` during a thunderstorm where you are (not in deserts)              |
+| `moon_phase`        | The moon phase, 0 (full moon) to 7                                       |
+| `moon_name`         | The moon phase's name, like Full Moon                                    |
+| `temperature`       | The temperature where you stand, like 0.8 (below 0.15 it snows)          |
+| `biome_temperature` | The biome's own temperature, without the cooling higher up               |
+| `rainfall`          | How rainy the biome is, 0 (dry) to 1 (wet)                               |
+| `can_snow`          | `true` where rain falls as snow                                          |
+| `slime_chunk`       | `true` in a slime chunk. On servers for ops, or with a shared seed *     |
+| `seed`              | The world seed. On servers for ops, or when the server shares it *       |
+| `rain_time`         | Seconds until rain starts, or stops when it rains. `{?}` in the Nether * |
+| `thunder_time`      | Seconds until a thunderstorm starts or stops. `{?}` in the Nether *      |
+| `next_rain`         | `rain_time` like InGame Info XML writes it: 45s, 12m, 2h, none or ? *    |
+
+\* Needs Dashboard on the server, see [On servers](#on-servers). The `time` format shows seconds as 1:02:05.
 
 ### Looked at
 
@@ -281,17 +356,18 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `held_id`             | Its id, to use in `{icon:...}`                             |
 | `held_count`          | How many items are in your hand, 0 when none               |
 | `held_total`          | How many of the held item you have in your whole inventory |
-| `held_durability`     | Uses left on the tool in your hand                         |
-| `held_max_durability` | Uses the tool has when new                                 |
+| `held_durability`     | Uses left on the tool in your hand, 0 when none            |
+| `held_max_durability` | Uses the tool has when new, 0 when none                    |
 
 ### Armor
 
-| Tag                                                 | Value                        |
-|-----------------------------------------------------|------------------------------|
-| `helmet_durability` `helmet_max_durability`         | Uses left, and uses when new |
-| `chestplate_durability` `chestplate_max_durability` | The same for the chestplate  |
-| `leggings_durability` `leggings_max_durability`     | The same for the leggings    |
-| `boots_durability` `boots_max_durability`           | The same for the boots       |
+| Tag                                                 | Value                                       |
+|-----------------------------------------------------|---------------------------------------------|
+| `helmet_name` `chestplate_name` `leggings_name` `boots_name` | The name of each piece, empty when none |
+| `helmet_durability` `helmet_max_durability`         | Uses left, and uses when new, 0 when none   |
+| `chestplate_durability` `chestplate_max_durability` | The same for the chestplate                 |
+| `leggings_durability` `leggings_max_durability`     | The same for the leggings                   |
+| `boots_durability` `boots_max_durability`           | The same for the boots                      |
 
 ### Inventory
 
@@ -308,6 +384,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `chunk_updates`            | Chunks drawn again in the last second, from the F3 screen      |
 | `memory_used` `memory_max` | Memory the game uses right now, and the most it may use, in MB |
 | `entities`                 | Entities loaded around you: mobs, items, players...            |
+| `entities_rendered`        | Entities drawn on screen right now                             |
+| `loaded_chunks`            | Chunks your game has loaded                                    |
 
 ### Server
 
@@ -319,23 +397,70 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `players`        | How many players are online                                                |
 | `view_distance`  | The server's view distance, in chunks                                      |
 
+### Server debug
+
+These need Dashboard on the server, which can turn them off or give them only to ops, see [On servers](#on-servers).
+
+| Tag                                      | Value                                                             |
+|------------------------------------------|-------------------------------------------------------------------|
+| `tps`                                    | The server's ticks per second, 20 at most. Lower means it lags    |
+| `mspt`                                   | How long a server tick takes in ms. Over 50 means it lags         |
+| `dimension_tps` `dimension_mspt`         | The same for the dimension you are in                             |
+| `server_chunks`                          | Chunks the server has loaded in your dimension                    |
+| `server_entities`                        | Entities the server has loaded in your dimension                  |
+| `server_tile_entities`                   | Tile entities, like machines and chests, in your dimension        |
+| `server_memory_used` `server_memory_max` | The server's memory right now, and the most it may use, in MB     |
+| `server_uptime`                          | Seconds since the server started. The `time` format shows 1:02:05 |
+
 ### Potions
 
-| Tag                                      | Value                                                  |
-|------------------------------------------|--------------------------------------------------------|
-| `potions`                                | Your effects, like Speed II 1:30, Haste 0:45           |
-| `potion_count`                           | How many effects are on you                            |
-| `potion_ids`                             | Your effects with their ids, like Speed (1), Haste (3) |
-| `<name>_time`, like `speed_time`         | Seconds left of an effect, 0 when not on you           |
-| `<name>_level`, like `speed_level`       | The effect's level (Speed II is 2), 0 when not on you  |
-| `potion_<id>_time`, like `potion_1_time` | The same by the effect's id                            |
-| `potion_<id>_level`                      | The same by the effect's id                            |
+| Tag                                      | Value                                                          |
+|------------------------------------------|----------------------------------------------------------------|
+| `potions`                                | Your effects, like Speed II 1:30, Haste 0:45                   |
+| `potion_count`                           | How many effects are on you                                    |
+| `potion_ids`                             | Your effects with their ids, like Speed (1), Haste (3)         |
+| `<name>_time`, like `speed_time`         | Seconds left of an effect, 0 when not on you                   |
+| `<name>_level`, like `speed_level`       | The effect's level (Speed II is 2), 0 when not on you          |
+| `potion_<id>_time`, like `potion_1_time` | The same by the effect's id                                    |
+| `potion_<id>_level`                      | The same by the effect's id                                    |
+| `effect_1_name` to `effect_10_name`      | The name of the 1st to 10th effect on you, empty when none     |
+| `effect_1_level` to `effect_10_level`    | Its level, 0 when none                                         |
+| `effect_1_time` to `effect_10_time`      | Its seconds left, 0 when none                                  |
+| `effect_1_bad` to `effect_10_bad`        | `true` when it is a bad effect, like Poison                    |
+
+The numbered effects are in the same order as `{potions}` and `{icon:effects}`, so `effect_1` is always the first one
+there.
 
 Minecraft's effects use these names: `speed`, `slowness`, `haste`, `mining_fatigue`, `strength`, `instant_health`,
 `instant_damage`, `jump_boost`, `nausea`, `regeneration`, `resistance`, `fire_resistance`, `water_breathing`,
 `invisibility`, `blindness`, `night_vision`, `hunger`, `weakness`, `poison`, `wither`, `health_boost`, `absorption`
 and `saturation`. Effects from other mods get a name from their own, in lower case with `_` between words. If a name
 does not work, use the id from `{potion_ids}`.
+
+### Nearby players
+
+| Tag                                                       | Value                                                    |
+|-----------------------------------------------------------|----------------------------------------------------------|
+| `nearby_player_count`                                     | How many other players your game can see near you        |
+| `nearby_player_1_name` to `nearby_player_10_name`         | The name of the closest to 10th closest player, or empty |
+| `nearby_player_1_distance` to `nearby_player_10_distance` | Blocks to that player, 0 when none                       |
+
+Sneaking players are left out, the same as their name tags hide. Use `{nearby_player_1_distance|round}` for whole
+blocks.
+
+## Mod tags
+
+Other mods can add their own tags, listed in the Tags box under the mod's name. They start with the mod's id, which you
+can leave out while no other tag has the same name. They need a version of the mod that adds them.
+
+### Blood Magic
+
+| Tag                 | Value                                                            |
+|---------------------|------------------------------------------------------------------|
+| `bloodmagic:lp`     | Life Points (LP) in your Soul Network                            |
+| `bloodmagic:max_lp` | The most LP your Soul Network can hold, from your best Blood Orb |
+
+Use `{bloodmagic:lp|separators}` for 12,345 instead of 12345.
 
 ## Example lines
 

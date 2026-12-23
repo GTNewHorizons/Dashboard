@@ -15,6 +15,10 @@ more.
 
 Every other mod listed below is optional. Dashboard only adds its features for a mod when that mod is installed.
 
+Dashboard is optional on servers: players with it can join servers without it, and the other way around. Installed on
+the server too, it sends a few values only the server knows, like TPS or the next rain, for
+[Info Text](#info-text).
+
 ### Recommended
 
 - [InGameInfoXML](https://github.com/GTNewHorizons/InGame-Info-XML): add your own text and info to the screen, like
@@ -145,9 +149,11 @@ them.
 Add your own text to the HUD: plain words, live values like your position, FPS, biome or held item, colors, icons and
 lines that only show when something is true, like `{if health < 10}{red}Low health!{end_if}`. Click **Info Text** in
 the editor menu to start. Each block of text is an element you can move, resize and hide like any other, and comes
-with a live preview, a list of every tag and ready-made lines to click in.
+with a live preview, a list of every tag and ready-made lines to click in. Coming from InGame Info XML? **Import IGI**
+turns its file into Info Text blocks, placed and sized like before.
 
-The [Info Text guide](docs/InfoText.md) explains how to write lines and lists every tag.
+The [Info Text guide](docs/InfoText.md) explains how to write lines and lists every tag, including the server tags
+and their [server settings](docs/InfoText.md#on-servers).
 
 ## Supported Mods
 

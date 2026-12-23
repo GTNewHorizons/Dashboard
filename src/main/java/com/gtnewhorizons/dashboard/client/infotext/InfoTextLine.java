@@ -1,5 +1,6 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -7,6 +8,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -14,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 
 import cpw.mods.fml.common.registry.GameData;
 import cpw.mods.fml.relauncher.Side;
@@ -28,8 +31,12 @@ final class InfoTextLine {
 
     static final String BROKEN = "{?}";
     private static final String EFFECT_PREFIX = "effect:";
+    private static final String TEXTURE_PREFIX = "texture:";
     /** Every effect on you, side by side. */
     private static final String LIVE_EFFECTS = "effects";
+    /** One effect on you by its place, like effect_1. */
+    private static final String LIVE_EFFECT_NUMBER = "effect_[1-9]\\d?";
+    private static final String LIVE_PING = "ping";
 
     private final List<Piece> pieces;
     private final List<InfoTextMistake> mistakes;
@@ -223,7 +230,8 @@ final class InfoTextLine {
     }
 
     /**
-     * One of your own items, like held or hotbar_1, or the effects on you, which change as they do. Otherwise an item
+     * One of your own items, like held or hotbar_1, the effects on you, all or one by its place like effect_1, or your
+     * ping bars, which change as they do. Otherwise an item
      * by its id, like minecraft:clock, with its meta after another colon, like minecraft:wool:14, or an effect by its
      * name or id, like effect:speed.
      */
@@ -232,13 +240,28 @@ final class InfoTextLine {
             return (out, tick, markMistakes) -> {
                 EntityPlayer player = Minecraft.getMinecraft().thePlayer;
                 if (player != null) {
-                    for (Object object : player.getActivePotionEffects()) {
-                        PotionEffect effect = (PotionEffect) object;
-                        Potion potion = Potion.potionTypes[effect.getPotionID()];
-                        if (potion != null) {
-                            out.addIcon(getEffectIcon(potion, effect));
-                        }
+                    for (PotionEffect effect : PotionInfoTags.getEffects(player)) {
+                        out.addIcon(getEffectIcon(effect));
                     }
+                }
+            };
+        }
+        if (name.matches(LIVE_EFFECT_NUMBER)) {
+            int number = Integer.parseInt(name.substring(name.indexOf('_') + 1));
+            return (out, tick, markMistakes) -> {
+                EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+                PotionEffect effect = player != null ? PotionInfoTags.getEffectAt(player, number) : null;
+                if (effect != null) {
+                    out.addIcon(getEffectIcon(effect));
+                }
+            };
+        }
+        if (LIVE_PING.equals(name)) {
+            return (out, tick, markMistakes) -> {
+                EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
+                Integer ping = player != null ? VanillaInfoTags.getPing(player) : null;
+                if (ping != null) {
+                    out.addIcon((x, y) -> InfoText.drawPingIcon(ping, x, y));
                 }
             };
         }
@@ -254,11 +277,15 @@ final class InfoTextLine {
         }
         InfoTextIcon icon = findFixedIcon(name);
         if (icon == null) {
-            return brokenPiece(
-                mistakes,
-                name.startsWith(EFFECT_PREFIX)
-                    ? new InfoTextMistake("unknown_effect", name.substring(EFFECT_PREFIX.length()))
-                    : new InfoTextMistake("unknown_item", name));
+            InfoTextMistake mistake;
+            if (name.startsWith(EFFECT_PREFIX)) {
+                mistake = new InfoTextMistake("unknown_effect", name.substring(EFFECT_PREFIX.length()));
+            } else if (name.startsWith(TEXTURE_PREFIX)) {
+                mistake = new InfoTextMistake("unknown_texture", name.substring(TEXTURE_PREFIX.length()));
+            } else {
+                mistake = new InfoTextMistake("unknown_item", name);
+            }
+            return brokenPiece(mistakes, mistake);
         }
         return (out, tick, markMistakes) -> out.addIcon(icon);
     }
@@ -274,21 +301,48 @@ final class InfoTextLine {
         return stack != null ? getItemIcon(stack) : null;
     }
 
-    /** An item by its id, or an effect by its name or id. Null when there is none. */
+    /** An item by its id, an effect by its name or id, or a picture by its path. Null when there is none. */
     private static InfoTextIcon findFixedIcon(String name) {
         if (name.startsWith(EFFECT_PREFIX)) {
             Potion potion = PotionInfoTags.findEffect(name.substring(EFFECT_PREFIX.length()));
-            return potion != null ? getEffectIcon(potion, new PotionEffect(potion.id, 0)) : null;
+            return potion != null ? getEffectIcon(new PotionEffect(potion.id, 0)) : null;
+        }
+        if (name.startsWith(TEXTURE_PREFIX)) {
+            ResourceLocation texture = findTexture(name.substring(TEXTURE_PREFIX.length()));
+            return texture != null ? (x, y) -> InfoText.drawTextureIcon(texture, x, y) : null;
         }
         ItemStack stack = findItem(name);
         return stack != null ? getItemIcon(stack) : null;
+    }
+
+    /**
+     * Null when no mod or resource pack has a file there, so a typo shows as a mistake instead of Minecraft's missing
+     * texture. Paths without a mod, like textures/items/apple.png, are Minecraft's.
+     */
+    private static ResourceLocation findTexture(String path) {
+        if (path.isEmpty()) {
+            return null;
+        }
+        ResourceLocation texture = new ResourceLocation(path);
+        try {
+            // Opening it is the only way to ask, so it is closed right away
+            Minecraft.getMinecraft()
+                .getResourceManager()
+                .getResource(texture)
+                .getInputStream()
+                .close();
+            return texture;
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private static InfoTextIcon getItemIcon(ItemStack stack) {
         return (x, y) -> InfoText.drawItemIcon(stack, x, y);
     }
 
-    private static InfoTextIcon getEffectIcon(Potion potion, PotionEffect effect) {
+    private static InfoTextIcon getEffectIcon(PotionEffect effect) {
+        Potion potion = Potion.potionTypes[effect.getPotionID()];
         return (x, y) -> InfoText.drawEffectIcon(potion, effect, x, y);
     }
 

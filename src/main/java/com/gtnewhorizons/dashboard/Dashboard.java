@@ -8,12 +8,14 @@ import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartedEvent;
 
 @Mod(
     modid = Dashboard.MODID,
     version = Tags.VERSION,
     name = "Dashboard",
     acceptedMinecraftVersions = "[1.7.10]",
+    acceptableRemoteVersions = "*",
     guiFactory = "com.gtnewhorizons.dashboard.client.DashboardGuiFactory",
     dependencies = "required-after:gtnhlib@[0.12.13,)")
 public class Dashboard {
@@ -39,5 +41,10 @@ public class Dashboard {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         proxy.postInit(event);
+    }
+
+    @Mod.EventHandler
+    public void serverStarted(FMLServerStartedEvent event) {
+        proxy.serverStarted(event);
     }
 }

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.RomanNumerals;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.options.CompactOptions;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.options.FormatOptions;
 
@@ -16,25 +17,38 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 final class InfoTextFormat {
 
-    static final InfoTextFormat PLAIN = new InfoTextFormat(2, RoundingMode.HALF_UP, false, false, false, false, null);
-    private static final int MAX_DECIMALS = 10;
+    static final InfoTextFormat PLAIN = new InfoTextFormat(
+        2,
+        false,
+        RoundingMode.HALF_UP,
+        false,
+        false,
+        false,
+        false,
+        false,
+        null);
+    static final int MAX_DECIMALS = 10;
     private static final int SECONDS_PER_MINUTE = 60;
     private static final int SECONDS_PER_HOUR = 3600;
 
     private final int decimals;
+    private final boolean keepZeros;
     private final RoundingMode rounding;
     private final boolean percent;
     private final boolean time;
+    private final boolean roman;
     private final FormatOptions separatorOptions;
     private final CompactOptions shortOptions;
     private final InfoTextMistake mistake;
 
-    private InfoTextFormat(int decimals, RoundingMode rounding, boolean separators, boolean isShort, boolean percent,
-        boolean time, InfoTextMistake mistake) {
+    private InfoTextFormat(int decimals, boolean keepZeros, RoundingMode rounding, boolean separators, boolean isShort,
+        boolean percent, boolean time, boolean roman, InfoTextMistake mistake) {
         this.decimals = decimals;
+        this.keepZeros = keepZeros;
         this.rounding = rounding;
         this.percent = percent;
         this.time = time;
+        this.roman = roman;
         this.mistake = mistake;
         separatorOptions = separators ? new FormatOptions().setDecimalPlaces(decimals)
             .setRoundingMode(rounding) : null;
@@ -43,7 +57,7 @@ final class InfoTextFormat {
     }
 
     private static InfoTextFormat broken(InfoTextMistake mistake) {
-        return new InfoTextFormat(0, RoundingMode.HALF_UP, false, false, false, false, mistake);
+        return new InfoTextFormat(0, false, RoundingMode.HALF_UP, false, false, false, false, false, mistake);
     }
 
     /** The | in the part, leaving out any inside "text". -1 when it has no formats. */
@@ -69,6 +83,7 @@ final class InfoTextFormat {
         boolean isShort = false;
         boolean percent = false;
         boolean time = false;
+        boolean roman = false;
         for (String typed : formats.split("\\|", -1)) {
             String name = typed.replace(" ", "");
             if (name.startsWith("decimals=")) {
@@ -88,6 +103,7 @@ final class InfoTextFormat {
                 case "short" -> isShort = true;
                 case "percent" -> percent = true;
                 case "time" -> time = true;
+                case "roman" -> roman = true;
                 case "" -> {
                     return broken(new InfoTextMistake("empty_format"));
                 }
@@ -96,8 +112,9 @@ final class InfoTextFormat {
                 }
             }
         }
-        int decimals = typedDecimals != null ? typedDecimals : defaultDecimals;
-        return new InfoTextFormat(decimals, rounding, separators, isShort, percent, time, null);
+        boolean typed = typedDecimals != null;
+        int decimals = typed ? typedDecimals : defaultDecimals;
+        return new InfoTextFormat(decimals, typed, rounding, separators, isShort, percent, time, roman, null);
     }
 
     /** Null unless a whole number from 0 to the most decimals. */
@@ -134,16 +151,19 @@ final class InfoTextFormat {
         if (time) {
             return getTime((long) number);
         }
+        long whole = Math.round(number);
+        if (roman && whole > 0) {
+            return RomanNumerals.toRomanLimited((int) Math.min(whole, Integer.MAX_VALUE), RomanNumerals.MAX);
+        }
         String text;
         if (shortOptions != null) {
             text = NumberFormatUtil.formatNumberCompact(number, shortOptions);
         } else if (separatorOptions != null) {
             text = NumberFormatUtil.formatNumber(number, separatorOptions);
         } else {
-            text = BigDecimal.valueOf(number)
-                .setScale(decimals, rounding)
-                .stripTrailingZeros()
-                .toPlainString();
+            BigDecimal rounded = BigDecimal.valueOf(number)
+                .setScale(decimals, rounding);
+            text = (keepZeros ? rounded : rounded.stripTrailingZeros()).toPlainString();
         }
         return percent ? text + "%" : text;
     }
