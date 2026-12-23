@@ -84,8 +84,15 @@ public final class InfoTextHighlight {
             String expression = formatStart < 0 ? part : part.substring(0, formatStart);
             markExpression(kinds, expression, partStart);
             if (formatStart >= 0) {
-                Arrays.fill(kinds, partStart + formatStart, partStart + part.length(), Kind.FORMAT);
+                markFormats(kinds, part, partStart, formatStart);
             }
+        }
+    }
+
+    /** The formats after the first |, with each | between them as a symbol. */
+    private static void markFormats(Kind[] kinds, String part, int start, int formatStart) {
+        for (int i = formatStart; i < part.length(); i++) {
+            kinds[start + i] = part.charAt(i) == '|' ? Kind.SYMBOL : Kind.FORMAT;
         }
     }
 
