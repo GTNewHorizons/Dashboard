@@ -60,7 +60,8 @@ public enum Mixins implements IMixins {
         .addClientMixins(
             "thaumcraft.MixinClientTickEventsFML_Hud",
             "thaumcraft.MixinREHNotifyHandler_Hud",
-            "thaumcraft.ClientTickEventsFMLInvoker")
+            "thaumcraft.ClientTickEventsFMLInvoker",
+            "thaumcraft.WarpEventsInvoker")
         .addRequiredMod(Mods.THAUMCRAFT)
         .setPhase(Phase.LATE)),
     WITCHERY_HUD(new MixinBuilder("Make the Witchery HUD movable")

@@ -473,8 +473,6 @@ Use `{if gregtech:ore_chunk}Ore vein here{end_if}` to see when you stand in an o
 
 ### Thaumcraft
 
-These come from Salis Arcana.
-
 | Tag                         | Value                                                         |
 |-----------------------------|---------------------------------------------------------------|
 | `thaumcraft:warp_total`     | All your warp: permanent, sticky and temporary                |
