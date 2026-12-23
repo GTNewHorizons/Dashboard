@@ -48,9 +48,13 @@ public final class VanillaInfoTags {
     private static final long SLIME_SEED = 987234911L;
     private static final int SLIME_CHANCE = 10;
     private static final float SNOW_TEMPERATURE = 0.15F;
+    private static final int MAX_LIGHT = 15;
     private static final int FULL_AIR = 300;
     private static final int AIR_BUBBLES = 10;
     private static final String[] ARMOR_SLOTS = { "boots", "leggings", "chestplate", "helmet" };
+    /** From a player's yaw 0, which looks south, turning right. */
+    private static final String[] FINE_DIRECTIONS = { "south", "south_west", "west", "north_west", "north",
+        "north_east", "east", "south_east" };
     private static final DateTimeFormatter REAL_TIME = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter REAL_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final long BYTES_PER_MB = 1024 * 1024;
@@ -68,19 +72,26 @@ public final class VanillaInfoTags {
         player("exact_x", "position", 1, player -> player.posX);
         player("exact_y", "position", 1, player -> player.boundingBox.minY);
         player("exact_z", "position", 1, player -> player.posZ);
+        player("eye_y", "position", 1, player -> player.posY);
         player("in_chunk_x", "position", 1, player -> MathHelper.floor_double(player.posX) & 15);
         player("in_chunk_z", "position", 1, player -> MathHelper.floor_double(player.posZ) & 15);
         player("yaw", "position", 1, player -> MathHelper.wrapAngleTo180_float(player.rotationYaw));
         player("pitch", "position", 1, player -> player.rotationPitch);
-        // GTNHLib counts 0 as north, a player's 0 is south
-        player(
-            "facing",
-            "position",
-            1,
-            player -> DirectionUtil.yawToDirection(player.rotationYaw + 180)
-                .name()
-                .toLowerCase(Locale.ROOT));
+        player("facing", "position", 1, VanillaInfoTags::getFacing);
+        player("fine_facing", "position", 1, VanillaInfoTags::getFineFacing);
+        player("facing_name", "position", 1, player -> translate("direction." + getFacing(player)));
+        player("fine_facing_name", "position", 1, player -> translate("direction." + getFineFacing(player)));
+        player("facing_short", "position", 1, player -> translate("direction.short." + getFacing(player)));
+        player("fine_facing_short", "position", 1, player -> translate("direction.short." + getFineFacing(player)));
         player("speed", "position", 2, VanillaInfoTags::getSpeed);
+        player(
+            "horizontal_speed",
+            "position",
+            2,
+            player -> perSecond(Math.hypot(getMovedX(player), getMovedZ(player))));
+        player("speed_x", "position", 2, player -> perSecond(Math.abs(getMovedX(player))));
+        player("speed_y", "position", 2, player -> perSecond(Math.abs(player.posY - player.prevPosY)));
+        player("speed_z", "position", 2, player -> perSecond(Math.abs(getMovedZ(player))));
 
         player("biome", "world", 10, player -> getBiome(player).biomeName);
         player("biome_id", "world", 10, player -> getBiome(player).biomeID);
@@ -92,20 +103,29 @@ public final class VanillaInfoTags {
             20,
             player -> player.worldObj.difficultySetting.name()
                 .toLowerCase(Locale.ROOT));
-        player("light", "world", 5, player -> getLightAtFeet(player, EnumSkyBlock.Block));
-        player("sky_light", "world", 5, player -> getLightAtFeet(player, EnumSkyBlock.Sky));
+        player("light", "world", 5, player -> getLight(player, EnumSkyBlock.Block, false));
+        player("sky_light", "world", 5, player -> getLight(player, EnumSkyBlock.Sky, false));
+        player("sun_light", "world", 5, player -> getSunLight(player, false));
+        player("total_light", "world", 5, player -> getTotalLight(player, false));
+        player("head_light", "world", 5, player -> getLight(player, EnumSkyBlock.Block, true));
+        player("head_sun_light", "world", 5, player -> getSunLight(player, true));
+        player("head_total_light", "world", 5, player -> getTotalLight(player, true));
         player(
             "weather",
             "world",
             20,
             player -> player.worldObj.isThundering() ? "thunder" : player.worldObj.isRaining() ? "rain" : "clear");
-        player("moon_phase", "world", 20, player -> player.worldObj.getMoonPhase());
         player(
-            "moon_name",
+            "raining",
             "world",
-            20,
-            player -> StatCollector.translateToLocal("dashboard.info_text.moon." + player.worldObj.getMoonPhase()));
+            10,
+            player -> player.worldObj.isRaining() && hasDownfall(getBiome(player)) && !canSnow(player));
+        player("snowing", "world", 10, player -> player.worldObj.isRaining() && canSnow(player));
+        player("thundering", "world", 10, player -> player.worldObj.isThundering() && hasDownfall(getBiome(player)));
+        player("moon_phase", "world", 20, player -> player.worldObj.getMoonPhase());
+        player("moon_name", "world", 20, player -> translate("moon." + player.worldObj.getMoonPhase()));
         player("temperature", "world", 10, VanillaInfoTags::getTemperature);
+        player("biome_temperature", "world", 10, player -> getBiome(player).temperature);
         player("rainfall", "world", 10, player -> getBiome(player).rainfall);
         player("can_snow", "world", 10, VanillaInfoTags::canSnow);
         player("slime_chunk", "world", 20, VanillaInfoTags::isSlimeChunk);
@@ -239,6 +259,13 @@ public final class VanillaInfoTags {
             () -> Runtime.getRuntime()
                 .maxMemory() / BYTES_PER_MB);
         player("entities", "debug", 20, player -> player.worldObj.loadedEntityList.size());
+        InfoTags.register("minecraft:entities_rendered", "debug", 20, VanillaInfoTags::getRenderedEntities);
+        player(
+            "loaded_chunks",
+            "debug",
+            20,
+            player -> player.worldObj.getChunkProvider()
+                .getLoadedChunkCount());
 
         player("server_name", "server", 100, VanillaInfoTags::getServerName);
         player("server_address", "server", 100, player -> {
@@ -281,18 +308,34 @@ public final class VanillaInfoTags {
             MathHelper.floor_double(player.posZ));
     }
 
-    /** Like Minecraft's rain drawing: the biome has rain or snow, and it is cold enough for snow. */
-    private static boolean canSnow(EntityClientPlayerMP player) {
-        BiomeGenBase biome = getBiome(player);
-        return (biome.getEnableSnow() || biome.canSpawnLightningBolt()) && getTemperature(player) < SNOW_TEMPERATURE;
+    /** Rain or snow falls there at all, unlike in deserts. */
+    private static boolean hasDownfall(BiomeGenBase biome) {
+        return biome.getEnableSnow() || biome.canSpawnLightningBolt();
     }
 
-    private static int getLightAtFeet(EntityClientPlayerMP player, EnumSkyBlock type) {
+    /** Like Minecraft's rain drawing: the biome has rain or snow, and it is cold enough for snow. */
+    private static boolean canSnow(EntityClientPlayerMP player) {
+        return hasDownfall(getBiome(player)) && getTemperature(player) < SNOW_TEMPERATURE;
+    }
+
+    /** At your feet, or at your eyes, which is where the player's position is on the client. */
+    private static int getLight(EntityClientPlayerMP player, EnumSkyBlock type, boolean atHead) {
         return player.worldObj.getSavedLightValue(
             type,
             MathHelper.floor_double(player.posX),
-            MathHelper.floor_double(player.boundingBox.minY),
+            MathHelper.floor_double(atHead ? player.posY : player.boundingBox.minY),
             MathHelper.floor_double(player.posZ));
+    }
+
+    /** Sky light as it is right now, darker at night and in rain. */
+    private static int getSunLight(EntityClientPlayerMP player, boolean atHead) {
+        return MathHelper
+            .clamp_int(getLight(player, EnumSkyBlock.Sky, atHead) - player.worldObj.skylightSubtracted, 0, MAX_LIGHT);
+    }
+
+    /** The brighter of block light and sun light, like Minecraft uses for mob spawning. */
+    private static int getTotalLight(EntityClientPlayerMP player, boolean atHead) {
+        return Math.max(getLight(player, EnumSkyBlock.Block, atHead), getSunLight(player, atHead));
     }
 
     /**
@@ -381,10 +424,40 @@ public final class VanillaInfoTags {
 
     /** Blocks per second, from how far you moved in the last tick. */
     private static double getSpeed(EntityClientPlayerMP player) {
-        double x = player.posX - player.prevPosX;
+        double x = getMovedX(player);
         double y = player.posY - player.prevPosY;
-        double z = player.posZ - player.prevPosZ;
-        return Math.sqrt(x * x + y * y + z * z) * TICKS_PER_SECOND;
+        double z = getMovedZ(player);
+        return perSecond(Math.sqrt(x * x + y * y + z * z));
+    }
+
+    private static double getMovedX(EntityClientPlayerMP player) {
+        return player.posX - player.prevPosX;
+    }
+
+    private static double getMovedZ(EntityClientPlayerMP player) {
+        return player.posZ - player.prevPosZ;
+    }
+
+    /** From blocks moved in the last tick. */
+    private static double perSecond(double blocksPerTick) {
+        return blocksPerTick * TICKS_PER_SECOND;
+    }
+
+    /** Facing direcion. GTNHLib counts 0 as north, a player's 0 is south. */
+    private static String getFacing(EntityClientPlayerMP player) {
+        return DirectionUtil.yawToDirection(player.rotationYaw + 180)
+            .name()
+            .toLowerCase(Locale.ROOT);
+    }
+
+    /** Like {@link #getFacing}, with the four ways in between too, like north_west. */
+    private static String getFineFacing(EntityClientPlayerMP player) {
+        return FINE_DIRECTIONS[MathHelper.floor_double(player.rotationYaw * FINE_DIRECTIONS.length / 360 + 0.5)
+            & (FINE_DIRECTIONS.length - 1)];
+    }
+
+    private static String translate(String key) {
+        return StatCollector.translateToLocal("dashboard.info_text." + key);
     }
 
     /** Uses left, null for no item or one without durability. */
@@ -441,7 +514,7 @@ public final class VanillaInfoTags {
     }
 
     /** From the Tab list, null while you are not on it yet. */
-    private static Object getPing(EntityClientPlayerMP player) {
+    static Integer getPing(EntityClientPlayerMP player) {
         String name = player.getCommandSenderName();
         for (GuiPlayerInfo info : player.sendQueue.playerInfoList) {
             if (info.name.equals(name)) {
@@ -467,6 +540,19 @@ public final class VanillaInfoTags {
         int end = parts[part].indexOf(' ');
         try {
             return end > 0 ? Integer.parseInt(parts[part].substring(0, end)) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** The first number of F3's entity line, which Minecraft writes as "E: drawn/loaded. ...". */
+    private static Object getRenderedEntities() {
+        String debug = Minecraft.getMinecraft()
+            .getEntityDebug();
+        int start = debug.indexOf(' ') + 1;
+        int end = debug.indexOf('/');
+        try {
+            return start > 0 && end > start ? Integer.parseInt(debug.substring(start, end)) : null;
         } catch (NumberFormatException e) {
             return null;
         }

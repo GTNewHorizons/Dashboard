@@ -7,6 +7,7 @@ import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -41,6 +42,8 @@ public final class InfoText {
     private static final int EMPTY_WIDTH = 40;
     private static final int MAX_READ_LINES = 4096;
     static final int ITEM_ICON_SIZE = 8;
+    private static final int PING_ICON_WIDTH = 10;
+    private static final int PING_ICON_HEIGHT = 8;
 
     /** Every block seen in any layout, by element id. */
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
@@ -57,6 +60,7 @@ public final class InfoText {
 
     public static void register() {
         VanillaInfoTags.register();
+        NearbyPlayerInfoTags.register();
         HudRegistry.addLayoutListener(InfoText::refresh);
         refresh();
     }
@@ -213,6 +217,21 @@ public final class InfoText {
             GL11.glScalef(scale, scale, 1);
             GL11.glColor4f(1, 1, 1, 1);
             StatusEffects.drawIcon(potion, effect, 0, 0);
+        } finally {
+            GL11.glPopMatrix();
+        }
+    }
+
+    /** The Tab list's signal bars, shrunk to an item's width and kept on the line's bottom. */
+    static void drawPingIcon(int ping, int x, int y) {
+        int row = ping < 0 ? 5 : ping < 150 ? 0 : ping < 300 ? 1 : ping < 600 ? 2 : ping < 1000 ? 3 : 4;
+        float scale = ITEM_ICON_SIZE / (float) PING_ICON_WIDTH;
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(x, y + ITEM_ICON_SIZE - PING_ICON_HEIGHT * scale, 0);
+            GL11.glScalef(scale, scale, 1);
+            PreviewDrawing.bindTexture(Gui.icons);
+            PreviewDrawing.drawTexture(0, 0, 0, 176 + row * PING_ICON_HEIGHT, PING_ICON_WIDTH, PING_ICON_HEIGHT);
         } finally {
             GL11.glPopMatrix();
         }
