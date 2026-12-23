@@ -44,20 +44,17 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     }
 
     /**
-     * Each group under its heading, its entries filling each row and wrapping to the next one when out of room. The
-     * colors, icons and number formats come last.
+     * Each group under its heading, its entries filling each row and wrapping to the next one when out of room.
+     * Minecraft's tags come first, even when a mod registered its own before them, then the mods' tags, then the
+     * colors,
+     * icons and number formats.
      */
     @Override
     void buildRows() {
         rows.clear();
         Map<String, List<TagEntry>> groups = new LinkedHashMap<>();
-        for (InfoTag tag : InfoTags.getAll()) {
-            if (tag.getGroup() == null) {
-                continue;
-            }
-            groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
-                .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
-        }
+        addTags(groups, true);
+        addTags(groups, false);
         List<TagEntry> colors = new ArrayList<>();
         for (EnumChatFormatting formatting : EnumChatFormatting.values()) {
             colors.add(
@@ -110,6 +107,16 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
                 entryX += entry.width + ENTRY_GAP;
             }
             rows.add(row);
+        }
+    }
+
+    private static void addTags(Map<String, List<TagEntry>> groups, boolean minecraft) {
+        for (InfoTag tag : InfoTags.getAll()) {
+            if (tag.getGroup() != null && tag.getId()
+                .startsWith("minecraft:") == minecraft) {
+                groups.computeIfAbsent(tag.getGroup(), group -> new ArrayList<>())
+                    .add(new TagEntry(InfoTags.getShortestTag(tag), tag.getTooltipKey()));
+            }
         }
     }
 
