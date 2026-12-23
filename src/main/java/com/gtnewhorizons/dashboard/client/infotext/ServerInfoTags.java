@@ -17,6 +17,7 @@ import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.util.MathHelper;
 
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
+import com.gtnewhorizons.dashboard.api.InfoTagRegistry;
 import com.gtnewhorizons.dashboard.server.DashboardNetwork;
 import com.gtnewhorizons.dashboard.server.ServerTag;
 import com.gtnewhorizons.dashboard.server.SubscribePacket;
@@ -50,7 +51,7 @@ public final class ServerInfoTags {
     static void register() {
         for (ServerTag tag : ServerTag.values()) {
             String name = tag.getName();
-            InfoTags.register(
+            InfoTagRegistry.register(
                 PREFIX + name,
                 tag.getGroup(),
                 tag.isCountdown() ? TICKS_PER_SECOND : 1,
@@ -59,7 +60,7 @@ public final class ServerInfoTags {
             // The name alone or with its prefix, but not inside a longer name like my_tps
             USES.put(tag, Pattern.compile("(?<![\\w:])(" + PREFIX + ")?" + names + "(?![\\w:])"));
         }
-        InfoTags.register(PREFIX + "next_rain", "world", TICKS_PER_SECOND, ServerInfoTags::getNextRain);
+        InfoTagRegistry.register(PREFIX + "next_rain", "world", TICKS_PER_SECOND, ServerInfoTags::getNextRain);
     }
 
     /** Client tags worked out from a server tag, so lines using them need it too. */

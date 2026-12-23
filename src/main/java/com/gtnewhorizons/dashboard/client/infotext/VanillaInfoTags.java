@@ -29,6 +29,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizon.gtnhlib.util.ClientUtil;
 import com.gtnewhorizon.gtnhlib.util.DirectionUtil;
+import com.gtnewhorizons.dashboard.api.InfoTagRegistry;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
@@ -146,19 +147,19 @@ public final class VanillaInfoTags {
         player("year", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY / DAYS_PER_YEAR + 1);
         player("time_24", "time", 10, player -> getTimeOfDay(player.worldObj.getWorldTime(), false));
         player("time_12", "time", 10, player -> getTimeOfDay(player.worldObj.getWorldTime(), true));
-        InfoTags.register(
+        InfoTagRegistry.register(
             "minecraft:real_time",
             "time",
             20,
             () -> LocalTime.now()
                 .format(REAL_TIME));
-        InfoTags.register(
+        InfoTagRegistry.register(
             "minecraft:real_date",
             "time",
             100,
             () -> LocalDate.now()
                 .format(REAL_DATE));
-        InfoTags.register(
+        InfoTagRegistry.register(
             "minecraft:real_day_of_week",
             "time",
             100,
@@ -188,7 +189,7 @@ public final class VanillaInfoTags {
         player("xp_total", "player", 5, player -> player.experienceTotal);
         player("xp_progress", "player", 5, player -> player.experience);
         player("gamemode", "player", 20, VanillaInfoTags::getGameMode);
-        InfoTags.register(
+        InfoTagRegistry.register(
             "minecraft:username",
             "player",
             200,
@@ -250,20 +251,20 @@ public final class VanillaInfoTags {
         player("free_slots", "inventory", 5, VanillaInfoTags::getFreeSlots);
         player("hotbar_slot", "inventory", 1, player -> player.inventory.currentItem + 1);
 
-        InfoTags.register("minecraft:fps", "debug", 20, () -> getDebugNumber(0));
-        InfoTags.register("minecraft:chunk_updates", "debug", 20, () -> getDebugNumber(1));
-        InfoTags.register("minecraft:memory_used", "debug", 20, () -> {
+        InfoTagRegistry.register("minecraft:fps", "debug", 20, () -> getDebugNumber(0));
+        InfoTagRegistry.register("minecraft:chunk_updates", "debug", 20, () -> getDebugNumber(1));
+        InfoTagRegistry.register("minecraft:memory_used", "debug", 20, () -> {
             Runtime runtime = Runtime.getRuntime();
             return (runtime.totalMemory() - runtime.freeMemory()) / BYTES_PER_MB;
         });
-        InfoTags.register(
+        InfoTagRegistry.register(
             "minecraft:memory_max",
             "debug",
             200,
             () -> Runtime.getRuntime()
                 .maxMemory() / BYTES_PER_MB);
         player("entities", "debug", 20, player -> player.worldObj.loadedEntityList.size());
-        InfoTags.register("minecraft:entities_rendered", "debug", 20, VanillaInfoTags::getRenderedEntities);
+        InfoTagRegistry.register("minecraft:entities_rendered", "debug", 20, VanillaInfoTags::getRenderedEntities);
         player(
             "loaded_chunks",
             "debug",
@@ -283,10 +284,7 @@ public final class VanillaInfoTags {
 
     /** Only known in a world, so null outside one. Without a group it works, but is left out of the Tags box. */
     static void player(String name, String group, int refreshTicks, Function<EntityClientPlayerMP, Object> value) {
-        InfoTags.register("minecraft:" + name, group, refreshTicks, () -> {
-            EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
-            return player != null ? value.apply(player) : null;
-        });
+        InfoTagRegistry.registerPlayer("minecraft:" + name, group, refreshTicks, value);
     }
 
     private static String getTimeOfDay(long worldTime, boolean twelveHours) {

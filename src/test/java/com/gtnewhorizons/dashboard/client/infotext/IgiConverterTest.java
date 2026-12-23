@@ -47,7 +47,8 @@ class IgiConverterTest {
     @CsvSource(
         delimiterString = " => ",
         value = { "<str>{gold}Hi $cthere</str> => {gold}Hi {red}there", "<var>fps</var> => {fps}",
-            "<var>nextrain</var> => {next_rain}", "<str>{potionduration0}</str> => {effect_1_time|time}",
+            "<var>nextrain</var> => {next_rain}", "<var>bmlp</var> => {bloodmagic:lp|separators}",
+            "<var>bmmaxlpNum</var> => {bloodmagic:max_lp}", "<str>{potionduration0}</str> => {effect_1_time|time}",
             "<var>potioneffect0</var> => {effect_1_name}{if effect_1_level > 1} {effect_1_level|roman}{end_if}",
             "<var>pingicon</var><str>x</str> => {icon:ping} x",
             "<if><var>raining</var><str>wet</str><str>dry</str></if> => {if raining}wet{else}dry{end_if}",

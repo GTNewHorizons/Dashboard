@@ -26,12 +26,26 @@ public final class InfoTags {
 
     private InfoTags() {}
 
-    /** The id is prefix:name. The value is worked out again every refreshTicks game ticks. */
-    static void register(String id, String group, int refreshTicks, Supplier<Object> value) {
+    /** The id is prefix:name. The value is worked out again every refreshTicks game ticks. Mods use the API's copy. */
+    public static void register(String id, String group, int refreshTicks, Supplier<Object> value) {
+        int colon = id.indexOf(':');
+        if (colon <= 0 || colon == id.length() - 1) {
+            throw new IllegalArgumentException("Info Text tag id " + id + " must be like modid:name");
+        }
+        if (refreshTicks < 1) {
+            throw new IllegalArgumentException("Info Text tag " + id + " needs a refresh of at least 1 tick");
+        }
+        if (BY_ID.containsKey(id)) {
+            throw new IllegalArgumentException("Info Text tag " + id + " is already registered");
+        }
         InfoTag tag = new InfoTag(id, group, refreshTicks, value);
         BY_ID.put(id, tag);
         BY_NAME.computeIfAbsent(tag.getName(), name -> new ArrayList<>())
             .add(tag);
+    }
+
+    public static boolean isRegistered(String id) {
+        return BY_ID.containsKey(id);
     }
 
     /** In the order they were added. */

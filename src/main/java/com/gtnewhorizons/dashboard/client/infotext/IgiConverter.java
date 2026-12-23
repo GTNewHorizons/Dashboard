@@ -156,6 +156,11 @@ final class IgiConverter {
             tag(armor + "_max_durability", armor + "maxdamage");
             tag("icon:" + armor, armor + "icon", armor + "largeicon");
         }
+
+        tag("bloodmagic:lp|separators", "bmlp", "bmcurrentlp");
+        tag("bloodmagic:lp", "bmlpnum", "bmcurrentlpnum");
+        tag("bloodmagic:max_lp|separators", "bmmaxlp", "bmmaximumlp");
+        tag("bloodmagic:max_lp", "bmmaxlpnum", "bmmaximumlpnum");
     }
 
     private IgiConverter() {}

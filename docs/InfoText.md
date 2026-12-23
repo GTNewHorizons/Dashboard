@@ -216,8 +216,9 @@ need to be installed, only its files.
 - **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
   item icons and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
   bigger). Lines that could never show are left out.
-- **What does not yet**: tags of other mods (Blood Magic, Thaumcraft warp, `{gtnewore}`) stay as they are, and show as
-  mistakes until Dashboard has them. Other parts it cannot convert, like icons cut
+- **Mod tags**: Blood Magic's LP tags become [its tags](#mod-tags). Other mods' tags (Thaumcraft warp, `{gtnewore}`)
+  stay as they are, and show as mistakes until those mods add theirs.
+- **What does not**: other parts it cannot convert, like icons cut
   out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
 
 ## On servers
@@ -446,6 +447,20 @@ does not work, use the id from `{potion_ids}`.
 
 Sneaking players are left out, the same as their name tags hide. Use `{nearby_player_1_distance|round}` for whole
 blocks.
+
+## Mod tags
+
+Other mods can add their own tags, listed in the Tags box under the mod's name. They start with the mod's id, which you
+can leave out while no other tag has the same name. They need a version of the mod that adds them.
+
+### Blood Magic
+
+| Tag                 | Value                                                            |
+|---------------------|------------------------------------------------------------------|
+| `bloodmagic:lp`     | Life Points (LP) in your Soul Network                            |
+| `bloodmagic:max_lp` | The most LP your Soul Network can hold, from your best Blood Orb |
+
+Use `{bloodmagic:lp|separators}` for 12,345 instead of 12345.
 
 ## Example lines
 
