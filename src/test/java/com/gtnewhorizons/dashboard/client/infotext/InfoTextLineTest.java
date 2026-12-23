@@ -54,15 +54,16 @@ class InfoTextLineTest {
     @CsvSource(
         delimiterString = " => ",
         value = { "Plain text => Plain text", "{2 + 3 * 4} => 14", "{(2 + 3) * 4} => 20", "{-3 + 1} => -2",
-            "{7 % 3} => 1", "{10 / 4} => 2.5", "{10 / 3} => 3.33", "{10 / 0} => {?}", "{2 < 3} => true",
-            "{\"a\" == \"a\" and not false} => true", "{1 > 2 or 2 >= 2} => true", "{12.6|round} => 13",
-            "{12.9|floor} => 12", "{12.345|decimals=1} => 12.3", "{0.25|percent} => 25%", "{90|time} => 1:30",
-            "{3725|time} => 1:02:05", "{if 1 > 2}a{else_if 2 > 1}b{else}c{end_if} => b",
-            "{if 1 > 2}a{else}c{end_if} => c", "{if 1 < 2}x{if 2 < 1}y{else}z{end_if}{end_if} => xz", "\\{x\\} => {x}",
+            "{7 % 3} => 1", "{10 / 4} => 2.5", "{10 / 3} => 3.33", "{10 / 0} => {?}",
+            "{if 0 / 0 >= 50}a{else}b{end_if} => b", "{2 < 3} => true", "{\"a\" == \"a\" and not false} => true",
+            "{1 > 2 or 2 >= 2} => true", "{12.6|round} => 13", "{12.9|floor} => 12", "{12.345|decimals=1} => 12.3",
+            "{0.25|percent} => 25%", "{90|time} => 1:30", "{3725|time} => 1:02:05",
+            "{if 1 > 2}a{else_if 2 > 1}b{else}c{end_if} => b", "{if 1 > 2}a{else}c{end_if} => c",
+            "{if 1 < 2}x{if 2 < 1}y{else}z{end_if}{end_if} => xz", "\\{x\\} => {x}",
             "{red}A{bold}B{blue}C => §cA§lB§9C", "{hp} => 7", "{test:hp * 2} => 14", "{name == \"Steve\"} => true",
             "{\"a}b\" == \"a}b\"} => true", "{broken} => {?}", "{test:same} + {other:same} => 1 + 2",
             "{#FF0000}A => §4A", "{rainbow}A => A", "{max(2, hp, 5)} => 7", "{min(3, 1 + 1) * 2} => 4",
-            "{max(1, \"a\")} => {?}" })
+            "{max(1, \"a\")} => {?}", "{round(3.456, 2)} => 3.46", "{round(2.5)} => 3", "{2|roman} => II" })
     void showsLine(String line, String expected) {
         assertEquals(expected, show(line));
     }
@@ -77,7 +78,7 @@ class InfoTextLineTest {
             "{1|bogus} => unknown_format", "{1|} => empty_format", "{1|decimals=11} => bad_decimals",
             "{#GG0000} => bad_hex", "{gradient #FF0000} => bad_gradient", "{#FF0000} => needs_angelica_color",
             "{rainbow} => needs_angelica", "{max(1)} => needs_two_values", "{min(1, 2} => missing_bracket",
-            "{1, 2} => unexpected" })
+            "{1, 2} => unexpected", "{round(1, 2, 3)} => round_values", "{icon:texture:} => unknown_texture" })
     void findsMistake(String line, String expectedKey) {
         List<InfoTextMistake> mistakes = InfoTextLine.read(line)
             .getMistakes();

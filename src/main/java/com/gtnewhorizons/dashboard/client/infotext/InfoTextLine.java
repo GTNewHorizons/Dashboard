@@ -1,5 +1,6 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -15,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 
 import cpw.mods.fml.common.registry.GameData;
 import cpw.mods.fml.relauncher.Side;
@@ -29,6 +31,7 @@ final class InfoTextLine {
 
     static final String BROKEN = "{?}";
     private static final String EFFECT_PREFIX = "effect:";
+    private static final String TEXTURE_PREFIX = "texture:";
     /** Every effect on you, side by side. */
     private static final String LIVE_EFFECTS = "effects";
     /** One effect on you by its place, like effect_1. */
@@ -274,11 +277,15 @@ final class InfoTextLine {
         }
         InfoTextIcon icon = findFixedIcon(name);
         if (icon == null) {
-            return brokenPiece(
-                mistakes,
-                name.startsWith(EFFECT_PREFIX)
-                    ? new InfoTextMistake("unknown_effect", name.substring(EFFECT_PREFIX.length()))
-                    : new InfoTextMistake("unknown_item", name));
+            InfoTextMistake mistake;
+            if (name.startsWith(EFFECT_PREFIX)) {
+                mistake = new InfoTextMistake("unknown_effect", name.substring(EFFECT_PREFIX.length()));
+            } else if (name.startsWith(TEXTURE_PREFIX)) {
+                mistake = new InfoTextMistake("unknown_texture", name.substring(TEXTURE_PREFIX.length()));
+            } else {
+                mistake = new InfoTextMistake("unknown_item", name);
+            }
+            return brokenPiece(mistakes, mistake);
         }
         return (out, tick, markMistakes) -> out.addIcon(icon);
     }
@@ -294,14 +301,40 @@ final class InfoTextLine {
         return stack != null ? getItemIcon(stack) : null;
     }
 
-    /** An item by its id, or an effect by its name or id. Null when there is none. */
+    /** An item by its id, an effect by its name or id, or a picture by its path. Null when there is none. */
     private static InfoTextIcon findFixedIcon(String name) {
         if (name.startsWith(EFFECT_PREFIX)) {
             Potion potion = PotionInfoTags.findEffect(name.substring(EFFECT_PREFIX.length()));
             return potion != null ? getEffectIcon(new PotionEffect(potion.id, 0)) : null;
         }
+        if (name.startsWith(TEXTURE_PREFIX)) {
+            ResourceLocation texture = findTexture(name.substring(TEXTURE_PREFIX.length()));
+            return texture != null ? (x, y) -> InfoText.drawTextureIcon(texture, x, y) : null;
+        }
         ItemStack stack = findItem(name);
         return stack != null ? getItemIcon(stack) : null;
+    }
+
+    /**
+     * Null when no mod or resource pack has a file there, so a typo shows as a mistake instead of Minecraft's missing
+     * texture. Paths without a mod, like textures/items/apple.png, are Minecraft's.
+     */
+    private static ResourceLocation findTexture(String path) {
+        if (path.isEmpty()) {
+            return null;
+        }
+        ResourceLocation texture = new ResourceLocation(path);
+        try {
+            // Opening it is the only way to ask, so it is closed right away
+            Minecraft.getMinecraft()
+                .getResourceManager()
+                .getResource(texture)
+                .getInputStream()
+                .close();
+            return texture;
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private static InfoTextIcon getItemIcon(ItemStack stack) {

@@ -231,6 +231,10 @@ public final class VanillaInfoTags {
 
         for (int i = ARMOR_SLOTS.length - 1; i >= 0; i--) {
             int slot = i;
+            player(ARMOR_SLOTS[slot] + "_name", "armor", 5, player -> {
+                ItemStack worn = player.inventory.armorInventory[slot];
+                return worn != null ? worn.getDisplayName() : "";
+            });
             player(
                 ARMOR_SLOTS[slot] + "_durability",
                 "armor",
@@ -460,13 +464,13 @@ public final class VanillaInfoTags {
         return StatCollector.translateToLocal("dashboard.info_text." + key);
     }
 
-    /** Uses left, null for no item or one without durability. */
-    private static Object getDurability(ItemStack stack) {
-        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() - stack.getItemDamage() : null;
+    /** Uses left, 0 for no item or one without durability. */
+    private static int getDurability(ItemStack stack) {
+        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() - stack.getItemDamage() : 0;
     }
 
-    private static Object getMaxDurability(ItemStack stack) {
-        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() : null;
+    private static int getMaxDurability(ItemStack stack) {
+        return stack != null && stack.isItemStackDamageable() ? stack.getMaxDamage() : 0;
     }
 
     /** What you ride when it has health, like a horse. Null on foot or in a minecart, the tags then give 0. */

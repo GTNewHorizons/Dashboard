@@ -1,5 +1,7 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,7 +10,9 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Maths and checks. Read once into a tree, which only fills in the tag values when drawn. Null means it can not be
- * worked out right now, like a tag outside a world or dividing by zero, and shows as {?}.
+ * worked out right now, like a tag outside a world, and shows as {?}. Dividing by zero gives infinity or, for 0 / 0,
+ * not-a-number instead, like InGame Info XML: both show as {?} too, but checks like {@code <} or {@code >} with
+ * not-a-number are false, so 0 / 0 durability on an empty slot hides quietly.
  */
 @SideOnly(Side.CLIENT)
 final class InfoTextExpression {
@@ -241,8 +245,8 @@ final class InfoTextExpression {
                 Boolean value = Boolean.valueOf(token);
                 return (CheckNode) tick -> value;
             }
-            if (isBiggestOrSmallest(token) && accept("(")) {
-                return readBiggestOrSmallest(token);
+            if (isFunction(token) && accept("(")) {
+                return readFunction(token);
             }
             if (Character.isLetter(token.charAt(0)) || token.charAt(0) == '_') {
                 InfoTag tag = InfoTags.find(token);
@@ -254,8 +258,8 @@ final class InfoTextExpression {
             throw new ReadException("unexpected", token);
         }
 
-        /** Only when a ( follows the name, so a tag called max or min still reads as a tag. */
-        private Node readBiggestOrSmallest(String name) {
+        /** Only when a ( follows the name, so a tag called max, min or round still reads as a tag. */
+        private Node readFunction(String name) {
             List<Node> values = new ArrayList<>();
             do {
                 values.add(readOr());
@@ -263,28 +267,58 @@ final class InfoTextExpression {
             if (!accept(")")) {
                 throw new ReadException("missing_bracket");
             }
-            if (values.size() < 2) {
-                throw new ReadException("needs_two_values", name);
-            }
-            boolean biggest = name.equals("max");
-            return tick -> {
-                Double result = null;
-                for (Node value : values) {
-                    Double number = asNumber(value.evaluate(tick));
-                    if (number == null) {
-                        return null;
-                    }
-                    if (result == null || (biggest ? number > result : number < result)) {
-                        result = number;
-                    }
-                }
-                return result;
-            };
+            return name.equals("round") ? round(values) : biggestOrSmallest(name, values);
         }
     }
 
-    private static boolean isBiggestOrSmallest(String token) {
-        return token.equals("max") || token.equals("min");
+    static boolean isFunction(String token) {
+        return switch (token) {
+            case "max", "min", "round" -> true;
+            default -> false;
+        };
+    }
+
+    private static Node biggestOrSmallest(String name, List<Node> values) {
+        if (values.size() < 2) {
+            throw new ReadException("needs_two_values", name);
+        }
+        boolean biggest = name.equals("max");
+        return tick -> {
+            Double result = null;
+            for (Node value : values) {
+                Double number = asNumber(value.evaluate(tick));
+                if (number == null) {
+                    return null;
+                }
+                result = result == null ? number : biggest ? Math.max(result, number) : Math.min(result, number);
+            }
+            return result;
+        };
+    }
+
+    /** round(x) to a whole number, or round(x, 2) to that many decimals, from 0 to 10. */
+    private static Node round(List<Node> values) {
+        if (values.size() > 2) {
+            throw new ReadException("round_values");
+        }
+        Node value = values.get(0);
+        Node decimals = values.size() == 2 ? values.get(1) : tick -> 0.0;
+        return tick -> {
+            Double number = asNumber(value.evaluate(tick));
+            Double places = asNumber(decimals.evaluate(tick));
+            if (number == null || places == null
+                || places != Math.floor(places)
+                || places < 0
+                || places > InfoTextFormat.MAX_DECIMALS) {
+                return null;
+            }
+            if (Double.isNaN(number) || Double.isInfinite(number)) {
+                return number;
+            }
+            return BigDecimal.valueOf(number)
+                .setScale(places.intValue(), RoundingMode.HALF_UP)
+                .doubleValue();
+        };
     }
 
     private static boolean isComparison(String token) {
@@ -305,8 +339,8 @@ final class InfoTextExpression {
                 case "+" -> first + second;
                 case "-" -> first - second;
                 case "*" -> first * second;
-                case "/" -> second == 0 ? null : first / second;
-                default -> second == 0 ? null : first % second;
+                case "/" -> first / second;
+                default -> first % second;
             };
         };
     }

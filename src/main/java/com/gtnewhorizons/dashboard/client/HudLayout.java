@@ -300,7 +300,7 @@ public final class HudLayout {
         return Math.max(1, gameScale + step) / (float) gameScale;
     }
 
-    static int getGameGuiScale() {
+    public static int getGameGuiScale() {
         return getResolution().getScaleFactor();
     }
 
@@ -566,6 +566,23 @@ public final class HudLayout {
         return id;
     }
 
+    /**
+     * Pins the block to a screen edge or the center, from 0 to 1 on each side, moved from there by the offsets, at a
+     * size like {@link #getSizeStep}. Written straight into its state, since a new block is not an element until the
+     * layout listeners run.
+     */
+    public static void pinInfoTextBlock(String id, float anchorX, float anchorY, int offsetX, int offsetY,
+        int sizeStep) {
+        HudElementState state = getStates().get(id);
+        state.moved = true;
+        state.anchorX = anchorX;
+        state.anchorY = anchorY;
+        state.offsetX = offsetX;
+        state.offsetY = offsetY;
+        state.sizeStep = sizeStep == 0 ? null : sizeStep;
+        markChanged();
+    }
+
     /** Removes the block, detaches elements attached to it and takes it out of avoid lists. */
     public static void removeInfoTextBlock(String id) {
         ScaledResolution screen = getResolution();
@@ -603,6 +620,15 @@ public final class HudLayout {
         getStates();
         VanillaHudElements.showShadowedActionBarText(
             StatCollector.translateToLocalFormatted("dashboard.message.layout", getActiveLayout()));
+    }
+
+    /**
+     * Makes another layout the active one for changes made in the background, without keeping that choice or telling
+     * the player. Switching back saves the changes, like a switch by key does.
+     */
+    public static void loadLayout(int layout) {
+        DashboardOtherConfig.activeLayout = layout;
+        getStates();
     }
 
     /** Called whenever an editor screen closes, so it only writes when something changed. */
