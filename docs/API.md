@@ -3,7 +3,7 @@
 How a mod makes its own HUD movable, resizable and hideable in Dashboard's HUD editor, and adds its own
 [Info Text tags](#info-text-tags), without depending on Dashboard.
 
-Up to date with **Dashboard 1.0.36**. The [version table](#2-minimum-dashboard-version) shows which release added
+Up to date with **Dashboard 1.0.37**. The [version table](#2-minimum-dashboard-version) shows which release added
 what.
 
 The whole API is six classes in
@@ -88,7 +88,8 @@ Compiling against that same minimum makes it impossible to use newer API by acci
 | 1.0.32 to 1.0.33 | No API changes |
 | 1.0.34 | [Info Text tags](#info-text-tags): `InfoTagRegistry`. Tag lang keys for Blood Magic |
 | 1.0.35 | No API changes |
-| 1.0.36 | Tag lang keys for GregTech and Thaumcraft (Salis Arcana) |
+| 1.0.36 | Tag lang keys for GregTech and Thaumcraft |
+| 1.0.37 | No API changes |
 
 ### 3. One helper class
 

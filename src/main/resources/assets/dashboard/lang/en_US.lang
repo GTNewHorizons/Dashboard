@@ -442,13 +442,13 @@ dashboard.info_text.group.gregtech=GregTech
 dashboard.info_text.tag.gregtech.ore_chunk=true while you stand in a chunk where GregTech places an ore vein.\n{?} until the server has told its ore layout.\nNeeds GregTech
 dashboard.info_text.tag.gregtech.new_ore_gen=true when this world places ore veins evenly spaced, false for the older layout.\n{?} until the server has told it.\nNeeds GregTech
 
-#### Thaumcraft (Salis Arcana)
+#### Thaumcraft
 dashboard.info_text.group.thaumcraft=Thaumcraft
-dashboard.info_text.tag.thaumcraft.warp_total=All your warp: permanent, sticky and temporary.\nWarp from gear is not counted, see warp_equipped.\nNeeds Salis Arcana
-dashboard.info_text.tag.thaumcraft.warp_permanent=Your permanent warp, which never goes away.\nNeeds Salis Arcana
-dashboard.info_text.tag.thaumcraft.warp_sticky=Your sticky warp, which Sanitizing Soap can remove.\nNeeds Salis Arcana
-dashboard.info_text.tag.thaumcraft.warp_temporary=Your temporary warp, which goes away over time.\nNeeds Salis Arcana
-dashboard.info_text.tag.thaumcraft.warp_equipped=Warp from the item in your hand, your armor and your Baubles.\nNeeds Salis Arcana
+dashboard.info_text.tag.thaumcraft.warp_total=All your warp: permanent, sticky and temporary.\nWarp from gear is not counted, see warp_equipped.\nNeeds Thaumcraft
+dashboard.info_text.tag.thaumcraft.warp_permanent=Your permanent warp, which never goes away.\nNeeds Thaumcraft
+dashboard.info_text.tag.thaumcraft.warp_sticky=Your sticky warp, which Sanitizing Soap can remove.\nNeeds Thaumcraft
+dashboard.info_text.tag.thaumcraft.warp_temporary=Your temporary warp, which goes away over time.\nNeeds Thaumcraft
+dashboard.info_text.tag.thaumcraft.warp_equipped=Warp from the item in your hand, your armor and your Baubles.\nNeeds Thaumcraft
 
 ### Mistakes
 dashboard.info_text.mistakes=Mistakes in this line

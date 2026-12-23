@@ -86,6 +86,7 @@ public final class ThaumcraftCompat {
             NOTIFICATIONS }) {
             HudRegistry.registerFallback(element);
         }
+        ThaumcraftTags.register();
     }
 
     /**
