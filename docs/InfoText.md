@@ -216,8 +216,8 @@ need to be installed, only its files.
 - **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
   item icons and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
   bigger). Lines that could never show are left out.
-- **Mod tags**: Blood Magic's LP tags become [its tags](#mod-tags). Other mods' tags (Thaumcraft warp, `{gtnewore}`)
-  stay as they are, and show as mistakes until those mods add theirs.
+- **Mod tags**: Blood Magic's LP tags, GregTech's `{gtnewore}` and Thaumcraft's warp tags become
+  [their tags](#mod-tags).
 - **What does not**: other parts it cannot convert, like icons cut
   out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
 
@@ -461,6 +461,27 @@ can leave out while no other tag has the same name. They need a version of the m
 | `bloodmagic:max_lp` | The most LP your Soul Network can hold, from your best Blood Orb |
 
 Use `{bloodmagic:lp|separators}` for 12,345 instead of 12345.
+
+### GregTech
+
+| Tag                    | Value                                                                               |
+|------------------------|-------------------------------------------------------------------------------------|
+| `gregtech:ore_chunk`   | `true` in a chunk where GregTech places an ore vein. `{?}` until known              |
+| `gregtech:new_ore_gen` | `true` for evenly spaced ore veins, `false` for the older layout. `{?}` until known |
+
+Use `{if gregtech:ore_chunk}Ore vein here{end_if}` to see when you stand in an ore vein chunk.
+
+### Thaumcraft
+
+These come from Salis Arcana.
+
+| Tag                         | Value                                                         |
+|-----------------------------|---------------------------------------------------------------|
+| `thaumcraft:warp_total`     | All your warp: permanent, sticky and temporary                |
+| `thaumcraft:warp_permanent` | Your permanent warp, which never goes away                    |
+| `thaumcraft:warp_sticky`    | Your sticky warp, which Sanitizing Soap can remove            |
+| `thaumcraft:warp_temporary` | Your temporary warp, which goes away over time                |
+| `thaumcraft:warp_equipped`  | Warp from the item in your hand, your armor and your Baubles  |
 
 ## Example lines
 
