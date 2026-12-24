@@ -66,7 +66,8 @@ class InfoTextLineTest {
             "{\"a}b\" == \"a}b\"} => true", "{broken} => {?}", "{test:same} + {other:same} => 1 + 2",
             "{#FF0000}A => §4A", "{rainbow}A => A", "{max(2, hp, 5)} => 7", "{min(3, 1 + 1) * 2} => 4",
             "{max(1, \"a\")} => {?}", "{round(3.456, 2)} => 3.46", "{round(2.5)} => 3", "{2|roman} => II",
-            "{name|lowercase} => steve", "{name|uppercase} => STEVE", "{name|lowercase|capitalize} => Steve" })
+            "{name|lowercase} => steve", "{name|uppercase} => STEVE", "{name|lowercase|capitalize} => Steve",
+            "{3.6|round|copy} => 4" })
     void showsLine(String line, String expected) {
         assertEquals(expected, show(line));
     }

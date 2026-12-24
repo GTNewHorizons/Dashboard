@@ -31,6 +31,7 @@ final class InfoTextFormat {
         false,
         false,
         Function.identity(),
+        false,
         null);
     static final int MAX_DECIMALS = 10;
     private static final int SECONDS_PER_MINUTE = 60;
@@ -43,12 +44,14 @@ final class InfoTextFormat {
     private final boolean time;
     private final boolean roman;
     private final Function<String, String> textCase;
+    private final boolean copyable;
     private final FormatOptions separatorOptions;
     private final CompactOptions shortOptions;
     private final InfoTextMistake mistake;
 
     private InfoTextFormat(int decimals, boolean keepZeros, RoundingMode rounding, boolean separators, boolean isShort,
-        boolean percent, boolean time, boolean roman, Function<String, String> textCase, InfoTextMistake mistake) {
+        boolean percent, boolean time, boolean roman, Function<String, String> textCase, boolean copyable,
+        InfoTextMistake mistake) {
         this.decimals = decimals;
         this.keepZeros = keepZeros;
         this.rounding = rounding;
@@ -56,6 +59,7 @@ final class InfoTextFormat {
         this.time = time;
         this.roman = roman;
         this.textCase = textCase;
+        this.copyable = copyable;
         this.mistake = mistake;
         separatorOptions = separators ? new FormatOptions().setDecimalPlaces(decimals)
             .setRoundingMode(rounding) : null;
@@ -74,6 +78,7 @@ final class InfoTextFormat {
             false,
             false,
             Function.identity(),
+            false,
             mistake);
     }
 
@@ -102,6 +107,7 @@ final class InfoTextFormat {
         boolean time = false;
         boolean roman = false;
         Function<String, String> textCase = Function.identity();
+        boolean copyable = false;
         for (String typed : formats.split("\\|", -1)) {
             String name = typed.replace(" ", "");
             if (name.startsWith("decimals=")) {
@@ -125,6 +131,7 @@ final class InfoTextFormat {
                 case "lowercase" -> textCase = textCase.andThen(text -> text.toLowerCase(Locale.ROOT));
                 case "uppercase" -> textCase = textCase.andThen(text -> text.toUpperCase(Locale.ROOT));
                 case "capitalize" -> textCase = textCase.andThen(StringUtils::capitalize);
+                case "copy" -> copyable = true;
                 case "" -> {
                     return broken(new InfoTextMistake("empty_format"));
                 }
@@ -135,7 +142,18 @@ final class InfoTextFormat {
         }
         boolean typed = typedDecimals != null;
         int decimals = typed ? typedDecimals : defaultDecimals;
-        return new InfoTextFormat(decimals, typed, rounding, separators, isShort, percent, time, roman, textCase, null);
+        return new InfoTextFormat(
+            decimals,
+            typed,
+            rounding,
+            separators,
+            isShort,
+            percent,
+            time,
+            roman,
+            textCase,
+            copyable,
+            null);
     }
 
     /** Null unless a whole number from 0 to the most decimals. */
@@ -155,6 +173,11 @@ final class InfoTextFormat {
     /** Null when written right. */
     InfoTextMistake getMistake() {
         return mistake;
+    }
+
+    /** Whether its value can be copied by clicking it in chat. */
+    boolean isCopyable() {
+        return copyable;
     }
 
     /** Null while there is no value, or the number can not be written, like after dividing by zero. */

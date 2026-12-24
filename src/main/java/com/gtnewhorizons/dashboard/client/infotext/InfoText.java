@@ -8,6 +8,7 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiChat;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -21,6 +22,7 @@ import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
+import com.gtnewhorizons.dashboard.client.ColorUtils;
 import com.gtnewhorizons.dashboard.client.HudLayout;
 import com.gtnewhorizons.dashboard.client.PreviewDrawing;
 import com.gtnewhorizons.dashboard.client.StatusEffects;
@@ -178,7 +180,9 @@ public final class InfoText {
         if (text == null || text.lines == null) {
             return;
         }
-        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        Minecraft minecraft = Minecraft.getMinecraft();
+        FontRenderer font = minecraft.fontRenderer;
+        boolean inChat = minecraft.currentScreen instanceof GuiChat;
         int y = bounds.y;
         for (String typed : text.lines) {
             InfoTextLine.Shown shown = getRead(typed).getShown(markMistakes);
@@ -195,7 +199,19 @@ public final class InfoText {
                 shown.getIcon(i)
                     .draw(x + shown.getIconX(i, font), y);
             }
+            if (inChat) {
+                drawCopyLines(shown, font, x, y);
+            }
             y += LINE_HEIGHT;
+        }
+    }
+
+    /** Under each value with |copy. */
+    private static void drawCopyLines(InfoTextLine.Shown shown, FontRenderer font, int x, int y) {
+        for (int[] edges : shown.getCopyEdges(font)) {
+            // Without the gap after the last letter
+            Gui.drawRect(x + edges[0], y + 8, x + edges[1] - 1, y + 9, ColorUtils.copyLine.getColor());
+            GL11.glColor4f(1, 1, 1, 1);
         }
     }
 

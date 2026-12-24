@@ -219,20 +219,29 @@ final class InfoTextLine {
         InfoTextFormat shownAs = format;
         InfoTag tag = InfoTags.find(part);
         if (tag != null) {
-            return (out, tick, markMistakes) -> appendValue(out, shownAs.apply(tag.getValue(tick)));
+            return (out, tick, markMistakes) -> appendValue(out, tag.getValue(tick), shownAs);
         }
         InfoTextExpression expression = InfoTextExpression.read(part);
         if (expression.isBroken()) {
             return brokenPiece(mistakes, expression.getMistake());
         }
-        return (out, tick, markMistakes) -> appendValue(out, shownAs.apply(expression.evaluate(tick)));
+        return (out, tick, markMistakes) -> appendValue(out, expression.evaluate(tick), shownAs);
     }
 
     /** A reset inside the value goes back to the line's own color. */
-    private static void appendValue(Shown out, String text) {
+    private static void appendValue(Shown out, Object value, InfoTextFormat format) {
+        String text = format.apply(value);
+        if (text == null) {
+            out.text.append(BROKEN);
+            return;
+        }
+        int start = out.text.length();
         out.text.append(
-            text != null ? RESET.matcher(text)
-                .replaceAll("$0" + out.formatting) : BROKEN);
+            RESET.matcher(text)
+                .replaceAll("$0" + out.formatting));
+        if (format.isCopyable() && hasVisibleText(text)) {
+            out.copyPlaces.add(new int[] { start, out.text.length() });
+        }
     }
 
     /**
@@ -441,10 +450,12 @@ final class InfoTextLine {
         private final StringBuilder text = new StringBuilder();
         private final List<InfoTextIcon> icons = new ArrayList<>(0);
         private final List<Integer> iconPlaces = new ArrayList<>(0);
+        private final List<int[]> copyPlaces = new ArrayList<>(0);
         private final StringBuilder formatting = new StringBuilder();
         private String finished;
         private int width = -1;
         private int[] iconXs;
+        private List<int[]> copyEdges;
 
         /** Like Minecraft, a color also ends the styles before it. */
         private void addFormatting(InfoTextColors.Code added) {
@@ -513,6 +524,19 @@ final class InfoTextLine {
                 }
             }
             return iconXs[index];
+        }
+
+        /** The left and right end of each value with |copy, from the line's left edge. */
+        List<int[]> getCopyEdges(FontRenderer font) {
+            if (copyEdges == null) {
+                copyEdges = new ArrayList<>(copyPlaces.size());
+                for (int[] place : copyPlaces) {
+                    copyEdges.add(
+                        new int[] { font.getStringWidth(getText().substring(0, place[0])),
+                            font.getStringWidth(getText().substring(0, place[1])) });
+                }
+            }
+            return copyEdges;
         }
     }
 

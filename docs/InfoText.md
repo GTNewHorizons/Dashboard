@@ -189,6 +189,9 @@ These change the letters of a text, like a name:
 Formats only change what is shown. Checks still use the tag's own text, so write `{if gamemode == "Creative"}` with the
 capital.
 
+`copy` marks a value you want to copy, like `{held_id|copy}`. Nothing changes while you play. Open chat and it gets an
+underline: **click** it to copy it, without its colors. It works together with other formats, like `{x|round|copy}`.
+
 ## Icons
 
 `{icon:...}` draws a small item, effect or picture icon in the line:

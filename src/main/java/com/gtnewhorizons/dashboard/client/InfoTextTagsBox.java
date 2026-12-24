@@ -82,6 +82,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
         for (String format : TEXT_FORMATS) {
             formats.add(new TagEntry("|" + format, "dashboard.info_text.format." + format, "text"));
         }
+        formats.add(new TagEntry("|copy", "dashboard.info_text.format.copy", "copy"));
         groups.put("formats", formats);
         String query = getQuery();
         int left = bounds.x + PADDING;

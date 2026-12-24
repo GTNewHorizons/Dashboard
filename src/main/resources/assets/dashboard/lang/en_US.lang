@@ -481,6 +481,7 @@ dashboard.info_text.format.roman=As a Roman number: 2 shows II
 dashboard.info_text.format.lowercase=In small letters: Creative shows creative
 dashboard.info_text.format.uppercase=In capital letters: Creative shows CREATIVE
 dashboard.info_text.format.capitalize=Starts with a capital letter: rain shows Rain
+dashboard.info_text.format.copy=Underlined while chat is open.\nClick it there to copy it
 
 ### Tags API
 #### Blood Magic
