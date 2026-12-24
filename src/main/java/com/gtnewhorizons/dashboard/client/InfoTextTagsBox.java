@@ -28,6 +28,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     private static final int ENTRY_GAP = 3;
     private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent", "time",
         "roman" };
+    private static final String[] TEXT_FORMATS = { "lowercase", "uppercase", "capitalize" };
     private static final String[] ICONS = { "held", "helmet", "chestplate", "leggings", "boots", "hotbar_1", "clock",
         "effects", "effect_1", "effect:speed", "ping", "texture:textures/items/apple.png" };
     private static final String[][] ANGELICA_COLORS = { { "#FF8800", "hex", "x", "angelica_color" },
@@ -46,8 +47,7 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     /**
      * Each group under its heading, its entries filling each row and wrapping to the next one when out of room.
      * Minecraft's tags come first, even when a mod registered its own before them, then the mods' tags, then the
-     * colors,
-     * icons and number formats.
+     * colors, icons and formats.
      */
     @Override
     void buildRows() {
@@ -77,7 +77,10 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
         groups.put("icons", icons);
         List<TagEntry> formats = new ArrayList<>();
         for (String format : FORMATS) {
-            formats.add(new TagEntry("|" + format, "dashboard.info_text.format." + format.split("=")[0]));
+            formats.add(new TagEntry("|" + format, "dashboard.info_text.format." + format.split("=")[0], "number"));
+        }
+        for (String format : TEXT_FORMATS) {
+            formats.add(new TagEntry("|" + format, "dashboard.info_text.format." + format, "text"));
         }
         groups.put("formats", formats);
         String query = getQuery();

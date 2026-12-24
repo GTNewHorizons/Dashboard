@@ -69,11 +69,16 @@ final class IgiConverter {
 
         tag("memory_max * 1048576", "memmax");
         tag("memory_used * 1048576", "memused");
+        tag("memory_allocated * 1048576", "memtotal");
+        tag("(memory_allocated - memory_used) * 1048576", "memfree");
+        tag("resource_pack", "resourcepack");
         tag("fps", "fps");
         tag("entities_rendered", "entitiesrendered");
         tag("entities", "entitiestotal");
         tag("loaded_chunks", "loadedchunks");
-        tag("server_address", "server");
+        tag("server_address", "server", "servername");
+        tag("server_ip", "serverip");
+        tag("server_port", "serverport");
         tag("ping", "ping");
         tag("icon:ping", "pingicon");
 
@@ -85,12 +90,27 @@ final class IgiConverter {
         tag("sun_light", "lightsunfeet");
 
         tag("gamemode", "gamemode");
+        tag("gamemode_id", "gamemodeid");
         tag("health", "health", "healthpoints");
         tag("max_health", "maxhealth", "maxhealthpoints");
         tag("armor", "armor", "armorpoints");
         tag("food", "foodlevel", "foodpoints");
+        tag("20", "maxfoodlevel", "maxfoodpoints");
         tag("saturation", "saturation", "foodsaturation");
+        tag("exhaustion", "exhaustion", "foodexhaustion");
+        tag("air_ticks", "airticks");
+        tag("300", "maxairticks");
         tag("xp_level", "playerlevel");
+        tag("xp_this_level", "xpthislevel");
+        tag("xp_until_next", "xpuntilnext");
+        tag("xp_cap", "xpcap");
+        tag("score", "score");
+        tag("alive", "alive");
+        tag("burning", "burning");
+        tag("wet", "wet");
+        tag("eating", "eating");
+        tag("invisible", "invisible");
+        tag("invulnerable", "invulnerable");
         tag("username", "username");
         tag("in_water", "inwater", "underwater");
         tag("riding", "riding");
@@ -119,16 +139,29 @@ final class IgiConverter {
         tag("fine_facing_name", "finedirection");
         tag("facing_short", "abrroughdirection");
         tag("fine_facing_short", "abrfinedirection");
+        tag("compass", "directionhud");
 
         tag("mount_health", "horsehealth");
         tag("mount_max_health", "horsemaxhealth");
+        tag("riding_horse", "ridinghorse");
+        tag("mount_speed", "horsespeed");
+        tag("mount_jump", "horsejumpstrength", "horsejumpstr");
 
         tag("day", "day");
         tag("time_24", "mctime24", "mctime");
         tag("time_12", "mctime12");
         tag("real_time", "rltime24", "rltime");
+        tag("real_time_12", "rltime12");
+        tag("hour", "mctimeh");
+        tag("minute", "mctimem");
+        tag("world_age|time", "worldtimetotal");
 
         tag("difficulty", "difficulty");
+        tag("difficulty_id", "difficultyid");
+        tag("hardcore", "hardcore");
+        tag("server_name", "worldname");
+        // Minecraft never fills in the size, so it always showed 0 there too
+        tag("0", "worldsize", "worldsizemb");
         tag("dimension", "dimension");
         tag("dimension_id", "dimensionid");
         tag("biome", "biome");
@@ -141,20 +174,26 @@ final class IgiConverter {
         tag("next_rain", "nextrain");
         // Swamps always count for it, like their witch huts
         tag("slime_chunk or biome_id == 6", "slimes");
+        tag("seed", "seed");
         tag("biome_temperature * 100", "temperature");
         tag("temperature * 100", "localtemperature");
         tag("rainfall * 100", "humidity");
 
-        tag("held_name", "equippedname");
-        tag("held_count", "equippedquantity");
-        tag("held_durability", "equippeddamageleft");
-        tag("held_max_durability", "equippedmaxdamage");
-        tag("icon:held", "equippedicon", "equippedlargeicon");
+        tag("look_name", "mouseovername");
+        tag("look_id", "mouseoveruniquename");
+        tag("look_number_id", "mouseoverid");
+        tag("look_meta", "mouseovermetadata");
+        // Its weak power is what reaches the block, its strong power what the block gives off
+        tag("look_power", "mouseoverpowerweak");
+        tag("look_strong_power", "mouseoverpowerinput");
+        tag("look_power_out", "mouseoverpowerstrong");
+
+        item("held", "equipped");
+        tag("held_total", "equippedquantity");
         for (String armor : new String[] { "helmet", "chestplate", "leggings", "boots" }) {
-            tag(armor + "_name", armor + "name");
-            tag(armor + "_durability", armor + "damageleft");
-            tag(armor + "_max_durability", armor + "maxdamage");
-            tag("icon:" + armor, armor + "icon", armor + "largeicon");
+            item(armor, armor);
+            // It counts the worn piece too, so 1 unless the slot is empty
+            tag("min(1, " + armor + "_number_id)", armor + "quantity");
         }
 
         tag("bloodmagic:lp|separators", "bmlp", "bmcurrentlp");
@@ -179,6 +218,17 @@ final class IgiConverter {
         for (String name : names) {
             TAGS.put(name, ours);
         }
+    }
+
+    private static void item(String ours, String name) {
+        tag(ours + "_name", name + "name");
+        tag(ours + "_id", name + "uniquename");
+        tag(ours + "_number_id", name + "itemid");
+        tag(ours + "_meta", name + "itemmeta");
+        tag(ours + "_durability", name + "damageleft");
+        tag(ours + "_max_durability", name + "maxdamage");
+        tag(ours + "_max_durability - " + ours + "_durability", name + "damage");
+        tag("icon:" + ours, name + "icon", name + "largeicon");
     }
 
     /** One of its lines as an Info Text line. */
@@ -441,6 +491,10 @@ final class IgiConverter {
         // Wider than ours and leaves a gap, so files write text right after it.
         if (ours.equals("icon:ping")) {
             return "{icon:ping} ";
+        }
+        // Always two digits there, like 06
+        if (ours.equals("hour") || ours.equals("minute")) {
+            return "{if " + ours + " < 10}0{end_if}{" + ours + "}";
         }
         return "{" + ours + "}";
     }
