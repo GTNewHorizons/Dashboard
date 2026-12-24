@@ -397,6 +397,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 |-----------------------|------------------------------------------------------------|
 | `held_name`           | The name of the item in your hand, empty when none         |
 | `held_id`             | Its id, to use in `{icon:...}`                             |
+| `held_number_id`      | Its number id, 0 when none. It can differ between worlds   |
+| `held_meta`           | Its variant number (meta), or how much a tool is used      |
 | `held_count`          | How many items are in your hand, 0 when none               |
 | `held_total`          | How many of the held item you have in your whole inventory |
 | `held_durability`     | Uses left on the tool in your hand, 0 when none            |
@@ -404,13 +406,16 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 ### Armor
 
-| Tag                                                 | Value                                       |
-|-----------------------------------------------------|---------------------------------------------|
-| `helmet_name` `chestplate_name` `leggings_name` `boots_name` | The name of each piece, empty when none |
-| `helmet_durability` `helmet_max_durability`         | Uses left, and uses when new, 0 when none   |
-| `chestplate_durability` `chestplate_max_durability` | The same for the chestplate                 |
-| `leggings_durability` `leggings_max_durability`     | The same for the leggings                   |
-| `boots_durability` `boots_max_durability`           | The same for the boots                      |
+Each piece has the same tags, starting with `helmet`, `chestplate`, `leggings` or `boots`:
+
+| Tag                     | Value                                                     |
+|-------------------------|-----------------------------------------------------------|
+| `helmet_name`           | Its name, empty when none                                 |
+| `helmet_id`             | Its id, to use in `{icon:...}`                            |
+| `helmet_number_id`      | Its number id, 0 when none. It can differ between worlds  |
+| `helmet_meta`           | Its variant number (meta), or how much the armor is used  |
+| `helmet_durability`     | Uses left, 0 when none                                    |
+| `helmet_max_durability` | Uses it has when new, 0 when none                         |
 
 ### Inventory
 

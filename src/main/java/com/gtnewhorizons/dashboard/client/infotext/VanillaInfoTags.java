@@ -285,35 +285,16 @@ public final class VanillaInfoTags {
         player("mount_speed", "movement", 5, VanillaInfoTags::getHorseSpeed);
         player("mount_jump", "movement", 5, VanillaInfoTags::getHorseJump);
 
-        player("held_name", "held", 2, player -> {
-            ItemStack held = player.getHeldItem();
-            return held != null ? held.getDisplayName() : "";
-        });
-        player("held_id", "held", 2, player -> getItemId(player.getHeldItem()));
+        item("held", "held", 2, EntityPlayer::getHeldItem);
         player("held_count", "held", 2, player -> {
             ItemStack held = player.getHeldItem();
             return held != null ? held.stackSize : 0;
         });
         player("held_total", "held", 5, VanillaInfoTags::getHeldTotal);
-        player("held_durability", "held", 2, player -> getDurability(player.getHeldItem()));
-        player("held_max_durability", "held", 2, player -> getMaxDurability(player.getHeldItem()));
 
         for (int i = ARMOR_SLOTS.length - 1; i >= 0; i--) {
             int slot = i;
-            player(ARMOR_SLOTS[slot] + "_name", "armor", 5, player -> {
-                ItemStack worn = player.inventory.armorInventory[slot];
-                return worn != null ? worn.getDisplayName() : "";
-            });
-            player(
-                ARMOR_SLOTS[slot] + "_durability",
-                "armor",
-                5,
-                player -> getDurability(player.inventory.armorInventory[slot]));
-            player(
-                ARMOR_SLOTS[slot] + "_max_durability",
-                "armor",
-                5,
-                player -> getMaxDurability(player.inventory.armorInventory[slot]));
+            item(ARMOR_SLOTS[slot], "armor", 5, player -> player.inventory.armorInventory[slot]);
         }
 
         player("free_slots", "inventory", 5, VanillaInfoTags::getFreeSlots);
@@ -369,6 +350,26 @@ public final class VanillaInfoTags {
     /** Only known in a world, so null outside one. Without a group it works, but is left out of the Tags box. */
     static void player(String name, String group, int refreshTicks, Function<EntityClientPlayerMP, Object> value) {
         InfoTagRegistry.registerPlayer("minecraft:" + name, group, refreshTicks, value);
+    }
+
+    /** The tags every item has, starting with its name, like held_id. */
+    private static void item(String name, String group, int refreshTicks,
+        Function<EntityClientPlayerMP, ItemStack> item) {
+        player(name + "_name", group, refreshTicks, player -> {
+            ItemStack stack = item.apply(player);
+            return stack != null ? stack.getDisplayName() : "";
+        });
+        player(name + "_id", group, refreshTicks, player -> getItemId(item.apply(player)));
+        player(name + "_number_id", group, refreshTicks, player -> {
+            ItemStack stack = item.apply(player);
+            return stack != null ? Item.getIdFromItem(stack.getItem()) : 0;
+        });
+        player(name + "_meta", group, refreshTicks, player -> {
+            ItemStack stack = item.apply(player);
+            return stack != null ? stack.getItemDamage() : 0;
+        });
+        player(name + "_durability", group, refreshTicks, player -> getDurability(item.apply(player)));
+        player(name + "_max_durability", group, refreshTicks, player -> getMaxDurability(item.apply(player)));
     }
 
     private static String getTimeOfDay(long worldTime, boolean twelveHours) {

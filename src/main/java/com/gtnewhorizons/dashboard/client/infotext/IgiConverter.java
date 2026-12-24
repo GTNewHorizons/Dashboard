@@ -187,18 +187,12 @@ final class IgiConverter {
         tag("look_strong_power", "mouseoverpowerinput");
         tag("look_power_out", "mouseoverpowerstrong");
 
-        tag("held_name", "equippedname");
+        item("held", "equipped");
         tag("held_total", "equippedquantity");
-        tag("held_durability", "equippeddamageleft");
-        tag("held_max_durability", "equippedmaxdamage");
-        tag("held_max_durability - held_durability", "equippeddamage");
-        tag("icon:held", "equippedicon", "equippedlargeicon");
         for (String armor : new String[] { "helmet", "chestplate", "leggings", "boots" }) {
-            tag(armor + "_name", armor + "name");
-            tag(armor + "_durability", armor + "damageleft");
-            tag(armor + "_max_durability", armor + "maxdamage");
-            tag(armor + "_max_durability - " + armor + "_durability", armor + "damage");
-            tag("icon:" + armor, armor + "icon", armor + "largeicon");
+            item(armor, armor);
+            // It counts the worn piece too, so 1 unless the slot is empty
+            tag("min(1, " + armor + "_number_id)", armor + "quantity");
         }
 
         tag("bloodmagic:lp|separators", "bmlp", "bmcurrentlp");
@@ -223,6 +217,17 @@ final class IgiConverter {
         for (String name : names) {
             TAGS.put(name, ours);
         }
+    }
+
+    private static void item(String ours, String name) {
+        tag(ours + "_name", name + "name");
+        tag(ours + "_id", name + "uniquename");
+        tag(ours + "_number_id", name + "itemid");
+        tag(ours + "_meta", name + "itemmeta");
+        tag(ours + "_durability", name + "damageleft");
+        tag(ours + "_max_durability", name + "maxdamage");
+        tag(ours + "_max_durability - " + ours + "_durability", name + "damage");
+        tag("icon:" + ours, name + "icon", name + "largeicon");
     }
 
     /** One of its lines as an Info Text line. */
