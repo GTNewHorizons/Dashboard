@@ -240,6 +240,9 @@ sheet layouts and every setting.
 Mods can make their own HUD movable, resizable and hideable in the editor, without depending on Dashboard. The
 [API guide](docs/API.md) explains how.
 
+## Preview
+https://www.youtube.com/watch?v=rp25bB1iAa8
+
 ## Credits
 
 #### Bar themes:
