@@ -17,6 +17,8 @@ import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.GuiPlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.ResourcePackRepository;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
@@ -28,6 +30,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.EnumSkyBlock;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings.GameType;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -159,6 +162,17 @@ public final class VanillaInfoTags {
         player("look_distance", "look", 2, VanillaInfoTags::getLookDistance);
         player("look_light", "look", 5, player -> getLookLight(player, EnumSkyBlock.Block));
         player("look_sky_light", "look", 5, player -> getLookLight(player, EnumSkyBlock.Sky));
+        player("look_name", "look", 2, VanillaInfoTags::getLookName);
+        player("look_id", "look", 2, VanillaInfoTags::getLookId);
+        player("look_number_id", "look", 2, player -> {
+            Entity entity = getLookedEntity();
+            return entity != null ? entity.getEntityId()
+                : getAtLook(player, (world, x, y, z) -> Block.getIdFromBlock(world.getBlock(x, y, z)));
+        });
+        player("look_meta", "look", 2, player -> getAtLook(player, World::getBlockMetadata));
+        player("look_power", "look", 2, player -> getAtLook(player, World::getStrongestIndirectPower));
+        player("look_strong_power", "look", 2, player -> getAtLook(player, World::getBlockPowerInput));
+        player("look_power_out", "look", 2, player -> getAtLook(player, VanillaInfoTags::getStrongPowerOut));
 
         player("day", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY);
         player("day_time", "time", 1, player -> player.worldObj.getWorldTime() % TICKS_PER_DAY);
@@ -434,6 +448,55 @@ public final class VanillaInfoTags {
         return look != null && look.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK ? look : null;
     }
 
+    /** The mob, player or other entity you look at, null while looking at a block or air. */
+    private static Entity getLookedEntity() {
+        MovingObjectPosition look = Minecraft.getMinecraft().objectMouseOver;
+        return look != null ? look.entityHit : null;
+    }
+
+    private static String getLookName(EntityClientPlayerMP player) {
+        Entity entity = getLookedEntity();
+        if (entity != null) {
+            return entity.getCommandSenderName();
+        }
+        ItemStack item = getLookedBlock(player);
+        if (item != null) {
+            return item.getDisplayName();
+        }
+        MovingObjectPosition look = getLook();
+        return look != null ? player.worldObj.getBlock(look.blockX, look.blockY, look.blockZ)
+            .getLocalizedName() : "";
+    }
+
+    /** The name it is registered with, like minecraft:stone or Zombie. Players have none. */
+    private static String getLookId(EntityClientPlayerMP player) {
+        Entity entity = getLookedEntity();
+        MovingObjectPosition look = getLook();
+        String id = null;
+        if (entity != null) {
+            id = EntityList.getEntityString(entity);
+        } else if (look != null) {
+            id = GameData.getBlockRegistry()
+                .getNameForObject(player.worldObj.getBlock(look.blockX, look.blockY, look.blockZ));
+        }
+        return id != null ? id : "";
+    }
+
+    /** 0 while not looking at a block. */
+    private static int getAtLook(EntityClientPlayerMP player, BlockNumber number) {
+        MovingObjectPosition look = getLook();
+        return look != null ? number.get(player.worldObj, look.blockX, look.blockY, look.blockZ) : 0;
+    }
+
+    /** What the block itself powers strongly, on its strongest side. */
+    private static int getStrongPowerOut(World world, int x, int y, int z) {
+        int power = 0;
+        for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+            power = Math.max(power, world.isBlockProvidingPowerTo(x, y, z, side.ordinal()));
+        }
+        return power;
+    }
+
     /**
      * The block you look at as the item middle click would give, so mod blocks get their real name. Null while not
      * looking at a block, or when that block has no item.
@@ -693,5 +756,10 @@ public final class VanillaInfoTags {
     /** Seconds since you joined this world or server, kept through deaths and dimension changes. */
     private static long getPlayTime() {
         return (System.currentTimeMillis() - joinedAt) / 1000;
+    }
+
+    private interface BlockNumber {
+
+        int get(World world, int x, int y, int z);
     }
 }

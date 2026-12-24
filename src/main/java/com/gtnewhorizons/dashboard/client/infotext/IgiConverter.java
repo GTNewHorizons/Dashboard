@@ -175,6 +175,15 @@ final class IgiConverter {
         tag("temperature * 100", "localtemperature");
         tag("rainfall * 100", "humidity");
 
+        tag("look_name", "mouseovername");
+        tag("look_id", "mouseoveruniquename");
+        tag("look_number_id", "mouseoverid");
+        tag("look_meta", "mouseovermetadata");
+        // Its weak power is what reaches the block, its strong power what the block gives off
+        tag("look_power", "mouseoverpowerweak");
+        tag("look_strong_power", "mouseoverpowerinput");
+        tag("look_power_out", "mouseoverpowerstrong");
+
         tag("held_name", "equippedname");
         tag("held_total", "equippedquantity");
         tag("held_durability", "equippeddamageleft");

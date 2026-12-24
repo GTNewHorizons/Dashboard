@@ -51,6 +51,7 @@ class IgiConverterTest {
             "<var>bmmaxlpNum</var> => {bloodmagic:max_lp}", "<var>gtnewore</var> => {gregtech:new_ore_gen}",
             "<var>tcwarpperm</var> => {thaumcraft:warp_permanent}",
             "<div><var>equippeddamage</var><num>2</num></div> => {(held_max_durability - held_durability) / 2}",
+            "<var>mouseoverpowerstrong</var> => {look_power_out}",
             "<var>mctimeh</var> => {if hour < 10}0{end_if}{hour}",
             "<str>{potionduration0}</str> => {effect_1_time|time}",
             "<var>potioneffect0</var> => {effect_1_name}{if effect_1_level > 1} {effect_1_level|roman}{end_if}",
