@@ -10,7 +10,7 @@ and hide it in the editor like any other.
 - [Colors and styles](#colors-and-styles)
 - [Maths and checks](#maths-and-checks)
 - [Ifs](#ifs)
-- [Number formats](#number-formats)
+- [Formats](#formats)
 - [Icons](#icons)
 - [Importing from InGame Info XML](#importing-from-ingame-info-xml)
 - [On servers](#on-servers)
@@ -156,7 +156,7 @@ Show a part of a line only when a check is true:
 - Ifs can be inside other ifs.
 - A line that is left empty by its ifs is hidden, so the lines below move up.
 
-## Number formats
+## Formats
 
 Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 
@@ -177,6 +177,17 @@ Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 
 Without a format, numbers show up to 2 digits after the dot, leaving out zeros at the end. With `short` or
 `separators`, zeros at the end are left out too.
+
+These change the letters of a text, like a name:
+
+| Format       | Does                                     | Example                   |
+|--------------|------------------------------------------|---------------------------|
+| `lowercase`  | In small letters                         | Creative shows creative   |
+| `uppercase`  | In capital letters                       | Creative shows CREATIVE   |
+| `capitalize` | Starts with a capital letter             | rain shows Rain           |
+
+Formats only change what is shown. Checks still use the tag's own text, so write `{if gamemode == "Creative"}` with the
+capital.
 
 ## Icons
 

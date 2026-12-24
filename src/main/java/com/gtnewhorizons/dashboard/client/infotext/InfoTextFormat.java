@@ -2,6 +2,10 @@ package com.gtnewhorizons.dashboard.client.infotext;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Locale;
+import java.util.function.Function;
+
+import org.apache.commons.lang3.StringUtils;
 
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.RomanNumerals;
@@ -12,7 +16,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * How a part's number is written, from the formats after its |, like {x|decimals=1} or {x|short|percent}.
+ * How a part's value is written, from the formats after its |, like {x|decimals=1} or {x|short|percent}.
  */
 @SideOnly(Side.CLIENT)
 final class InfoTextFormat {
@@ -26,6 +30,7 @@ final class InfoTextFormat {
         false,
         false,
         false,
+        Function.identity(),
         null);
     static final int MAX_DECIMALS = 10;
     private static final int SECONDS_PER_MINUTE = 60;
@@ -37,18 +42,20 @@ final class InfoTextFormat {
     private final boolean percent;
     private final boolean time;
     private final boolean roman;
+    private final Function<String, String> textCase;
     private final FormatOptions separatorOptions;
     private final CompactOptions shortOptions;
     private final InfoTextMistake mistake;
 
     private InfoTextFormat(int decimals, boolean keepZeros, RoundingMode rounding, boolean separators, boolean isShort,
-        boolean percent, boolean time, boolean roman, InfoTextMistake mistake) {
+        boolean percent, boolean time, boolean roman, Function<String, String> textCase, InfoTextMistake mistake) {
         this.decimals = decimals;
         this.keepZeros = keepZeros;
         this.rounding = rounding;
         this.percent = percent;
         this.time = time;
         this.roman = roman;
+        this.textCase = textCase;
         this.mistake = mistake;
         separatorOptions = separators ? new FormatOptions().setDecimalPlaces(decimals)
             .setRoundingMode(rounding) : null;
@@ -57,7 +64,17 @@ final class InfoTextFormat {
     }
 
     private static InfoTextFormat broken(InfoTextMistake mistake) {
-        return new InfoTextFormat(0, false, RoundingMode.HALF_UP, false, false, false, false, false, mistake);
+        return new InfoTextFormat(
+            0,
+            false,
+            RoundingMode.HALF_UP,
+            false,
+            false,
+            false,
+            false,
+            false,
+            Function.identity(),
+            mistake);
     }
 
     /** The | in the part, leaving out any inside "text". -1 when it has no formats. */
@@ -84,6 +101,7 @@ final class InfoTextFormat {
         boolean percent = false;
         boolean time = false;
         boolean roman = false;
+        Function<String, String> textCase = Function.identity();
         for (String typed : formats.split("\\|", -1)) {
             String name = typed.replace(" ", "");
             if (name.startsWith("decimals=")) {
@@ -104,6 +122,9 @@ final class InfoTextFormat {
                 case "percent" -> percent = true;
                 case "time" -> time = true;
                 case "roman" -> roman = true;
+                case "lowercase" -> textCase = textCase.andThen(text -> text.toLowerCase(Locale.ROOT));
+                case "uppercase" -> textCase = textCase.andThen(text -> text.toUpperCase(Locale.ROOT));
+                case "capitalize" -> textCase = textCase.andThen(StringUtils::capitalize);
                 case "" -> {
                     return broken(new InfoTextMistake("empty_format"));
                 }
@@ -114,7 +135,7 @@ final class InfoTextFormat {
         }
         boolean typed = typedDecimals != null;
         int decimals = typed ? typedDecimals : defaultDecimals;
-        return new InfoTextFormat(decimals, typed, rounding, separators, isShort, percent, time, roman, null);
+        return new InfoTextFormat(decimals, typed, rounding, separators, isShort, percent, time, roman, textCase, null);
     }
 
     /** Null unless a whole number from 0 to the most decimals. */
@@ -138,6 +159,11 @@ final class InfoTextFormat {
 
     /** Null while there is no value, or the number can not be written, like after dividing by zero. */
     String apply(Object value) {
+        String text = write(value);
+        return text != null ? textCase.apply(text) : null;
+    }
+
+    private String write(Object value) {
         if (!(value instanceof Number)) {
             return value != null ? value.toString() : null;
         }

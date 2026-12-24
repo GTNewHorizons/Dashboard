@@ -222,7 +222,7 @@ dashboard.info_text.group.potions=Potions
 dashboard.info_text.group.nearby_players=Nearby players
 dashboard.info_text.group.colors=Colors
 dashboard.info_text.group.icons=Icons
-dashboard.info_text.group.formats=Number formats
+dashboard.info_text.group.formats=Formats
 
 ### Tags
 dashboard.info_text.panel.tags.tooltip=Live values for your lines
@@ -453,6 +453,9 @@ dashboard.info_text.format.separators=Splits big numbers: 12345 shows 12,345
 dashboard.info_text.format.percent=As a percent: 0.25 shows 25%
 dashboard.info_text.format.time=Seconds as a time: 90 shows 1:30, 3725 shows 1:02:05
 dashboard.info_text.format.roman=As a Roman number: 2 shows II
+dashboard.info_text.format.lowercase=In small letters: Creative shows creative
+dashboard.info_text.format.uppercase=In capital letters: Creative shows CREATIVE
+dashboard.info_text.format.capitalize=Starts with a capital letter: rain shows Rain
 
 ### Tags API
 #### Blood Magic

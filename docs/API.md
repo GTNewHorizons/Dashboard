@@ -350,7 +350,7 @@ their own spots there.
 
 Players write their own HUD text with **Info Text**, using tags for live values like `{health}` or `{biome}`, see the
 [Info Text guide](InfoText.md). A mod can add its own tags, like `{mymod:mana}`. They work like Dashboard's: listed in
-the Tags box with a tooltip, and usable in maths, ifs and number formats.
+the Tags box with a tooltip, and usable in maths, ifs and formats.
 
 Set up the dependency and minimum version like for elements (steps [1](#1-dependency) and
 [2](#2-minimum-dashboard-version)), with at least 1.0.34. Register from the same helper class, behind the same loaded
