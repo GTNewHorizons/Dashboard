@@ -69,11 +69,16 @@ final class IgiConverter {
 
         tag("memory_max * 1048576", "memmax");
         tag("memory_used * 1048576", "memused");
+        tag("memory_allocated * 1048576", "memtotal");
+        tag("(memory_allocated - memory_used) * 1048576", "memfree");
+        tag("resource_pack", "resourcepack");
         tag("fps", "fps");
         tag("entities_rendered", "entitiesrendered");
         tag("entities", "entitiestotal");
         tag("loaded_chunks", "loadedchunks");
         tag("server_address", "server", "servername");
+        tag("server_ip", "serverip");
+        tag("server_port", "serverport");
         tag("ping", "ping");
         tag("icon:ping", "pingicon");
 
@@ -85,6 +90,7 @@ final class IgiConverter {
         tag("sun_light", "lightsunfeet");
 
         tag("gamemode", "gamemode");
+        tag("gamemode_id", "gamemodeid");
         tag("health", "health", "healthpoints");
         tag("max_health", "maxhealth", "maxhealthpoints");
         tag("armor", "armor", "armorpoints");
@@ -141,8 +147,17 @@ final class IgiConverter {
         tag("time_24", "mctime24", "mctime");
         tag("time_12", "mctime12");
         tag("real_time", "rltime24", "rltime");
+        tag("real_time_12", "rltime12");
+        tag("hour", "mctimeh");
+        tag("minute", "mctimem");
+        tag("world_age|time", "worldtimetotal");
 
         tag("difficulty", "difficulty");
+        tag("difficulty_id", "difficultyid");
+        tag("hardcore", "hardcore");
+        tag("server_name", "worldname");
+        // Minecraft never fills in the size, so it always showed 0 there too
+        tag("0", "worldsize", "worldsizemb");
         tag("dimension", "dimension");
         tag("dimension_id", "dimensionid");
         tag("biome", "biome");
@@ -458,6 +473,10 @@ final class IgiConverter {
         // Wider than ours and leaves a gap, so files write text right after it.
         if (ours.equals("icon:ping")) {
             return "{icon:ping} ";
+        }
+        // Always two digits there, like 06
+        if (ours.equals("hour") || ours.equals("minute")) {
+            return "{if " + ours + " < 10}0{end_if}{" + ours + "}";
         }
         return "{" + ours + "}";
     }

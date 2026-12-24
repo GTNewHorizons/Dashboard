@@ -271,6 +271,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `dimension`         | The dimension you are in                                                 |
 | `dimension_id`      | The dimension's id (0 is the Overworld)                                  |
 | `difficulty`        | peaceful, easy, normal or hard                                           |
+| `difficulty_id`     | The difficulty as a number: 0 (peaceful) to 3 (hard)                     |
+| `hardcore`          | `true` in a hardcore world                                               |
 | `light`             | Block light at your feet, 0 to 15 (torches, not the sun)                 |
 | `sky_light`         | Sky light at your feet, 0 to 15 (15 under open sky, even at night)       |
 | `sun_light`         | Sky light at your feet right now, 0 to 15 (lower at night and in rain)   |
@@ -315,8 +317,11 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `day_time`          | The time of day in ticks, 0 to 23999 (0 is sunrise)                                                       |
 | `time_24`           | The time of day, like 18:30                                                                               |
 | `time_12`           | The time of day, like 06:30 PM                                                                            |
+| `hour` `minute`     | The time of day in parts, 0 to 23 and 0 to 59                                                             |
+| `world_age`         | Seconds this world has been running in total. The `time` format shows it as 1:02:05                       |
 | `is_day` `is_night` | `true` during the day or night, like Minecraft decides it (beds work at night, rain makes it dark sooner) |
 | `real_time`         | Your computer's clock, like 18:30                                                                         |
+| `real_time_12`      | Your computer's clock, like 06:30 PM                                                                      |
 | `real_date`         | Your computer's date, like 2026-12-31                                                                     |
 | `real_day_of_week`  | Your computer's day of the week, like Monday                                                              |
 | `play_time`         | Seconds since you joined this world or server. The `time` format shows it as 1:02:05                      |
@@ -341,6 +346,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `xp_cap`              | Experience this level takes from start to end              |
 | `score`               | Your score, the one shown when you die                     |
 | `gamemode`            | survival, creative or adventure                            |
+| `gamemode_id`         | 0 (survival), 1 (creative) or 2 (adventure)                |
 | `username`            | Your player name                                           |
 | `alive`               | `true` unless you are on the death screen                  |
 | `burning`             | `true` while you are on fire                               |
@@ -395,6 +401,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `fps`                      | Frames per second                                              |
 | `chunk_updates`            | Chunks drawn again in the last second, from the F3 screen      |
 | `memory_used` `memory_max` | Memory the game uses right now, and the most it may use, in MB |
+| `memory_allocated`         | Memory the game has set aside so far, in MB                    |
+| `resource_pack`            | The name of your top resource pack                             |
 | `entities`                 | Entities loaded around you: mobs, items, players...            |
 | `entities_rendered`        | Entities drawn on screen right now                             |
 | `loaded_chunks`            | Chunks your game has loaded                                    |
@@ -405,6 +413,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 |------------------|----------------------------------------------------------------------------|
 | `server_name`    | The server's name from your server list. In singleplayer, the world's name |
 | `server_address` | The server's address, empty in singleplayer                                |
+| `server_ip`      | The IP address you are connected to, empty in singleplayer                 |
+| `server_port`    | The port you are connected to, like 25565. Empty in singleplayer           |
 | `ping`           | Your ping to the server in ms, from the Tab list                           |
 | `players`        | How many players are online                                                |
 | `view_distance`  | The server's view distance, in chunks                                      |

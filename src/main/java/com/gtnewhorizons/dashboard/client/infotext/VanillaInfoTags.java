@@ -1,9 +1,12 @@
 package com.gtnewhorizons.dashboard.client.infotext;
 
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.function.Function;
@@ -13,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.GuiPlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.resources.ResourcePackRepository;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
@@ -24,6 +28,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.EnumSkyBlock;
+import net.minecraft.world.WorldSettings.GameType;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -46,6 +51,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class VanillaInfoTags {
 
     private static final int TICKS_PER_DAY = 24000;
+    private static final int TICKS_PER_HOUR = 1000;
     private static final int DAYS_PER_YEAR = 365;
     private static final int TICKS_PER_SECOND = 20;
     /** Minecraft's own numbers for slime chunks: 1 in 10 chunks, picked by this seed. */
@@ -60,6 +66,7 @@ public final class VanillaInfoTags {
     private static final String[] FINE_DIRECTIONS = { "south", "south_west", "west", "north_west", "north",
         "north_east", "east", "south_east" };
     private static final DateTimeFormatter REAL_TIME = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter REAL_TIME_12 = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH);
     private static final DateTimeFormatter REAL_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final long BYTES_PER_MB = 1024 * 1024;
 
@@ -107,6 +114,13 @@ public final class VanillaInfoTags {
             20,
             player -> player.worldObj.difficultySetting.name()
                 .toLowerCase(Locale.ROOT));
+        player("difficulty_id", "world", 20, player -> player.worldObj.difficultySetting.getDifficultyId());
+        player(
+            "hardcore",
+            "world",
+            20,
+            player -> player.worldObj.getWorldInfo()
+                .isHardcoreModeEnabled());
         player("light", "world", 5, player -> getLight(player, EnumSkyBlock.Block, false));
         player("sky_light", "world", 5, player -> getLight(player, EnumSkyBlock.Sky, false));
         player("sun_light", "world", 5, player -> getSunLight(player, false));
@@ -150,12 +164,21 @@ public final class VanillaInfoTags {
         player("year", "time", 20, player -> player.worldObj.getWorldTime() / TICKS_PER_DAY / DAYS_PER_YEAR + 1);
         player("time_24", "time", 10, player -> getTimeOfDay(player.worldObj.getWorldTime(), false));
         player("time_12", "time", 10, player -> getTimeOfDay(player.worldObj.getWorldTime(), true));
+        player("hour", "time", 10, player -> getHour(player.worldObj.getWorldTime()));
+        player("minute", "time", 10, player -> getMinute(player.worldObj.getWorldTime()));
+        player("world_age", "time", 20, player -> player.worldObj.getTotalWorldTime() / TICKS_PER_SECOND);
         InfoTagRegistry.register(
             "minecraft:real_time",
             "time",
             20,
             () -> LocalTime.now()
                 .format(REAL_TIME));
+        InfoTagRegistry.register(
+            "minecraft:real_time_12",
+            "time",
+            20,
+            () -> LocalTime.now()
+                .format(REAL_TIME_12));
         InfoTagRegistry.register(
             "minecraft:real_date",
             "time",
@@ -208,7 +231,8 @@ public final class VanillaInfoTags {
         player("eating", "player", 2, VanillaInfoTags::isEating);
         player("invisible", "player", 2, EntityPlayer::isInvisible);
         player("invulnerable", "player", 5, player -> player.capabilities.disableDamage);
-        player("gamemode", "player", 20, VanillaInfoTags::getGameMode);
+        player("gamemode", "player", 20, player -> getGameMode(player).getName());
+        player("gamemode_id", "player", 20, player -> getGameMode(player).getID());
         InfoTagRegistry.register(
             "minecraft:username",
             "player",
@@ -283,6 +307,13 @@ public final class VanillaInfoTags {
             200,
             () -> Runtime.getRuntime()
                 .maxMemory() / BYTES_PER_MB);
+        InfoTagRegistry.register(
+            "minecraft:memory_allocated",
+            "debug",
+            20,
+            () -> Runtime.getRuntime()
+                .totalMemory() / BYTES_PER_MB);
+        InfoTagRegistry.register("minecraft:resource_pack", "debug", 100, VanillaInfoTags::getResourcePack);
         player("entities", "debug", 20, player -> player.worldObj.loadedEntityList.size());
         InfoTagRegistry.register("minecraft:entities_rendered", "debug", 20, VanillaInfoTags::getRenderedEntities);
         player(
@@ -297,6 +328,15 @@ public final class VanillaInfoTags {
             ServerData server = getServer();
             return server != null ? server.serverIP : "";
         });
+        player("server_ip", "server", 100, player -> {
+            InetSocketAddress server = getConnectedAddress(player);
+            return server != null && server.getAddress() != null ? server.getAddress()
+                .getHostAddress() : "";
+        });
+        player("server_port", "server", 100, player -> {
+            InetSocketAddress server = getConnectedAddress(player);
+            return server != null ? server.getPort() : "";
+        });
         player("ping", "server", 20, VanillaInfoTags::getPing);
         player("players", "server", 20, player -> player.sendQueue.playerInfoList.size());
         player("view_distance", "server", 100, player -> ClientUtil.getServerViewDistance());
@@ -308,14 +348,22 @@ public final class VanillaInfoTags {
     }
 
     private static String getTimeOfDay(long worldTime, boolean twelveHours) {
-        int ticks = (int) (worldTime % TICKS_PER_DAY);
-        int hours = (ticks / 1000 + 6) % 24;
-        int minutes = ticks % 1000 * 60 / 1000;
+        int hours = getHour(worldTime);
+        int minutes = getMinute(worldTime);
         if (!twelveHours) {
             return String.format("%02d:%02d", hours, minutes);
         }
         int shownHours = hours % 12 == 0 ? 12 : hours % 12;
         return String.format("%02d:%02d %s", shownHours, minutes, hours < 12 ? "AM" : "PM");
+    }
+
+    /** 0 to 23. Minecraft's day starts at 6 in the morning. */
+    private static int getHour(long worldTime) {
+        return (int) (worldTime % TICKS_PER_DAY / TICKS_PER_HOUR + 6) % 24;
+    }
+
+    private static int getMinute(long worldTime) {
+        return (int) (worldTime % TICKS_PER_HOUR * 60 / TICKS_PER_HOUR);
     }
 
     private static BiomeGenBase getBiome(EntityClientPlayerMP player) {
@@ -550,11 +598,11 @@ public final class VanillaInfoTags {
     }
 
     /** Minecraft keeps the game mode private, but each mode sets what the player can do. */
-    private static String getGameMode(EntityClientPlayerMP player) {
+    private static GameType getGameMode(EntityClientPlayerMP player) {
         if (Minecraft.getMinecraft().playerController.isInCreativeMode()) {
-            return "creative";
+            return GameType.CREATIVE;
         }
-        return player.capabilities.allowEdit ? "survival" : "adventure";
+        return player.capabilities.allowEdit ? GameType.SURVIVAL : GameType.ADVENTURE;
     }
 
     /** From the Tab list, null while you are not on it yet. */
@@ -606,6 +654,23 @@ public final class VanillaInfoTags {
     private static ServerData getServer() {
         Minecraft minecraft = Minecraft.getMinecraft();
         return minecraft.getIntegratedServer() == null ? minecraft.func_147104_D() : null;
+    }
+
+    /** Where the connection really goes, null in singleplayer. */
+    private static InetSocketAddress getConnectedAddress(EntityClientPlayerMP player) {
+        SocketAddress address = player.sendQueue.getNetworkManager()
+            .getSocketAddress();
+        return address instanceof InetSocketAddress ? (InetSocketAddress) address : null;
+    }
+
+    /** The top one, which wins over the others. Minecraft lists them from the bottom up. */
+    private static String getResourcePack() {
+        ResourcePackRepository packs = Minecraft.getMinecraft()
+            .getResourcePackRepository();
+        List<ResourcePackRepository.Entry> active = packs.getRepositoryEntries();
+        return active.isEmpty() ? packs.rprDefaultResourcePack.getPackName()
+            : active.get(active.size() - 1)
+                .getResourcePackName();
     }
 
     /** The name from your server list, or the world's name in singleplayer. */
