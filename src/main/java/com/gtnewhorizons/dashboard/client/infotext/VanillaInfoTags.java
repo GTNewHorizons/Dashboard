@@ -32,12 +32,15 @@ import net.minecraft.world.WorldSettings.GameType;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.apache.commons.lang3.text.WordUtils;
+
 import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizon.gtnhlib.util.ClientUtil;
 import com.gtnewhorizon.gtnhlib.util.DirectionUtil;
 import com.gtnewhorizons.dashboard.api.InfoTagRegistry;
 import com.gtnewhorizons.dashboard.compat.AppleCoreCompat;
 import com.gtnewhorizons.dashboard.compat.Mods;
+import com.gtnewhorizons.dashboard.mixins.early.PlayerControllerMPAccessor;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
@@ -231,8 +234,8 @@ public final class VanillaInfoTags {
         player("eating", "player", 2, VanillaInfoTags::isEating);
         player("invisible", "player", 2, EntityPlayer::isInvisible);
         player("invulnerable", "player", 5, player -> player.capabilities.disableDamage);
-        player("gamemode", "player", 20, player -> getGameMode(player).getName());
-        player("gamemode_id", "player", 20, player -> getGameMode(player).getID());
+        player("gamemode", "player", 20, player -> WordUtils.capitalize(getGameMode().getName()));
+        player("gamemode_id", "player", 20, player -> getGameMode().getID());
         InfoTagRegistry.register(
             "minecraft:username",
             "player",
@@ -597,12 +600,9 @@ public final class VanillaInfoTags {
         return action == EnumAction.eat || action == EnumAction.drink;
     }
 
-    /** Minecraft keeps the game mode private, but each mode sets what the player can do. */
-    private static GameType getGameMode(EntityClientPlayerMP player) {
-        if (Minecraft.getMinecraft().playerController.isInCreativeMode()) {
-            return GameType.CREATIVE;
-        }
-        return player.capabilities.allowEdit ? GameType.SURVIVAL : GameType.ADVENTURE;
+    /** Includes additional game modes from other mods. */
+    private static GameType getGameMode() {
+        return ((PlayerControllerMPAccessor) Minecraft.getMinecraft().playerController).dashboard$getGameMode();
     }
 
     /** From the Tab list, null while you are not on it yet. */

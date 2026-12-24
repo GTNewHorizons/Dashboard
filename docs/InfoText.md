@@ -345,8 +345,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `xp_until_next`       | Experience you still need for the next level               |
 | `xp_cap`              | Experience this level takes from start to end              |
 | `score`               | Your score, the one shown when you die                     |
-| `gamemode`            | survival, creative or adventure                            |
-| `gamemode_id`         | 0 (survival), 1 (creative) or 2 (adventure)                |
+| `gamemode`            | Survival, Creative, Adventure or Spectator *               |
+| `gamemode_id`         | 0 (Survival), 1 (Creative), 2 (Adventure), 3 (Spectator) * |
 | `username`            | Your player name                                           |
 | `alive`               | `true` unless you are on the death screen                  |
 | `burning`             | `true` while you are on fire                               |
@@ -354,6 +354,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `eating`              | `true` while you eat or drink                              |
 | `invisible`           | `true` while you are invisible                             |
 | `invulnerable`        | `true` while nothing can hurt you, like in creative        |
+
+\* Spectator needs Et Futurum Requiem, which adds that mode.
 
 ### Movement
 
