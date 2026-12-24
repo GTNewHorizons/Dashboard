@@ -26,6 +26,9 @@ public enum Mixins implements IMixins {
         .setPhase(Phase.EARLY)),
     INFO_TEXT_FIELD(new MixinBuilder("Color the lines in the Info Text editor").addClientMixins("GuiTextFieldAccessor")
         .setPhase(Phase.EARLY)),
+    INFO_TEXT_GAMEMODE(
+        new MixinBuilder("Read the game mode for Info Text").addClientMixins("PlayerControllerMPAccessor")
+            .setPhase(Phase.EARLY)),
     SCOREBOARD(new MixinBuilder("Hide the scoreboard numbers").addClientMixins("MixinGuiIngame_Scoreboard")
         .setPhase(Phase.EARLY)),
     BOSS_HEALTH(new MixinBuilder("Remember the boss for its health number").addClientMixins("MixinBossStatus")
@@ -60,7 +63,8 @@ public enum Mixins implements IMixins {
         .addClientMixins(
             "thaumcraft.MixinClientTickEventsFML_Hud",
             "thaumcraft.MixinREHNotifyHandler_Hud",
-            "thaumcraft.ClientTickEventsFMLInvoker")
+            "thaumcraft.ClientTickEventsFMLInvoker",
+            "thaumcraft.WarpEventsInvoker")
         .addRequiredMod(Mods.THAUMCRAFT)
         .setPhase(Phase.LATE)),
     WITCHERY_HUD(new MixinBuilder("Make the Witchery HUD movable")

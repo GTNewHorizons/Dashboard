@@ -26,7 +26,11 @@ public final class AppleCoreCompat {
 
     /** From AppleCore, since it can change how much exhaustion costs a food point. */
     public static float getExhaustionFill(EntityPlayer player) {
-        return AppleCoreAPI.accessor.getExhaustion(player) / AppleCoreAPI.accessor.getMaxExhaustion(player);
+        return getExhaustion(player) / AppleCoreAPI.accessor.getMaxExhaustion(player);
+    }
+
+    public static float getExhaustion(EntityPlayer player) {
+        return AppleCoreAPI.accessor.getExhaustion(player);
     }
 
     public static boolean showsHeldFood() {

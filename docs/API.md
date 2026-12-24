@@ -3,7 +3,7 @@
 How a mod makes its own HUD movable, resizable and hideable in Dashboard's HUD editor, and adds its own
 [Info Text tags](#info-text-tags), without depending on Dashboard.
 
-Up to date with **Dashboard 1.0.34**. The [version table](#2-minimum-dashboard-version) shows which release added
+Up to date with **Dashboard 1.0.37**. The [version table](#2-minimum-dashboard-version) shows which release added
 what.
 
 The whole API is six classes in
@@ -86,7 +86,10 @@ Compiling against that same minimum makes it impossible to use newer API by acci
 | 1.0.30 | `setDisplayName`: a name worked out each time it is shown, for elements the player names |
 | 1.0.31 | `setAttachedByDefault` and `setLockedByDefault`. Botania's element names removed |
 | 1.0.32 to 1.0.33 | No API changes |
-| 1.0.34 | [Info Text tags](#info-text-tags): `InfoTagRegistry` |
+| 1.0.34 | [Info Text tags](#info-text-tags): `InfoTagRegistry`. Tag lang keys for Blood Magic |
+| 1.0.35 | No API changes |
+| 1.0.36 | Tag lang keys for GregTech and Thaumcraft |
+| 1.0.37 | No API changes |
 
 ### 3. One helper class
 
@@ -347,7 +350,7 @@ their own spots there.
 
 Players write their own HUD text with **Info Text**, using tags for live values like `{health}` or `{biome}`, see the
 [Info Text guide](InfoText.md). A mod can add its own tags, like `{mymod:mana}`. They work like Dashboard's: listed in
-the Tags box with a tooltip, and usable in maths, ifs and number formats.
+the Tags box with a tooltip, and usable in maths, ifs and formats.
 
 Set up the dependency and minimum version like for elements (steps [1](#1-dependency) and
 [2](#2-minimum-dashboard-version)), with at least 1.0.34. Register from the same helper class, behind the same loaded

@@ -181,7 +181,7 @@ public final class IgiImport {
 
     /** Its config keeps the scale in tenths, from 1 to 20. */
     private static float readScale(Configuration config) {
-        int tenths = config != null ? config.get(Configuration.CATEGORY_GENERAL, "scale", DEFAULT_SCALE)
+        int tenths = config != null ? config.get(Configuration.CATEGORY_GENERAL, "scale(new)", DEFAULT_SCALE)
             .getInt(DEFAULT_SCALE) : DEFAULT_SCALE;
         return MathHelper.clamp_int(tenths, 1, 20) / 10F;
     }

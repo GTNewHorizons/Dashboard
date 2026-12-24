@@ -10,7 +10,7 @@ and hide it in the editor like any other.
 - [Colors and styles](#colors-and-styles)
 - [Maths and checks](#maths-and-checks)
 - [Ifs](#ifs)
-- [Number formats](#number-formats)
+- [Formats](#formats)
 - [Icons](#icons)
 - [Importing from InGame Info XML](#importing-from-ingame-info-xml)
 - [On servers](#on-servers)
@@ -156,7 +156,7 @@ Show a part of a line only when a check is true:
 - Ifs can be inside other ifs.
 - A line that is left empty by its ifs is hidden, so the lines below move up.
 
-## Number formats
+## Formats
 
 Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 
@@ -177,6 +177,17 @@ Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 
 Without a format, numbers show up to 2 digits after the dot, leaving out zeros at the end. With `short` or
 `separators`, zeros at the end are left out too.
+
+These change the letters of a text, like a name:
+
+| Format       | Does                                     | Example                   |
+|--------------|------------------------------------------|---------------------------|
+| `lowercase`  | In small letters                         | Creative shows creative   |
+| `uppercase`  | In capital letters                       | Creative shows CREATIVE   |
+| `capitalize` | Starts with a capital letter             | rain shows Rain           |
+
+Formats only change what is shown. Checks still use the tag's own text, so write `{if gamemode == "Creative"}` with the
+capital.
 
 ## Icons
 
@@ -216,8 +227,8 @@ need to be installed, only its files.
 - **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
   item icons and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
   bigger). Lines that could never show are left out.
-- **Mod tags**: Blood Magic's LP tags become [its tags](#mod-tags). Other mods' tags (Thaumcraft warp, `{gtnewore}`)
-  stay as they are, and show as mistakes until those mods add theirs.
+- **Mod tags**: Blood Magic's LP tags, GregTech's `{gtnewore}` and Thaumcraft's warp tags become
+  [their tags](#mod-tags).
 - **What does not**: other parts it cannot convert, like icons cut
   out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
 
@@ -256,6 +267,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `fine_facing`                      | The same in 8 directions, like north_west                       |
 | `facing_name` `fine_facing_name`   | The same to read, like North or North-West                      |
 | `facing_short` `fine_facing_short` | The same in short, like N or NW                                 |
+| `compass`                          | A small compass, like NW   N   NE, with the way you look in red |
 | `yaw`                              | The way you look, -180 to 180 (0 is south, 90 is west)          |
 | `pitch`                            | How far up or down you look, -90 (up) to 90 (down)              |
 | `speed`                            | How fast you move, in blocks per second                         |
@@ -271,6 +283,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `dimension`         | The dimension you are in                                                 |
 | `dimension_id`      | The dimension's id (0 is the Overworld)                                  |
 | `difficulty`        | peaceful, easy, normal or hard                                           |
+| `difficulty_id`     | The difficulty as a number: 0 (peaceful) to 3 (hard)                     |
+| `hardcore`          | `true` in a hardcore world                                               |
 | `light`             | Block light at your feet, 0 to 15 (torches, not the sun)                 |
 | `sky_light`         | Sky light at your feet, 0 to 15 (15 under open sky, even at night)       |
 | `sun_light`         | Sky light at your feet right now, 0 to 15 (lower at night and in rain)   |
@@ -298,13 +312,22 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 ### Looked at
 
-| Tag              | Value                                              |
-|------------------|----------------------------------------------------|
-| `look_block`     | The name of the block you look at, empty when none |
-| `look_block_id`  | Its id, to use in `{icon:...}`                     |
-| `look_distance`  | How far away the spot you look at is, in blocks    |
-| `look_light`     | Block light on the side of the block you look at   |
-| `look_sky_light` | Sun light on the side of the block you look at     |
+| Tag                 | Value                                                                          |
+|---------------------|--------------------------------------------------------------------------------|
+| `look_block`        | The name of the block you look at, empty when none                             |
+| `look_block_id`     | Its id, to use in `{icon:...}`                                                 |
+| `look_distance`     | How far away the spot you look at is, in blocks                                |
+| `look_light`        | Block light on the side of the block you look at                               |
+| `look_sky_light`    | Sun light on the side of the block you look at                                 |
+| `look_name`         | The name of the block or mob you look at, empty when none                      |
+| `look_id`           | Its internal name, like `minecraft:stone` or `Zombie`                          |
+| `look_number_id`    | Its number id, 0 when none. Can differ between worlds, a mob's is only its own |
+| `look_meta`         | The block's variant number (meta). For redstone dust, how strong its signal is |
+| `look_power`        | Redstone power reaching the block, 0 to 15. What turns on lamps and machines * |
+| `look_strong_power` | Only the strong power, which goes through solid blocks, like from a repeater * |
+| `look_power_out`    | Strong power the block itself gives off, like 15 for a lever that is on *      |
+
+\* Power from comparators is not counted, since the server keeps it to itself.
 
 ### Time
 
@@ -315,8 +338,11 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `day_time`          | The time of day in ticks, 0 to 23999 (0 is sunrise)                                                       |
 | `time_24`           | The time of day, like 18:30                                                                               |
 | `time_12`           | The time of day, like 06:30 PM                                                                            |
+| `hour` `minute`     | The time of day in parts, 0 to 23 and 0 to 59                                                             |
+| `world_age`         | Seconds this world has been running in total. The `time` format shows it as 1:02:05                       |
 | `is_day` `is_night` | `true` during the day or night, like Minecraft decides it (beds work at night, rain makes it dark sooner) |
 | `real_time`         | Your computer's clock, like 18:30                                                                         |
+| `real_time_12`      | Your computer's clock, like 06:30 PM                                                                      |
 | `real_date`         | Your computer's date, like 2026-12-31                                                                     |
 | `real_day_of_week`  | Your computer's day of the week, like Monday                                                              |
 | `play_time`         | Seconds since you joined this world or server. The `time` format shows it as 1:02:05                      |
@@ -329,13 +355,28 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `absorption`          | Your extra golden hearts, 2 per heart                      |
 | `food`                | Your food, 0 to 20                                         |
 | `saturation`          | Your hidden saturation, used up before food                |
+| `exhaustion`          | Hidden, uses up saturation as it fills. Needs AppleCore    |
 | `air`                 | Your air bubbles, 10 when full                             |
+| `air_ticks`           | Your air counted exactly, 300 when full                    |
 | `armor`               | Your armor points, 0 to 20                                 |
 | `xp_level`            | Your experience level                                      |
 | `xp_total`            | All the experience you collected, spent levels still count |
 | `xp_progress`         | How far you are to the next level, 0 to 1                  |
-| `gamemode`            | survival, creative or adventure                            |
+| `xp_this_level`       | Experience you have since your last level                  |
+| `xp_until_next`       | Experience you still need for the next level               |
+| `xp_cap`              | Experience this level takes from start to end              |
+| `score`               | Your score, the one shown when you die                     |
+| `gamemode`            | Survival, Creative, Adventure or Spectator *               |
+| `gamemode_id`         | 0 (Survival), 1 (Creative), 2 (Adventure), 3 (Spectator) * |
 | `username`            | Your player name                                           |
+| `alive`               | `true` unless you are on the death screen                  |
+| `burning`             | `true` while you are on fire                               |
+| `wet`                 | `true` while you are in water or out in the rain           |
+| `eating`              | `true` while you eat or drink                              |
+| `invisible`           | `true` while you are invisible                             |
+| `invulnerable`        | `true` while nothing can hurt you, like in creative        |
+
+\* Spectator needs Et Futurum Requiem, which adds that mode.
 
 ### Movement
 
@@ -347,6 +388,9 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `riding`                          | `true` while you ride something, like a horse or a minecart |
 | `mount_name`                      | The name of what you ride, empty when on foot               |
 | `mount_health` `mount_max_health` | Its health, 2 per heart. 0 on foot or in a minecart or boat |
+| `riding_horse`                    | `true` while you ride a horse, donkey or mule               |
+| `mount_speed`                     | How fast your horse can run, in blocks per second, or 0     |
+| `mount_jump`                      | How high your horse can jump, in blocks, or 0               |
 
 ### Held item
 
@@ -354,6 +398,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 |-----------------------|------------------------------------------------------------|
 | `held_name`           | The name of the item in your hand, empty when none         |
 | `held_id`             | Its id, to use in `{icon:...}`                             |
+| `held_number_id`      | Its number id, 0 when none. It can differ between worlds   |
+| `held_meta`           | Its variant number (meta), or how much a tool is used      |
 | `held_count`          | How many items are in your hand, 0 when none               |
 | `held_total`          | How many of the held item you have in your whole inventory |
 | `held_durability`     | Uses left on the tool in your hand, 0 when none            |
@@ -361,13 +407,16 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 ### Armor
 
-| Tag                                                 | Value                                       |
-|-----------------------------------------------------|---------------------------------------------|
-| `helmet_name` `chestplate_name` `leggings_name` `boots_name` | The name of each piece, empty when none |
-| `helmet_durability` `helmet_max_durability`         | Uses left, and uses when new, 0 when none   |
-| `chestplate_durability` `chestplate_max_durability` | The same for the chestplate                 |
-| `leggings_durability` `leggings_max_durability`     | The same for the leggings                   |
-| `boots_durability` `boots_max_durability`           | The same for the boots                      |
+Each piece has the same tags, starting with `helmet`, `chestplate`, `leggings` or `boots`:
+
+| Tag                     | Value                                                     |
+|-------------------------|-----------------------------------------------------------|
+| `helmet_name`           | Its name, empty when none                                 |
+| `helmet_id`             | Its id, to use in `{icon:...}`                            |
+| `helmet_number_id`      | Its number id, 0 when none. It can differ between worlds  |
+| `helmet_meta`           | Its variant number (meta), or how much the armor is used  |
+| `helmet_durability`     | Uses left, 0 when none                                    |
+| `helmet_max_durability` | Uses it has when new, 0 when none                         |
 
 ### Inventory
 
@@ -383,6 +432,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `fps`                      | Frames per second                                              |
 | `chunk_updates`            | Chunks drawn again in the last second, from the F3 screen      |
 | `memory_used` `memory_max` | Memory the game uses right now, and the most it may use, in MB |
+| `memory_allocated`         | Memory the game has set aside so far, in MB                    |
+| `resource_pack`            | The name of your top resource pack                             |
 | `entities`                 | Entities loaded around you: mobs, items, players...            |
 | `entities_rendered`        | Entities drawn on screen right now                             |
 | `loaded_chunks`            | Chunks your game has loaded                                    |
@@ -393,6 +444,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 |------------------|----------------------------------------------------------------------------|
 | `server_name`    | The server's name from your server list. In singleplayer, the world's name |
 | `server_address` | The server's address, empty in singleplayer                                |
+| `server_ip`      | The IP address you are connected to, empty in singleplayer                 |
+| `server_port`    | The port you are connected to, like 25565. Empty in singleplayer           |
 | `ping`           | Your ping to the server in ms, from the Tab list                           |
 | `players`        | How many players are online                                                |
 | `view_distance`  | The server's view distance, in chunks                                      |
@@ -461,6 +514,25 @@ can leave out while no other tag has the same name. They need a version of the m
 | `bloodmagic:max_lp` | The most LP your Soul Network can hold, from your best Blood Orb |
 
 Use `{bloodmagic:lp|separators}` for 12,345 instead of 12345.
+
+### GregTech
+
+| Tag                    | Value                                                                               |
+|------------------------|-------------------------------------------------------------------------------------|
+| `gregtech:ore_chunk`   | `true` in a chunk where GregTech places an ore vein. `{?}` until known              |
+| `gregtech:new_ore_gen` | `true` for evenly spaced ore veins, `false` for the older layout. `{?}` until known |
+
+Use `{if gregtech:ore_chunk}Ore vein here{end_if}` to see when you stand in an ore vein chunk.
+
+### Thaumcraft
+
+| Tag                         | Value                                                         |
+|-----------------------------|---------------------------------------------------------------|
+| `thaumcraft:warp_total`     | All your warp: permanent, sticky and temporary                |
+| `thaumcraft:warp_permanent` | Your permanent warp, which never goes away                    |
+| `thaumcraft:warp_sticky`    | Your sticky warp, which Sanitizing Soap can remove            |
+| `thaumcraft:warp_temporary` | Your temporary warp, which goes away over time                |
+| `thaumcraft:warp_equipped`  | Warp from the item in your hand, your armor and your Baubles  |
 
 ## Example lines
 
