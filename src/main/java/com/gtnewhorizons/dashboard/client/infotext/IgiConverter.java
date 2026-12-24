@@ -139,6 +139,7 @@ final class IgiConverter {
         tag("fine_facing_name", "finedirection");
         tag("facing_short", "abrroughdirection");
         tag("fine_facing_short", "abrfinedirection");
+        tag("compass", "directionhud");
 
         tag("mount_health", "horsehealth");
         tag("mount_max_health", "horsemaxhealth");

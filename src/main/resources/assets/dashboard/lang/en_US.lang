@@ -268,6 +268,7 @@ dashboard.info_text.tag.minecraft.facing_name=The way you look to read, like Nor
 dashboard.info_text.tag.minecraft.fine_facing_name=The way you look in 8 directions to read, like North West
 dashboard.info_text.tag.minecraft.facing_short=The way you look in short, like N
 dashboard.info_text.tag.minecraft.fine_facing_short=The way you look in 8 directions in short, like NW
+dashboard.info_text.tag.minecraft.compass=A small compass, like NW   N   NE, with the way you look in red.\nHalfway between two directions, it shows just those
 dashboard.info_text.tag.minecraft.speed=How fast you move, in blocks per second
 dashboard.info_text.tag.minecraft.horizontal_speed=How fast you move sideways, leaving out falling and jumping, in blocks per second
 dashboard.info_text.tag.minecraft.speed_x=How fast you move along X, in blocks per second

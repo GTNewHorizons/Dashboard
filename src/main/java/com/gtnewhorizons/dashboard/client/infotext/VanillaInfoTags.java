@@ -27,6 +27,7 @@ import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
@@ -104,6 +105,7 @@ public final class VanillaInfoTags {
         player("fine_facing_name", "position", 1, player -> translate("direction." + getFineFacing(player)));
         player("facing_short", "position", 1, player -> translate("direction.short." + getFacing(player)));
         player("fine_facing_short", "position", 1, player -> translate("direction.short." + getFineFacing(player)));
+        player("compass", "position", 1, VanillaInfoTags::getCompass);
         player("speed", "position", 2, VanillaInfoTags::getSpeed);
         player(
             "horizontal_speed",
@@ -595,7 +597,7 @@ public final class VanillaInfoTags {
         return blocksPerTick * TICKS_PER_SECOND;
     }
 
-    /** Facing direcion. GTNHLib counts 0 as north, a player's 0 is south. */
+    /** Facing direction. GTNHLib counts 0 as north, a player's 0 is south. */
     private static String getFacing(EntityClientPlayerMP player) {
         return DirectionUtil.yawToDirection(player.rotationYaw + 180)
             .name()
@@ -606,6 +608,23 @@ public final class VanillaInfoTags {
     private static String getFineFacing(EntityClientPlayerMP player) {
         return FINE_DIRECTIONS[MathHelper.floor_double(player.rotationYaw * FINE_DIRECTIONS.length / 360 + 0.5)
             & (FINE_DIRECTIONS.length - 1)];
+    }
+
+    private static String getCompass(EntityClientPlayerMP player) {
+        int halfDirections = FINE_DIRECTIONS.length * 2;
+        int step = MathHelper.floor_double(player.rotationYaw * halfDirections / 360 + 0.5) & (halfDirections - 1);
+        int direction = step / 2;
+        String left = getShortDirection(direction - 1);
+        String middle = getShortDirection(direction);
+        String right = getShortDirection(direction + 1);
+        if (step % 2 == 0) {
+            return left + "   " + EnumChatFormatting.RED + middle + EnumChatFormatting.RESET + "   " + right;
+        }
+        return String.format("   %2s   %2s   ", middle, right);
+    }
+
+    private static String getShortDirection(int index) {
+        return translate("direction.short." + FINE_DIRECTIONS[index & (FINE_DIRECTIONS.length - 1)]);
     }
 
     private static String translate(String key) {

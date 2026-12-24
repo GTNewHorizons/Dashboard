@@ -267,6 +267,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `fine_facing`                      | The same in 8 directions, like north_west                       |
 | `facing_name` `fine_facing_name`   | The same to read, like North or North-West                      |
 | `facing_short` `fine_facing_short` | The same in short, like N or NW                                 |
+| `compass`                          | A small compass, like NW   N   NE, with the way you look in red |
 | `yaw`                              | The way you look, -180 to 180 (0 is south, 90 is west)          |
 | `pitch`                            | How far up or down you look, -90 (up) to 90 (down)              |
 | `speed`                            | How fast you move, in blocks per second                         |

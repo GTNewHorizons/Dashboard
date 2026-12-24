@@ -225,8 +225,10 @@ final class InfoTextLine {
         return (out, tick, markMistakes) -> appendValue(out, shownAs.apply(expression.evaluate(tick)));
     }
 
+    /** A reset inside the value goes back to the line's own color. */
     private static void appendValue(Shown out, String text) {
-        out.text.append(text != null ? text : BROKEN);
+        String reset = EnumChatFormatting.RESET.toString();
+        out.text.append(text != null ? text.replace(reset, reset + out.formatting) : BROKEN);
     }
 
     /**
