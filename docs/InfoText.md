@@ -329,13 +329,25 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `absorption`          | Your extra golden hearts, 2 per heart                      |
 | `food`                | Your food, 0 to 20                                         |
 | `saturation`          | Your hidden saturation, used up before food                |
+| `exhaustion`          | Hidden, uses up saturation as it fills. Needs AppleCore    |
 | `air`                 | Your air bubbles, 10 when full                             |
+| `air_ticks`           | Your air counted exactly, 300 when full                    |
 | `armor`               | Your armor points, 0 to 20                                 |
 | `xp_level`            | Your experience level                                      |
 | `xp_total`            | All the experience you collected, spent levels still count |
 | `xp_progress`         | How far you are to the next level, 0 to 1                  |
+| `xp_this_level`       | Experience you have since your last level                  |
+| `xp_until_next`       | Experience you still need for the next level               |
+| `xp_cap`              | Experience this level takes from start to end              |
+| `score`               | Your score, the one shown when you die                     |
 | `gamemode`            | survival, creative or adventure                            |
 | `username`            | Your player name                                           |
+| `alive`               | `true` unless you are on the death screen                  |
+| `burning`             | `true` while you are on fire                               |
+| `wet`                 | `true` while you are in water or out in the rain           |
+| `eating`              | `true` while you eat or drink                              |
+| `invisible`           | `true` while you are invisible                             |
+| `invulnerable`        | `true` while nothing can hurt you, like in creative        |
 
 ### Movement
 

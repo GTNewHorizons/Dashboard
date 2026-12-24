@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiPlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -30,6 +31,8 @@ import com.gtnewhorizon.gtnhlib.eventbus.EventBusSubscriber;
 import com.gtnewhorizon.gtnhlib.util.ClientUtil;
 import com.gtnewhorizon.gtnhlib.util.DirectionUtil;
 import com.gtnewhorizons.dashboard.api.InfoTagRegistry;
+import com.gtnewhorizons.dashboard.compat.AppleCoreCompat;
+import com.gtnewhorizons.dashboard.compat.Mods;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
@@ -182,12 +185,29 @@ public final class VanillaInfoTags {
             2,
             player -> player.getFoodStats()
                 .getSaturationLevel());
+        // Minecraft keeps it on the server, only AppleCore sends it
+        player(
+            "exhaustion",
+            "player",
+            2,
+            player -> Mods.APPLECORE.isModLoaded() ? AppleCoreCompat.getExhaustion(player) : null);
         player("absorption", "player", 2, EntityLivingBase::getAbsorptionAmount);
         player("air", "player", 2, VanillaInfoTags::getAirBubbles);
+        player("air_ticks", "player", 2, EntityPlayer::getAir);
         player("armor", "player", 5, EntityPlayer::getTotalArmorValue);
         player("xp_level", "player", 5, player -> player.experienceLevel);
         player("xp_total", "player", 5, player -> player.experienceTotal);
         player("xp_progress", "player", 5, player -> player.experience);
+        player("xp_this_level", "player", 5, VanillaInfoTags::getXpThisLevel);
+        player("xp_until_next", "player", 5, player -> player.xpBarCap() - getXpThisLevel(player));
+        player("xp_cap", "player", 5, EntityPlayer::xpBarCap);
+        player("score", "player", 5, EntityPlayer::getScore);
+        player("alive", "player", 2, EntityLivingBase::isEntityAlive);
+        player("burning", "player", 2, EntityPlayer::isBurning);
+        player("wet", "player", 2, EntityPlayer::isWet);
+        player("eating", "player", 2, VanillaInfoTags::isEating);
+        player("invisible", "player", 2, EntityPlayer::isInvisible);
+        player("invulnerable", "player", 5, player -> player.capabilities.disableDamage);
         player("gamemode", "player", 20, VanillaInfoTags::getGameMode);
         InfoTagRegistry.register(
             "minecraft:username",
@@ -513,6 +533,20 @@ public final class VanillaInfoTags {
     /** Counted like Minecraft's own air bar: 10 when full. */
     private static int getAirBubbles(EntityClientPlayerMP player) {
         return Math.max(0, MathHelper.ceiling_double_int((player.getAir() - 2) * AIR_BUBBLES / (double) FULL_AIR));
+    }
+
+    private static int getXpThisLevel(EntityClientPlayerMP player) {
+        return Math.round(player.experience * player.xpBarCap());
+    }
+
+    /** Drinking counts too. Minecraft's own isEating is also true for drawing a bow or blocking with a sword. */
+    private static boolean isEating(EntityClientPlayerMP player) {
+        ItemStack used = player.getItemInUse();
+        if (used == null) {
+            return false;
+        }
+        EnumAction action = used.getItemUseAction();
+        return action == EnumAction.eat || action == EnumAction.drink;
     }
 
     /** Minecraft keeps the game mode private, but each mode sets what the player can do. */
