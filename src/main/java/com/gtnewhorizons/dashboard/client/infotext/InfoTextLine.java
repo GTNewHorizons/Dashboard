@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityClientPlayerMP;
@@ -30,6 +31,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class InfoTextLine {
 
     static final String BROKEN = "{?}";
+    /** Also as §R, which |uppercase makes of it. */
+    private static final Pattern RESET = Pattern.compile("§[rR]");
     private static final String EFFECT_PREFIX = "effect:";
     private static final String TEXTURE_PREFIX = "texture:";
     /** Every effect on you, side by side. */
@@ -227,8 +230,9 @@ final class InfoTextLine {
 
     /** A reset inside the value goes back to the line's own color. */
     private static void appendValue(Shown out, String text) {
-        String reset = EnumChatFormatting.RESET.toString();
-        out.text.append(text != null ? text.replace(reset, reset + out.formatting) : BROKEN);
+        out.text.append(
+            text != null ? RESET.matcher(text)
+                .replaceAll("$0" + out.formatting) : BROKEN);
     }
 
     /**

@@ -321,7 +321,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `look_sky_light`    | Sun light on the side of the block you look at                                 |
 | `look_name`         | The name of the block or mob you look at, empty when none                      |
 | `look_id`           | Its internal name, like `minecraft:stone` or `Zombie`                          |
-| `look_number_id`    | Its number id, 0 when none. Block numbers can differ between worlds            |
+| `look_number_id`    | Its number id, 0 when none. Can differ between worlds, a mob's is only its own |
 | `look_meta`         | The block's variant number (meta). For redstone dust, how strong its signal is |
 | `look_power`        | Redstone power reaching the block, 0 to 15. What turns on lamps and machines * |
 | `look_strong_power` | Only the strong power, which goes through solid blocks, like from a repeater * |

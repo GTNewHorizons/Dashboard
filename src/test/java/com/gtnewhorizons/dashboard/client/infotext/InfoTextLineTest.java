@@ -61,12 +61,12 @@ class InfoTextLineTest {
             "{20|decimals=2} => 20.00", "{19.5} => 19.5", "{0.25|percent} => 25%", "{90|time} => 1:30",
             "{3725|time} => 1:02:05", "{if 1 > 2}a{else_if 2 > 1}b{else}c{end_if} => b",
             "{if 1 > 2}a{else}c{end_if} => c", "{if 1 < 2}x{if 2 < 1}y{else}z{end_if}{end_if} => xz", "\\{x\\} => {x}",
-            "{red}A{bold}B{blue}C => §cA§lB§9C", "{gold}{styled} => §6§cA§r§6B", "{hp} => 7", "{test:hp * 2} => 14",
-            "{name == \"Steve\"} => true", "{\"a}b\" == \"a}b\"} => true", "{broken} => {?}",
-            "{test:same} + {other:same} => 1 + 2", "{#FF0000}A => §4A", "{rainbow}A => A", "{max(2, hp, 5)} => 7",
-            "{min(3, 1 + 1) * 2} => 4", "{max(1, \"a\")} => {?}", "{round(3.456, 2)} => 3.46", "{round(2.5)} => 3",
-            "{2|roman} => II", "{name|lowercase} => steve", "{name|uppercase} => STEVE",
-            "{name|lowercase|capitalize} => Steve" })
+            "{red}A{bold}B{blue}C => §cA§lB§9C", "{gold}{styled} => §6§cA§r§6B",
+            "{gold}{styled|uppercase} => §6§CA§R§6B", "{hp} => 7", "{test:hp * 2} => 14", "{name == \"Steve\"} => true",
+            "{\"a}b\" == \"a}b\"} => true", "{broken} => {?}", "{test:same} + {other:same} => 1 + 2",
+            "{#FF0000}A => §4A", "{rainbow}A => A", "{max(2, hp, 5)} => 7", "{min(3, 1 + 1) * 2} => 4",
+            "{max(1, \"a\")} => {?}", "{round(3.456, 2)} => 3.46", "{round(2.5)} => 3", "{2|roman} => II",
+            "{name|lowercase} => steve", "{name|uppercase} => STEVE", "{name|lowercase|capitalize} => Steve" })
     void showsLine(String line, String expected) {
         assertEquals(expected, show(line));
     }
