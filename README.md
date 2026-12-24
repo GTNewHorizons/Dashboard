@@ -19,12 +19,6 @@ Dashboard is optional on servers: players with it can join servers without it, a
 the server too, it sends a few values only the server knows, like TPS or the next rain, for
 [Info Text](#info-text).
 
-### Recommended
-
-- [InGameInfoXML](https://github.com/GTNewHorizons/InGame-Info-XML): add your own text and info to the screen, like
-  coordinates, time, biome, light level or held item details, fully customizable. Together with Dashboard, you can
-  then move and resize each of its text areas, for a HUD that is completely your own.
-
 ## The HUD Editor
 
 To open the editor, first bind **Open Dashboard HUD Editor** in **Controls**, under **Dashboard** (it has no key by default), then press that key.
