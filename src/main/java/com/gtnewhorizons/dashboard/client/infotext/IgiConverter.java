@@ -73,7 +73,7 @@ final class IgiConverter {
         tag("entities_rendered", "entitiesrendered");
         tag("entities", "entitiestotal");
         tag("loaded_chunks", "loadedchunks");
-        tag("server_address", "server");
+        tag("server_address", "server", "servername");
         tag("ping", "ping");
         tag("icon:ping", "pingicon");
 
@@ -89,7 +89,9 @@ final class IgiConverter {
         tag("max_health", "maxhealth", "maxhealthpoints");
         tag("armor", "armor", "armorpoints");
         tag("food", "foodlevel", "foodpoints");
+        tag("20", "maxfoodlevel", "maxfoodpoints");
         tag("saturation", "saturation", "foodsaturation");
+        tag("300", "maxairticks");
         tag("xp_level", "playerlevel");
         tag("username", "username");
         tag("in_water", "inwater", "underwater");
@@ -141,19 +143,22 @@ final class IgiConverter {
         tag("next_rain", "nextrain");
         // Swamps always count for it, like their witch huts
         tag("slime_chunk or biome_id == 6", "slimes");
+        tag("seed", "seed");
         tag("biome_temperature * 100", "temperature");
         tag("temperature * 100", "localtemperature");
         tag("rainfall * 100", "humidity");
 
         tag("held_name", "equippedname");
-        tag("held_count", "equippedquantity");
+        tag("held_total", "equippedquantity");
         tag("held_durability", "equippeddamageleft");
         tag("held_max_durability", "equippedmaxdamage");
+        tag("held_max_durability - held_durability", "equippeddamage");
         tag("icon:held", "equippedicon", "equippedlargeicon");
         for (String armor : new String[] { "helmet", "chestplate", "leggings", "boots" }) {
             tag(armor + "_name", armor + "name");
             tag(armor + "_durability", armor + "damageleft");
             tag(armor + "_max_durability", armor + "maxdamage");
+            tag(armor + "_max_durability - " + armor + "_durability", armor + "damage");
             tag("icon:" + armor, armor + "icon", armor + "largeicon");
         }
 
