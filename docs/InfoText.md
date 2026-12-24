@@ -387,6 +387,9 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `riding`                          | `true` while you ride something, like a horse or a minecart |
 | `mount_name`                      | The name of what you ride, empty when on foot               |
 | `mount_health` `mount_max_health` | Its health, 2 per heart. 0 on foot or in a minecart or boat |
+| `riding_horse`                    | `true` while you ride a horse, donkey or mule               |
+| `mount_speed`                     | How fast your horse can run, in blocks per second, or 0     |
+| `mount_jump`                      | How high your horse can jump, in blocks, or 0               |
 
 ### Held item
 

@@ -142,6 +142,9 @@ final class IgiConverter {
 
         tag("mount_health", "horsehealth");
         tag("mount_max_health", "horsemaxhealth");
+        tag("riding_horse", "ridinghorse");
+        tag("mount_speed", "horsespeed");
+        tag("mount_jump", "horsejumpstrength", "horsejumpstr");
 
         tag("day", "day");
         tag("time_24", "mctime24", "mctime");

@@ -20,6 +20,8 @@ import net.minecraft.client.resources.ResourcePackRepository;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.passive.EntityHorse;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
@@ -67,6 +69,8 @@ public final class VanillaInfoTags {
     private static final int MAX_LIGHT = 15;
     private static final int FULL_AIR = 300;
     private static final int AIR_BUBBLES = 10;
+    /** What Minecraft's push and ground friction make of a speed of 1, in blocks per tick. */
+    private static final double BLOCKS_PER_SPEED = 0.98 / (1 - 0.546);
     private static final String[] ARMOR_SLOTS = { "boots", "leggings", "chestplate", "helmet" };
     /** From a player's yaw 0, which looks south, turning right. */
     private static final String[] FINE_DIRECTIONS = { "south", "south_west", "west", "north_west", "north",
@@ -277,6 +281,9 @@ public final class VanillaInfoTags {
             EntityLivingBase mount = getLivingMount(player);
             return mount != null ? mount.getMaxHealth() : 0;
         });
+        player("riding_horse", "movement", 2, player -> player.ridingEntity instanceof EntityHorse);
+        player("mount_speed", "movement", 5, VanillaInfoTags::getHorseSpeed);
+        player("mount_jump", "movement", 5, VanillaInfoTags::getHorseJump);
 
         player("held_name", "held", 2, player -> {
             ItemStack held = player.getHeldItem();
@@ -616,6 +623,30 @@ public final class VanillaInfoTags {
     /** What you ride when it has health, like a horse. Null on foot or in a minecart, the tags then give 0. */
     private static EntityLivingBase getLivingMount(EntityClientPlayerMP player) {
         return player.ridingEntity instanceof EntityLivingBase ? (EntityLivingBase) player.ridingEntity : null;
+    }
+
+    /** Galloping on flat ground, in blocks per second. 0 when not on a horse. */
+    private static double getHorseSpeed(EntityClientPlayerMP player) {
+        if (!(player.ridingEntity instanceof EntityHorse)) {
+            return 0;
+        }
+        double speed = ((EntityHorse) player.ridingEntity).getEntityAttribute(SharedMonsterAttributes.movementSpeed)
+            .getAttributeValue();
+        return perSecond(speed * BLOCKS_PER_SPEED);
+    }
+
+    /** How many blocks high a full jump goes, slowed down each tick like Minecraft does. 0 when not on a horse. */
+    private static double getHorseJump(EntityClientPlayerMP player) {
+        if (!(player.ridingEntity instanceof EntityHorse)) {
+            return 0;
+        }
+        double height = 0;
+        double upwards = ((EntityHorse) player.ridingEntity).getHorseJumpStrength();
+        while (upwards > 0) {
+            height += upwards;
+            upwards = (upwards - 0.08) * 0.98;
+        }
+        return height;
     }
 
     /** All items like the held one in your inventory, the held stack included. 0 with an empty hand. */
