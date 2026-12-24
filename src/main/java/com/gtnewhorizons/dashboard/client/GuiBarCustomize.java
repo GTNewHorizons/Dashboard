@@ -494,7 +494,7 @@ public class GuiBarCustomize extends GuiScreen {
             crosshairStyleButton,
             style == Crosshairs.VANILLA ? getThemeName(null) : style + " / " + Crosshairs.getStyleCount(),
             false);
-        ButtonFit.setLabel(crosshairSizeButton, "x" + DashboardConfig.crosshairSize, false);
+        crosshairSizeButton.displayString = "x" + DashboardConfig.crosshairSize;
         resetCrosshairButton.enabled = style != Crosshairs.VANILLA || DashboardConfig.crosshairSize != 1
             || tinkersCrosshairButton != null && !DashboardConfig.tinkersCrosshair;
         if (tinkersCrosshairButton != null) {
