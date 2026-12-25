@@ -45,6 +45,7 @@ public final class ServerInfoTags {
     private static Set<String> needed = Collections.emptySet();
     private static Set<String> sent = Collections.emptySet();
     private static boolean serverHasDashboard;
+    private static boolean canStayAwakeInBed;
 
     private ServerInfoTags() {}
 
@@ -155,10 +156,16 @@ public final class ServerInfoTags {
         return code.toString();
     }
 
-    public static void onHandshake() {
+    public static void onHandshake(boolean serverCanStayAwakeInBed) {
         serverHasDashboard = true;
+        canStayAwakeInBed = serverCanStayAwakeInBed;
         sent = Collections.emptySet();
         sendNeeded();
+    }
+
+    /** Whether the server lets you lie in bed without falling asleep. */
+    public static boolean canStayAwakeInBed() {
+        return canStayAwakeInBed;
     }
 
     public static void receive(Map<String, Object> values) {
@@ -192,6 +199,7 @@ public final class ServerInfoTags {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
                 serverHasDashboard = false;
+                canStayAwakeInBed = false;
                 sent = Collections.emptySet();
                 VALUES.clear();
             });

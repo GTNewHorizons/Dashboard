@@ -47,6 +47,9 @@ public enum Mixins implements IMixins {
             "MixinGuiIngameForge_SleepFade",
             "MixinEntityRenderer_Camera")
         .setPhase(Phase.EARLY)),
+    STAY_AWAKE(
+        new MixinBuilder("Count sheep in bed without falling asleep").addCommonMixins("MixinWorldServer_StayAwake")
+            .setPhase(Phase.EARLY)),
     EXTRAUTILITIES_HUD(new MixinBuilder("Make the Extra Utilities TPS line movable")
         .addClientMixins("extrautilities.MixinCommandTPSTimer_Hud")
         .addRequiredMod(Mods.EXTRAUTILITIES)
