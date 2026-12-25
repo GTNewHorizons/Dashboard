@@ -546,9 +546,10 @@ final class InfoTextLine {
             return removeFormatting(getText().substring(place[0], place[1]));
         }
 
-        /** The whole line without colors and icons. */
+        /** The whole line without colors, and without the room its icons take up. */
         String getPlainText() {
-            return removeFormatting(getText()).trim();
+            return removeFormatting(getText()).replaceAll(" {2,}", " ")
+                .trim();
         }
 
         private static String removeFormatting(String text) {
