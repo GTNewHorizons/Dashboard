@@ -51,6 +51,7 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Row> {
             Preset.line("ender_eye", "Looking at: {look_block}"),
             Preset.line("ender_eye", "{if look_block != \"\"}{look_block} ({look_distance|decimals=1} blocks){end_if}"),
             Preset.line("torch", "{if look_block != \"\"}Light there: {look_light}{end_if}"),
+            Preset.line("look_block", "{gray}Looking at: {if look_block != \"\"}{icon:look_block} {white}{look_block|copy} {dark_gray}/ {gray}ID: {white}{look_block_id|copy} {dark_gray}/ {gray}NrID: {white}{look_number_id|copy} {dark_gray}/ {gray}M: {white}{look_meta|copy}{else}{white}nothing{end_if}"),
         Preset.heading("time"),
             Preset.line("clock", "Day {day}, {time_24}"),
             Preset.line("book", "Year {year}, day {day % 365 + 1}"),
@@ -80,6 +81,7 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Row> {
             Preset.line("held", "Holding: {held_count} ({held_total} in total)"),
             Preset.line("held", "Durability: {held_durability} / {held_max_durability}"),
             Preset.line("held", "Durability: {held_durability / held_max_durability|percent|round}"),
+            Preset.line("held", "{gray}Holding: {if held_count > 0}{icon:held} {white}{held_name|copy} {dark_gray}/ {gray}ID: {white}{held_id|copy} {dark_gray}/ {gray}NrID: {white}{held_number_id|copy} {dark_gray}/ {gray}M: {white}{held_meta|copy}{else}{white}nothing{end_if}"),
         Preset.heading("armor"),
             Preset.line("helmet", "Helmet: {helmet_durability} / {helmet_max_durability}"),
             Preset.line("chestplate", "Chestplate: {chestplate_durability} / {chestplate_max_durability}"),
@@ -216,9 +218,15 @@ final class InfoTextPresetsBox extends InfoTextListBox<InfoTextPresetsBox.Row> {
             this.line = text != null ? withIcon(icon, text) : null;
         }
 
-        /** In front of the text, or right after a starting {if}, so the icon hides with the rest of the line. */
+        /**
+         * In front of the text, or right after a starting {if}, so the icon hides with the rest of the line. Not when
+         * the text already has it.
+         */
         private static String withIcon(String icon, String text) {
             String iconTag = "{icon:" + icon + "} ";
+            if (text.contains(iconTag)) {
+                return text;
+            }
             if (!text.startsWith("{if ")) {
                 return iconTag + text;
             }

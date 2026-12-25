@@ -62,6 +62,7 @@ Typing in a line:
 | Select a word or a whole `{tag}` | Double-click                                         |
 | Grow the selection               | **Shift + click**                                    |
 | Put braces around selected text  | Type `{`                                             |
+| Scroll a long line sideways      | **Shift + scroll** over it                           |
 
 Typing `{` also adds the `}` for you. Undo covers everything in the block: typing, adding, removing and moving lines,
 tags and preset lines.
@@ -189,6 +190,10 @@ These change the letters of a text, like a name:
 Formats only change what is shown. Checks still use the tag's own text, so write `{if gamemode == "Creative"}` with the
 capital.
 
+`copy` marks a value you want to copy, like `{held_id|copy}`. Nothing changes while you play. Open chat and it gets an
+underline: **click** it to copy it, without its colors. **Shift + click** copies the whole line. It works together with
+other formats, like `{x|round|copy}`.
+
 ## Icons
 
 `{icon:...}` draws a small item, effect or picture icon in the line:
@@ -198,6 +203,7 @@ capital.
 | `{icon:minecraft:clock}` | Any item by its id. `{icon:clock}` works too for Minecraft's own items |
 | `{icon:wool:14}`         | An item with a variant, after a second `:`                             |
 | `{icon:held}`            | The item in your hand                                                  |
+| `{icon:look_block}`      | The block you look at                                                  |
 | `{icon:helmet}`          | The armor you wear: `helmet`, `chestplate`, `leggings`, `boots`        |
 | `{icon:hotbar_1}`        | A hotbar slot, `hotbar_1` to `hotbar_9`                                |
 | `{icon:effect:speed}`    | An effect's icon, by name or id, like `{icon:effect:1}`                |
@@ -207,7 +213,7 @@ capital.
 | `{icon:texture:textures/items/apple.png}` | Any picture from the game's or a mod's files, by its path, with the mod first like `texture:thaumcraft:textures/aspects/aqua.png`. Drawn whole at icon size |
 
 To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
-nothing.
+nothing, and so does `{icon:look_block}` while you look at air or a mob.
 
 ## Importing from InGame Info XML
 

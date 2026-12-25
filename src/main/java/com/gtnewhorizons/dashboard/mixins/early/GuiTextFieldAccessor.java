@@ -13,6 +13,10 @@ public interface GuiTextFieldAccessor {
     @Accessor("lineScrollOffset")
     int dashboard$getLineScrollOffset();
 
+    /** Scrolls sideways without moving the cursor. Must stay within the text, or drawing it crashes. */
+    @Accessor("lineScrollOffset")
+    void dashboard$setLineScrollOffset(int offset);
+
     /** Counts up each tick, for the blinking cursor. */
     @Accessor("cursorCounter")
     int dashboard$getCursorCounter();

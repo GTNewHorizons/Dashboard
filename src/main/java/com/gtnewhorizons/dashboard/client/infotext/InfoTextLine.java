@@ -33,6 +33,7 @@ final class InfoTextLine {
     static final String BROKEN = "{?}";
     /** Also as §R, which |uppercase makes of it. */
     private static final Pattern RESET = Pattern.compile("§[rR]");
+    private static final Pattern FORMATTING = Pattern.compile("§.");
     private static final String EFFECT_PREFIX = "effect:";
     private static final String TEXTURE_PREFIX = "texture:";
     /** Every effect on you, side by side. */
@@ -219,27 +220,35 @@ final class InfoTextLine {
         InfoTextFormat shownAs = format;
         InfoTag tag = InfoTags.find(part);
         if (tag != null) {
-            return (out, tick, markMistakes) -> appendValue(out, shownAs.apply(tag.getValue(tick)));
+            return (out, tick, markMistakes) -> appendValue(out, tag.getValue(tick), shownAs);
         }
         InfoTextExpression expression = InfoTextExpression.read(part);
         if (expression.isBroken()) {
             return brokenPiece(mistakes, expression.getMistake());
         }
-        return (out, tick, markMistakes) -> appendValue(out, shownAs.apply(expression.evaluate(tick)));
+        return (out, tick, markMistakes) -> appendValue(out, expression.evaluate(tick), shownAs);
     }
 
     /** A reset inside the value goes back to the line's own color. */
-    private static void appendValue(Shown out, String text) {
+    private static void appendValue(Shown out, Object value, InfoTextFormat format) {
+        String text = format.apply(value);
+        if (text == null) {
+            out.text.append(BROKEN);
+            return;
+        }
+        int start = out.text.length();
         out.text.append(
-            text != null ? RESET.matcher(text)
-                .replaceAll("$0" + out.formatting) : BROKEN);
+            RESET.matcher(text)
+                .replaceAll("$0" + out.formatting));
+        if (format.isCopyable() && hasVisibleText(text)) {
+            out.copyPlaces.add(new int[] { start, out.text.length() });
+        }
     }
 
     /**
-     * One of your own items, like held or hotbar_1, the effects on you, all or one by its place like effect_1, or your
-     * ping bars, which change as they do. Otherwise an item
-     * by its id, like minecraft:clock, with its meta after another colon, like minecraft:wool:14, or an effect by its
-     * name or id, like effect:speed.
+     * One of your own items, like held or hotbar_1, the block you look at, the effects on you, all or one by its place
+     * like effect_1, or your ping bars, which change as they do. Otherwise an item by its id, like minecraft:clock,
+     * with its meta after another colon, like minecraft:wool:14, or an effect by its name or id, like effect:speed.
      */
     private static Piece readIcon(String name, List<InfoTextMistake> mistakes) {
         if (LIVE_EFFECTS.equals(name)) {
@@ -352,7 +361,7 @@ final class InfoTextLine {
         return (x, y) -> InfoText.drawEffectIcon(potion, effect, x, y);
     }
 
-    /** Null when the name is not one of your own items. Empty slots give null, which draws nothing. */
+    /** Null when the name is not a live item. Empty slots give null, which draws nothing. */
     private static Function<EntityPlayer, ItemStack> findLiveIcon(String name) {
         if (name.matches("hotbar_[1-9]")) {
             int slot = name.charAt(name.length() - 1) - '1';
@@ -360,6 +369,7 @@ final class InfoTextLine {
         }
         return switch (name) {
             case "held" -> EntityPlayer::getHeldItem;
+            case "look_block" -> VanillaInfoTags::getLookedBlock;
             // Minecraft counts armor from the feet up
             case "helmet" -> player -> player.getCurrentArmor(3);
             case "chestplate" -> player -> player.getCurrentArmor(2);
@@ -441,10 +451,12 @@ final class InfoTextLine {
         private final StringBuilder text = new StringBuilder();
         private final List<InfoTextIcon> icons = new ArrayList<>(0);
         private final List<Integer> iconPlaces = new ArrayList<>(0);
+        private final List<int[]> copyPlaces = new ArrayList<>(0);
         private final StringBuilder formatting = new StringBuilder();
         private String finished;
         private int width = -1;
         private int[] iconXs;
+        private List<int[]> copyEdges;
 
         /** Like Minecraft, a color also ends the styles before it. */
         private void addFormatting(InfoTextColors.Code added) {
@@ -513,6 +525,36 @@ final class InfoTextLine {
                 }
             }
             return iconXs[index];
+        }
+
+        /** The left and right end of each value with |copy, from the line's left edge. */
+        List<int[]> getCopyEdges(FontRenderer font) {
+            if (copyEdges == null) {
+                copyEdges = new ArrayList<>(copyPlaces.size());
+                for (int[] place : copyPlaces) {
+                    copyEdges.add(
+                        new int[] { font.getStringWidth(getText().substring(0, place[0])),
+                            font.getStringWidth(getText().substring(0, place[1])) });
+                }
+            }
+            return copyEdges;
+        }
+
+        /** The value with |copy, without colors. */
+        String getCopyText(int index) {
+            int[] place = copyPlaces.get(index);
+            return removeFormatting(getText().substring(place[0], place[1]));
+        }
+
+        /** The whole line without colors, and without the room its icons take up. */
+        String getPlainText() {
+            return removeFormatting(getText()).replaceAll(" {2,}", " ")
+                .trim();
+        }
+
+        private static String removeFormatting(String text) {
+            return FORMATTING.matcher(text)
+                .replaceAll("");
         }
     }
 
