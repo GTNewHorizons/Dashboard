@@ -1032,6 +1032,8 @@ dashboard.config.editor.status_effect_pulse_seconds.tooltip=Pulse status effects
 dashboard.config.other=Other
 dashboard.config.other.tooltip=Settings you can only change here
 
+dashboard.config.other.esc_menu_button=Esc Menu Button
+dashboard.config.other.esc_menu_button.tooltip=Show a button in the Esc menu that opens the HUD editor
 dashboard.config.other.show_images=Show Pictures
 dashboard.config.other.show_images.tooltip=Show pictures from resource packs and the config/dashboard/images folder, toggled with a key
 dashboard.config.other.pickup_feed_seconds=Item Pickups Time
