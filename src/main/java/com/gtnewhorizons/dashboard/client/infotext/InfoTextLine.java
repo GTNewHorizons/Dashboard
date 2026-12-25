@@ -247,9 +247,8 @@ final class InfoTextLine {
 
     /**
      * One of your own items, like held or hotbar_1, the block you look at, the effects on you, all or one by its place
-     * like effect_1, or your ping bars, which change as they do. Otherwise an item
-     * by its id, like minecraft:clock, with its meta after another colon, like minecraft:wool:14, or an effect by its
-     * name or id, like effect:speed.
+     * like effect_1, or your ping bars, which change as they do. Otherwise an item by its id, like minecraft:clock,
+     * with its meta after another colon, like minecraft:wool:14, or an effect by its name or id, like effect:speed.
      */
     private static Piece readIcon(String name, List<InfoTextMistake> mistakes) {
         if (LIVE_EFFECTS.equals(name)) {

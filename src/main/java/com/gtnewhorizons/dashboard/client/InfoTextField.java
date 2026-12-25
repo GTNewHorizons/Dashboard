@@ -99,9 +99,13 @@ final class InfoTextField extends GuiTextField {
         setSelectionPos(getSelectionEnd());
     }
 
+    private GuiTextFieldAccessor access() {
+        return (GuiTextFieldAccessor) (Object) this;
+    }
+
     /** The first character shown, once the text is scrolled sideways. */
     private int getScroll() {
-        return ((GuiTextFieldAccessor) (Object) this).dashboard$getLineScrollOffset();
+        return access().dashboard$getLineScrollOffset();
     }
 
     private String getShownText() {
@@ -113,7 +117,7 @@ final class InfoTextField extends GuiTextField {
         String text = getText();
         int lastScroll = text.length() - font.trimStringToWidth(text, getWidth(), true)
             .length();
-        ((GuiTextFieldAccessor) (Object) this).dashboard$setLineScrollOffset(
+        access().dashboard$setLineScrollOffset(
             MathHelper.clamp_int(getScroll() + steps * LETTERS_PER_SCROLL, 0, lastScroll));
     }
 
@@ -227,7 +231,6 @@ final class InfoTextField extends GuiTextField {
             Gui.drawRect(xPosition - 1, yPosition - 1, xPosition + width + 1, yPosition + height + 1, 0xFFA0A0A0);
             Gui.drawRect(xPosition, yPosition, xPosition + width, yPosition + height, 0xFF000000);
         }
-        GuiTextFieldAccessor access = (GuiTextFieldAccessor) (Object) this;
         String text = getText();
         int scroll = getScroll();
         String shown = getShownText();
@@ -238,7 +241,7 @@ final class InfoTextField extends GuiTextField {
         drawColored(text, scroll, shown, x, y);
 
         boolean cursorShown = cursor >= 0 && cursor <= shown.length();
-        if (isFocused() && cursorShown && access.dashboard$getCursorCounter() / 6 % 2 == 0) {
+        if (isFocused() && cursorShown && access().dashboard$getCursorCounter() / 6 % 2 == 0) {
             int cursorX = x + font.getStringWidth(shown.substring(0, cursor));
             // Like vanilla: a line between characters, or an underscore after the last one
             if (getCursorPosition() < text.length() || text.length() >= getMaxStringLength()) {
@@ -255,7 +258,7 @@ final class InfoTextField extends GuiTextField {
         int selectionStart = MathHelper.clamp_int(Math.min(cursor, selection), 0, shown.length());
         int selectionEnd = MathHelper.clamp_int(Math.max(cursor, selection), 0, shown.length());
         if (selectionStart < selectionEnd) {
-            access.dashboard$drawSelection(
+            access().dashboard$drawSelection(
                 x + font.getStringWidth(shown.substring(0, selectionStart)),
                 y - 1,
                 x + font.getStringWidth(shown.substring(0, selectionEnd)) - 1,
@@ -265,7 +268,11 @@ final class InfoTextField extends GuiTextField {
 
     /** The shown part of the text, one piece per run of the same color. */
     private void drawColored(String text, int scroll, String shown, int x, int y) {
-        if (highlighted && !text.equals(highlightText)) {
+        if (!highlighted) {
+            font.drawStringWithShadow(shown, x, y, ColorUtils.textInput.getColor());
+            return;
+        }
+        if (!text.equals(highlightText)) {
             highlightText = text;
             highlight = InfoTextHighlight.read(text);
         }
@@ -285,9 +292,6 @@ final class InfoTextField extends GuiTextField {
 
     /** Of the character at that place in the whole text. */
     private int getColor(int index) {
-        if (!highlighted) {
-            return ColorUtils.textInput.getColor();
-        }
         if (index >= highlight.kinds.length) {
             return 0;
         }
