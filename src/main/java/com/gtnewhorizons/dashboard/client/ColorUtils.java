@@ -39,6 +39,7 @@ public final class ColorUtils {
         attachLine              = color.argb("attachLine",              "0xFFE2BD3A"),
         avoidLine               = color.argb("avoidLine",               "0xFF68AFE2"),
         mistakeBorder           = color.argb("mistakeBorder",           "0xFFFF5555"),
+        copyLine                = color.argb("copyLine",                "0xFF55FFFF"),
 
         menuBackground          = color.argb("menuBackground",          "0xA0202020"),
         grid                    = color.argb("grid",                    "0x20FFFFFF"),

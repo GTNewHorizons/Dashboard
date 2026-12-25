@@ -19,9 +19,9 @@ public enum Mixins implements IMixins {
         .setPhase(Phase.EARLY)),
     ACHIEVEMENT(new MixinBuilder("Make the achievement popup movable").addClientMixins("MixinGuiAchievement")
         .setPhase(Phase.EARLY)),
-    CHAT_IMAGES(
-        new MixinBuilder("Move and zoom image elements while chat is open").addClientMixins("MixinGuiChat_Images")
-            .setPhase(Phase.EARLY)),
+    CHAT_IMAGES(new MixinBuilder("Move and zoom image elements and copy Info Text values while chat is open")
+        .addClientMixins("MixinGuiChat_Images")
+        .setPhase(Phase.EARLY)),
     CHAT(new MixinBuilder("Make the chat movable").addClientMixins("GuiNewChatAccessor", "MixinGuiNewChat_Clicks")
         .setPhase(Phase.EARLY)),
     INFO_TEXT_FIELD(new MixinBuilder("Color the lines in the Info Text editor").addClientMixins("GuiTextFieldAccessor")

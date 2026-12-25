@@ -817,10 +817,19 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         int steps = wheel > 0 ? -1 : 1;
         int mouseX = GuiHelpers.getEventMouseX(width);
+        int mouseY = GuiHelpers.getEventMouseY(height);
+        if (isShiftKeyDown()) {
+            for (RowField field : rowFields) {
+                if (field.bounds.contains(mouseX, mouseY)) {
+                    field.box.scroll(steps);
+                    return;
+                }
+            }
+        }
         InfoTextListBox<?> box = getOpenBox();
         if (mouseX < rightX - GAP) {
             blocksScrollbar.scroll(steps);
-        } else if (box != null && box.contains(mouseX, GuiHelpers.getEventMouseY(height))) {
+        } else if (box != null && box.contains(mouseX, mouseY)) {
             box.scroll(steps);
         } else {
             linesScrollbar.scroll(steps);
@@ -911,7 +920,9 @@ public class GuiInfoTextEditor extends GuiScreen {
             tooltip = colorGrid.getTooltip(mouseX, mouseY);
         }
         if (tooltip != null) {
-            drawHoveringText(tooltip, mouseX, mouseY, fontRendererObj);
+            List<String> lines = new ArrayList<>(tooltip);
+            GuiHelpers.wrapTooltip(lines, fontRendererObj, mouseX, width);
+            drawHoveringText(lines, mouseX, mouseY, fontRendererObj);
         }
     }
 

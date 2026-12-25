@@ -144,7 +144,8 @@ Add your own text to the HUD: plain words, live values like your position, FPS, 
 lines that only show when something is true, like `{if health < 10}{red}Low health!{end_if}`. Click **Info Text** in
 the editor menu to start. Each block of text is an element you can move, resize and hide like any other, and comes
 with a live preview, a list of every tag and ready-made lines to click in. Coming from InGame Info XML? **Import IGI**
-turns its file into Info Text blocks, placed and sized like before.
+turns its file into Info Text blocks, placed and sized like before. Add `|copy` to a value, like `{held_id|copy}`, and
+you can click it in chat to copy it.
 
 The [Info Text guide](docs/InfoText.md) explains how to write lines and lists every tag, including the server tags
 and their [server settings](docs/InfoText.md#on-servers).

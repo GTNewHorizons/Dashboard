@@ -82,6 +82,8 @@ public final class VanillaInfoTags {
     private static final long BYTES_PER_MB = 1024 * 1024;
 
     private static long joinedAt = System.currentTimeMillis();
+    private static ItemStack lookedBlock;
+    private static int lookedBlockTick = -1;
 
     private VanillaInfoTags() {}
 
@@ -509,16 +511,27 @@ public final class VanillaInfoTags {
 
     /**
      * The block you look at as the item middle click would give, so mod blocks get their real name. Null while not
-     * looking at a block, or when that block has no item.
+     * looking at a block, or when that block has no item. Found once per tick for all the tags and the icon.
      */
-    private static ItemStack getLookedBlock(EntityClientPlayerMP player) {
+    static ItemStack getLookedBlock(EntityPlayer player) {
+        int tick = InfoTags.getTick();
+        if (lookedBlockTick != tick) {
+            lookedBlock = findLookedBlock(player);
+            lookedBlockTick = tick;
+        }
+        return lookedBlock;
+    }
+
+    private static ItemStack findLookedBlock(EntityPlayer player) {
         MovingObjectPosition look = getLook();
         if (look == null) {
             return null;
         }
         Block block = player.worldObj.getBlock(look.blockX, look.blockY, look.blockZ);
         try {
-            return block.getPickBlock(look, player.worldObj, look.blockX, look.blockY, look.blockZ, player);
+            ItemStack picked = block.getPickBlock(look, player.worldObj, look.blockX, look.blockY, look.blockZ, player);
+            // A stack without an item would crash when drawn
+            return picked != null && picked.getItem() != null ? picked : null;
         } catch (RuntimeException e) {
             // Some mods' blocks throw here, they still get a plain name
             Item item = Item.getItemFromBlock(block);
