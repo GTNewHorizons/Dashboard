@@ -458,6 +458,7 @@ dashboard.info_text.angelica.upside_down=其后文本倒置绘制
 dashboard.info_text.angelica.shadow_color=为此文本的阴影指定颜色
 
 dashboard.info_text.icon.held=你手持的物品
+dashboard.info_text.icon.look_block=你注视的方块。没有时为空
 dashboard.info_text.icon.helmet=你穿戴的头盔
 dashboard.info_text.icon.chestplate=你穿戴的胸甲
 dashboard.info_text.icon.leggings=你穿戴的护腿
@@ -481,6 +482,11 @@ dashboard.info_text.format.roman=显示为罗马数字：2 显示为 II
 dashboard.info_text.format.lowercase=显示为小写字母：Creative 显示为 creative
 dashboard.info_text.format.uppercase=显示为大写字母：Creative 显示为 CREATIVE
 dashboard.info_text.format.capitalize=首字母大写：rain 显示为 Rain
+dashboard.info_text.format.copy=打开聊天栏时显示下划线。\n在聊天栏中点击即可复制该值\nShift + 点击可复制整行
+dashboard.info_text.click_copy=点击复制
+dashboard.info_text.click_copy.shift=Shift + 点击可复制整行
+dashboard.info_text.click_copy.line=点击复制整行
+dashboard.info_text.click_copy.done=已复制：%s
 
 ### Tags API
 #### Blood Magic
