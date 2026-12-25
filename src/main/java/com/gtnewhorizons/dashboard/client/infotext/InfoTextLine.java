@@ -33,6 +33,7 @@ final class InfoTextLine {
     static final String BROKEN = "{?}";
     /** Also as §R, which |uppercase makes of it. */
     private static final Pattern RESET = Pattern.compile("§[rR]");
+    private static final Pattern FORMATTING = Pattern.compile("§.");
     private static final String EFFECT_PREFIX = "effect:";
     private static final String TEXTURE_PREFIX = "texture:";
     /** Every effect on you, side by side. */
@@ -537,6 +538,22 @@ final class InfoTextLine {
                 }
             }
             return copyEdges;
+        }
+
+        /** The value with |copy, without colors. */
+        String getCopyText(int index) {
+            int[] place = copyPlaces.get(index);
+            return removeFormatting(getText().substring(place[0], place[1]));
+        }
+
+        /** The whole line without colors and icons. */
+        String getPlainText() {
+            return removeFormatting(getText()).trim();
+        }
+
+        private static String removeFormatting(String text) {
+            return FORMATTING.matcher(text)
+                .replaceAll("");
         }
     }
 

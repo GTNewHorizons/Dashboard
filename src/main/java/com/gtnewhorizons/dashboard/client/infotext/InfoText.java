@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiChat;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -189,11 +190,7 @@ public final class InfoText {
             if (shown == null) {
                 continue;
             }
-            int x = switch (text.alignment) {
-                case CENTER -> bounds.x + (bounds.width - shown.getWidth(font)) / 2;
-                case RIGHT -> bounds.getRight() - shown.getWidth(font);
-                default -> bounds.x;
-            };
+            int x = getLineX(text, bounds, shown.getWidth(font));
             font.drawStringWithShadow(shown.getText(), x, y, 0xFFFFFF);
             for (int i = 0; i < shown.getIconCount(); i++) {
                 shown.getIcon(i)
@@ -204,6 +201,65 @@ public final class InfoText {
             }
             y += LINE_HEIGHT;
         }
+    }
+
+    private static int getLineX(InfoTextBlock text, HudBounds bounds, int lineWidth) {
+        return switch (text.alignment) {
+            case CENTER -> bounds.x + (bounds.width - lineWidth) / 2;
+            case RIGHT -> bounds.getRight() - lineWidth;
+            default -> bounds.x;
+        };
+    }
+
+    /** The value with |copy at this spot on the screen, or the whole line it is in. Null when there is none. */
+    public static InfoTextCopySpot findCopySpot(int mouseX, int mouseY, int screenWidth, int screenHeight,
+        boolean wholeLine) {
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        InfoTextCopySpot found = null;
+        for (Block block : BLOCKS.values()) {
+            if (block.text == null || !HudLayout.isVisible(block.element)) {
+                continue;
+            }
+            HudBounds placed = HudLayout.getBounds(block.element, screenWidth, screenHeight);
+            if (!placed.contains(mouseX, mouseY)) {
+                continue;
+            }
+            float scale = HudLayout.getScale(block.element);
+            HudBounds unscaled = measure(block.text, 0, 0);
+            int y = 0;
+            for (String typed : block.text.lines) {
+                InfoTextLine.Shown shown = getRead(typed).getShown(false);
+                if (shown == null) {
+                    continue;
+                }
+                int lineWidth = shown.getWidth(font);
+                int x = getLineX(block.text, unscaled, lineWidth);
+                List<int[]> copyEdges = shown.getCopyEdges(font);
+                for (int i = 0; i < copyEdges.size(); i++) {
+                    int[] edges = copyEdges.get(i);
+                    HudBounds value = getScreenBounds(placed, scale, x + edges[0], y, edges[1] - edges[0]);
+                    if (value.contains(mouseX, mouseY)) {
+                        found = wholeLine
+                            ? new InfoTextCopySpot(
+                                shown.getPlainText(),
+                                getScreenBounds(placed, scale, x, y, lineWidth))
+                            : new InfoTextCopySpot(shown.getCopyText(i), value);
+                    }
+                }
+                y += LINE_HEIGHT;
+            }
+        }
+        return found;
+    }
+
+    /** Where a part of a line is on the screen, from its place in a block that is not moved or resized. */
+    private static HudBounds getScreenBounds(HudBounds placed, float scale, int x, int y, int width) {
+        int left = placed.x + MathHelper.floor_float(x * scale);
+        int top = placed.y + MathHelper.floor_float(y * scale);
+        // Without the gap after the last letter
+        int right = placed.x + MathHelper.ceiling_float_int((x + width - 1) * scale);
+        int bottom = placed.y + MathHelper.ceiling_float_int((y + LINE_HEIGHT - 1) * scale);
+        return new HudBounds(left, top, right - left, bottom - top);
     }
 
     /** Under each value with |copy. */
