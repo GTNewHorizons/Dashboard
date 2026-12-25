@@ -202,6 +202,7 @@ other formats, like `{x|round|copy}`.
 | `{icon:minecraft:clock}` | Any item by its id. `{icon:clock}` works too for Minecraft's own items |
 | `{icon:wool:14}`         | An item with a variant, after a second `:`                             |
 | `{icon:held}`            | The item in your hand                                                  |
+| `{icon:look_block}`      | The block you look at                                                  |
 | `{icon:helmet}`          | The armor you wear: `helmet`, `chestplate`, `leggings`, `boots`        |
 | `{icon:hotbar_1}`        | A hotbar slot, `hotbar_1` to `hotbar_9`                                |
 | `{icon:effect:speed}`    | An effect's icon, by name or id, like `{icon:effect:1}`                |
@@ -211,7 +212,7 @@ other formats, like `{x|round|copy}`.
 | `{icon:texture:textures/items/apple.png}` | Any picture from the game's or a mod's files, by its path, with the mod first like `texture:thaumcraft:textures/aspects/aqua.png`. Drawn whole at icon size |
 
 To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
-nothing.
+nothing, and so does `{icon:look_block}` while you look at air or a mob.
 
 ## Importing from InGame Info XML
 

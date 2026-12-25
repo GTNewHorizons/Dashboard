@@ -911,7 +911,9 @@ public class GuiInfoTextEditor extends GuiScreen {
             tooltip = colorGrid.getTooltip(mouseX, mouseY);
         }
         if (tooltip != null) {
-            drawHoveringText(tooltip, mouseX, mouseY, fontRendererObj);
+            List<String> lines = new ArrayList<>(tooltip);
+            GuiHelpers.wrapTooltip(lines, fontRendererObj, mouseX, width);
+            drawHoveringText(lines, mouseX, mouseY, fontRendererObj);
         }
     }
 

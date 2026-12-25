@@ -458,6 +458,7 @@ dashboard.info_text.angelica.upside_down=The text after it is drawn upside down
 dashboard.info_text.angelica.shadow_color=Gives the text's shadow this color
 
 dashboard.info_text.icon.held=The item in your hand
+dashboard.info_text.icon.look_block=The block you look at. Nothing when none
 dashboard.info_text.icon.helmet=The helmet you wear
 dashboard.info_text.icon.chestplate=The chestplate you wear
 dashboard.info_text.icon.leggings=The leggings you wear

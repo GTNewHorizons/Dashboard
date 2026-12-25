@@ -246,8 +246,8 @@ final class InfoTextLine {
     }
 
     /**
-     * One of your own items, like held or hotbar_1, the effects on you, all or one by its place like effect_1, or your
-     * ping bars, which change as they do. Otherwise an item
+     * One of your own items, like held or hotbar_1, the block you look at, the effects on you, all or one by its place
+     * like effect_1, or your ping bars, which change as they do. Otherwise an item
      * by its id, like minecraft:clock, with its meta after another colon, like minecraft:wool:14, or an effect by its
      * name or id, like effect:speed.
      */
@@ -362,7 +362,7 @@ final class InfoTextLine {
         return (x, y) -> InfoText.drawEffectIcon(potion, effect, x, y);
     }
 
-    /** Null when the name is not one of your own items. Empty slots give null, which draws nothing. */
+    /** Null when the name is not a live item. Empty slots give null, which draws nothing. */
     private static Function<EntityPlayer, ItemStack> findLiveIcon(String name) {
         if (name.matches("hotbar_[1-9]")) {
             int slot = name.charAt(name.length() - 1) - '1';
@@ -370,6 +370,7 @@ final class InfoTextLine {
         }
         return switch (name) {
             case "held" -> EntityPlayer::getHeldItem;
+            case "look_block" -> VanillaInfoTags::getLookedBlock;
             // Minecraft counts armor from the feet up
             case "helmet" -> player -> player.getCurrentArmor(3);
             case "chestplate" -> player -> player.getCurrentArmor(2);

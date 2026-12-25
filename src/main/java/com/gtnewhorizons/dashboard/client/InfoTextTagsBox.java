@@ -29,8 +29,8 @@ final class InfoTextTagsBox extends InfoTextListBox<InfoTextTagsBox.TagEntry> {
     private static final String[] FORMATS = { "round", "floor", "decimals=1", "short", "separators", "percent", "time",
         "roman" };
     private static final String[] TEXT_FORMATS = { "lowercase", "uppercase", "capitalize" };
-    private static final String[] ICONS = { "held", "helmet", "chestplate", "leggings", "boots", "hotbar_1", "clock",
-        "effects", "effect_1", "effect:speed", "ping", "texture:textures/items/apple.png" };
+    private static final String[] ICONS = { "held", "look_block", "helmet", "chestplate", "leggings", "boots",
+        "hotbar_1", "clock", "effects", "effect_1", "effect:speed", "ping", "texture:textures/items/apple.png" };
     private static final String[][] ANGELICA_COLORS = { { "#FF8800", "hex", "x", "angelica_color" },
         { "gradient #FF0000 #00FF00", "gradient", "g", "angelica_color" },
         { "rainbow", "rainbow", "q", "angelica_color" }, { "wave", "wave", "z", "angelica_style" },
