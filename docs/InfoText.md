@@ -62,6 +62,7 @@ Typing in a line:
 | Select a word or a whole `{tag}` | Double-click                                         |
 | Grow the selection               | **Shift + click**                                    |
 | Put braces around selected text  | Type `{`                                             |
+| Scroll a long line sideways      | **Shift + scroll** over it                           |
 
 Typing `{` also adds the `}` for you. Undo covers everything in the block: typing, adding, removing and moving lines,
 tags and preset lines.

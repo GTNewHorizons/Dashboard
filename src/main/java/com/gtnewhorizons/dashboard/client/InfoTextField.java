@@ -5,6 +5,7 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.util.MathHelper;
 
 import org.lwjgl.input.Keyboard;
 
@@ -16,13 +17,14 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * A text box for Info Text lines. Fills in braces while typing, selects text with the mouse, and can color tags, ifs,
- * formats and mistakes, drawn like the vanilla box with the text cut into colored pieces.
+ * A text box for Info Text lines. Fills in braces while typing, selects text with the mouse, scrolls sideways, and can
+ * color tags, ifs, formats and mistakes. Drawn like the vanilla box, with the text cut into colored pieces.
  */
 @SideOnly(Side.CLIENT)
 final class InfoTextField extends GuiTextField {
 
     private static final int DOUBLE_CLICK_MILLIS = 300;
+    private static final int LETTERS_PER_SCROLL = 4;
 
     private final FontRenderer font;
     private final boolean highlighted;
@@ -81,6 +83,40 @@ final class InfoTextField extends GuiTextField {
         lastClickIndex = replaced.lastClickIndex;
     }
 
+    /** Vanilla scrolls by letters, not by their width, so it can stop before the cursor shows and draw a selection. */
+    @Override
+    public void setSelectionPos(int position) {
+        super.setSelectionPos(position);
+        while (getSelectionEnd() > getScroll() + getShownText().length()) {
+            super.setSelectionPos(position);
+        }
+    }
+
+    /** Vanilla does not scroll back when Delete shortens the text, which can end before the scrolled place. */
+    @Override
+    public void deleteFromCursor(int count) {
+        super.deleteFromCursor(count);
+        setSelectionPos(getSelectionEnd());
+    }
+
+    /** The first character shown, once the text is scrolled sideways. */
+    private int getScroll() {
+        return ((GuiTextFieldAccessor) (Object) this).dashboard$getLineScrollOffset();
+    }
+
+    private String getShownText() {
+        return font.trimStringToWidth(getText().substring(getScroll()), getWidth());
+    }
+
+    /** Sideways, leaving the cursor where it is. Stops once the last letter is at the right edge. */
+    void scroll(int steps) {
+        String text = getText();
+        int lastScroll = text.length() - font.trimStringToWidth(text, getWidth(), true)
+            .length();
+        ((GuiTextFieldAccessor) (Object) this).dashboard$setLineScrollOffset(
+            MathHelper.clamp_int(getScroll() + steps * LETTERS_PER_SCROLL, 0, lastScroll));
+    }
+
     private boolean isInside(int mouseX, int mouseY) {
         return mouseX >= xPosition && mouseX < xPosition + width && mouseY >= yPosition && mouseY < yPosition + height;
     }
@@ -89,12 +125,12 @@ final class InfoTextField extends GuiTextField {
      * The character place under the mouse, found like vanilla does for a click. One past the shown text off the sides.
      */
     private int getIndexAt(int mouseX) {
-        int scroll = ((GuiTextFieldAccessor) (Object) this).dashboard$getLineScrollOffset();
+        int scroll = getScroll();
         int offset = mouseX - xPosition - (getEnableBackgroundDrawing() ? 4 : 0);
         if (offset < 0) {
             return Math.max(0, scroll - 1);
         }
-        String shown = font.trimStringToWidth(getText().substring(scroll), getWidth());
+        String shown = getShownText();
         if (offset > font.getStringWidth(shown)) {
             return Math.min(getText().length(), scroll + shown.length() + 1);
         }
@@ -183,10 +219,6 @@ final class InfoTextField extends GuiTextField {
 
     @Override
     public void drawTextBox() {
-        if (!highlighted) {
-            super.drawTextBox();
-            return;
-        }
         if (!getVisible()) {
             return;
         }
@@ -197,42 +229,43 @@ final class InfoTextField extends GuiTextField {
         }
         GuiTextFieldAccessor access = (GuiTextFieldAccessor) (Object) this;
         String text = getText();
-        int scroll = access.dashboard$getLineScrollOffset();
-        String shown = font.trimStringToWidth(text.substring(scroll), getWidth());
+        int scroll = getScroll();
+        String shown = getShownText();
         int cursor = getCursorPosition() - scroll;
-        int selection = Math.max(0, Math.min(getSelectionEnd() - scroll, shown.length()));
-        boolean cursorShown = cursor >= 0 && cursor <= shown.length();
+        int selection = getSelectionEnd() - scroll;
         int x = background ? xPosition + 4 : xPosition;
         int y = background ? yPosition + (height - 8) / 2 : yPosition;
         drawColored(text, scroll, shown, x, y);
 
-        // Placed like vanilla: a line between characters, or an underscore after the last one
-        boolean betweenCharacters = getCursorPosition() < text.length() || text.length() >= getMaxStringLength();
-        int cursorX;
-        if (!cursorShown) {
-            cursorX = cursor > 0 ? x + width : x;
-        } else if (shown.isEmpty()) {
-            cursorX = betweenCharacters ? x - 1 : x;
-        } else {
-            int beforeCursor = x + font.getStringWidth(shown.substring(0, cursor));
-            cursorX = betweenCharacters ? beforeCursor : beforeCursor + 1;
-        }
+        boolean cursorShown = cursor >= 0 && cursor <= shown.length();
         if (isFocused() && cursorShown && access.dashboard$getCursorCounter() / 6 % 2 == 0) {
-            if (betweenCharacters) {
+            int cursorX = x + font.getStringWidth(shown.substring(0, cursor));
+            // Like vanilla: a line between characters, or an underscore after the last one
+            if (getCursorPosition() < text.length() || text.length() >= getMaxStringLength()) {
                 Gui.drawRect(cursorX, y - 1, cursorX + 1, y + 1 + font.FONT_HEIGHT, 0xFFD0D0D0);
             } else {
-                font.drawStringWithShadow("_", cursorX, y, ColorUtils.textInput.getColor());
+                font.drawStringWithShadow(
+                    "_",
+                    shown.isEmpty() ? cursorX : cursorX + 1,
+                    y,
+                    ColorUtils.textInput.getColor());
             }
         }
-        if (selection != cursor) {
-            int selectionX = x + font.getStringWidth(shown.substring(0, selection));
-            access.dashboard$drawSelection(cursorX, y - 1, selectionX - 1, y + 1 + font.FONT_HEIGHT);
+        // Only the part in view, since either end can be scrolled out of it
+        int selectionStart = MathHelper.clamp_int(Math.min(cursor, selection), 0, shown.length());
+        int selectionEnd = MathHelper.clamp_int(Math.max(cursor, selection), 0, shown.length());
+        if (selectionStart < selectionEnd) {
+            access.dashboard$drawSelection(
+                x + font.getStringWidth(shown.substring(0, selectionStart)),
+                y - 1,
+                x + font.getStringWidth(shown.substring(0, selectionEnd)) - 1,
+                y + 1 + font.FONT_HEIGHT);
         }
     }
 
     /** The shown part of the text, one piece per run of the same color. */
     private void drawColored(String text, int scroll, String shown, int x, int y) {
-        if (!text.equals(highlightText)) {
+        if (highlighted && !text.equals(highlightText)) {
             highlightText = text;
             highlight = InfoTextHighlight.read(text);
         }
@@ -252,6 +285,9 @@ final class InfoTextField extends GuiTextField {
 
     /** Of the character at that place in the whole text. */
     private int getColor(int index) {
+        if (!highlighted) {
+            return ColorUtils.textInput.getColor();
+        }
         if (index >= highlight.kinds.length) {
             return 0;
         }

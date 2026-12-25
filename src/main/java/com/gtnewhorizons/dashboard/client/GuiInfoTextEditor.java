@@ -817,10 +817,19 @@ public class GuiInfoTextEditor extends GuiScreen {
         }
         int steps = wheel > 0 ? -1 : 1;
         int mouseX = GuiHelpers.getEventMouseX(width);
+        int mouseY = GuiHelpers.getEventMouseY(height);
+        if (isShiftKeyDown()) {
+            for (RowField field : rowFields) {
+                if (field.bounds.contains(mouseX, mouseY)) {
+                    field.box.scroll(steps);
+                    return;
+                }
+            }
+        }
         InfoTextListBox<?> box = getOpenBox();
         if (mouseX < rightX - GAP) {
             blocksScrollbar.scroll(steps);
-        } else if (box != null && box.contains(mouseX, GuiHelpers.getEventMouseY(height))) {
+        } else if (box != null && box.contains(mouseX, mouseY)) {
             box.scroll(steps);
         } else {
             linesScrollbar.scroll(steps);
