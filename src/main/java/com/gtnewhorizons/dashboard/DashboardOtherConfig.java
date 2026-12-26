@@ -9,6 +9,22 @@ import com.gtnewhorizons.dashboard.client.PickupFeed;
 @Config.LangKey("dashboard.config.other")
 public class DashboardOtherConfig {
 
+    @Config.Comment("Show a button in the Esc menu that opens the HUD editor")
+    @Config.LangKey("dashboard.config.other.esc_menu_button")
+    @Config.DefaultBoolean(true)
+    public static boolean escMenuButton;
+
+    @Config.Comment("For when you can't sleep")
+    @Config.LangKey("dashboard.config.other.counting_sheep")
+    @Config.DefaultBoolean(true)
+    public static boolean countingSheep;
+
+    @Config.Comment("How often it happens, in percent")
+    @Config.LangKey("dashboard.config.other.counting_sheep_chance")
+    @Config.DefaultInt(1)
+    @Config.RangeInt(min = 0, max = 100)
+    public static int countingSheepChance;
+
     @Config.Comment("Show pictures from resource packs and the config/dashboard/images folder, toggled with a key")
     @Config.LangKey("dashboard.config.other.show_images")
     @Config.DefaultBoolean(true)

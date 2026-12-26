@@ -15,6 +15,7 @@ public final class DashboardNetwork {
         channel.toClient(new HandshakePacket());
         channel.toServer(new SubscribePacket());
         channel.toClient(new ValuesPacket());
+        channel.toServer(new StayAwakePacket());
     }
 
     public static NetworkChannel getChannel() {

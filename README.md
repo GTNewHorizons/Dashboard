@@ -21,8 +21,10 @@ the server too, it sends a few values only the server knows, like TPS or the nex
 
 ## The HUD Editor
 
-To open the editor, first bind **Open Dashboard HUD Editor** in **Controls**, under **Dashboard** (it has no key by default), then press that key.
-Without a key, open it while in a world through **Mod Options**, **Dashboard**, **Config**, then **Open HUD Editor**.
+To open the editor, press **Esc** while in a world and click **Open HUD Editor** at the bottom of the menu. You can also
+bind a key to **Open Dashboard HUD Editor** in **Controls**, under **Dashboard** (it has no key by default). To hide the
+button, turn off **Esc Menu Button** in the Dashboard config, under **Other**. The config has an **Open HUD Editor**
+button too.
 
 Every part of the HUD gets its own box, even when it is not showing right now, so you can always find and grab it.
 
