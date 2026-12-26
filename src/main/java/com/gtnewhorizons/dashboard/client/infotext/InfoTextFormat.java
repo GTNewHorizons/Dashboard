@@ -5,6 +5,8 @@ import java.math.RoundingMode;
 import java.util.Locale;
 import java.util.function.Function;
 
+import net.minecraft.util.ChatAllowedCharacters;
+
 import org.apache.commons.lang3.StringUtils;
 
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
@@ -32,6 +34,7 @@ final class InfoTextFormat {
         false,
         Function.identity(),
         false,
+        null,
         null);
     static final int MAX_DECIMALS = 10;
     private static final int SECONDS_PER_MINUTE = 60;
@@ -45,13 +48,14 @@ final class InfoTextFormat {
     private final boolean roman;
     private final Function<String, String> textCase;
     private final boolean copyable;
+    private final String command;
     private final FormatOptions separatorOptions;
     private final CompactOptions shortOptions;
     private final InfoTextMistake mistake;
 
     private InfoTextFormat(int decimals, boolean keepZeros, RoundingMode rounding, boolean separators, boolean isShort,
         boolean percent, boolean time, boolean roman, Function<String, String> textCase, boolean copyable,
-        InfoTextMistake mistake) {
+        String command, InfoTextMistake mistake) {
         this.decimals = decimals;
         this.keepZeros = keepZeros;
         this.rounding = rounding;
@@ -60,6 +64,7 @@ final class InfoTextFormat {
         this.roman = roman;
         this.textCase = textCase;
         this.copyable = copyable;
+        this.command = command;
         this.mistake = mistake;
         separatorOptions = separators ? new FormatOptions().setDecimalPlaces(decimals)
             .setRoundingMode(rounding) : null;
@@ -79,6 +84,7 @@ final class InfoTextFormat {
             false,
             Function.identity(),
             false,
+            null,
             mistake);
     }
 
@@ -108,8 +114,16 @@ final class InfoTextFormat {
         boolean roman = false;
         Function<String, String> textCase = Function.identity();
         boolean copyable = false;
+        String command = null;
         for (String typed : formats.split("\\|", -1)) {
             String name = typed.replace(" ", "");
+            if (name.startsWith("run=")) {
+                command = readCommand(typed.substring(typed.indexOf('=') + 1));
+                if (command == null) {
+                    return broken(new InfoTextMistake("bad_command"));
+                }
+                continue;
+            }
             if (name.startsWith("decimals=")) {
                 typedDecimals = readDecimals(name.substring("decimals=".length()));
                 if (typedDecimals == null) {
@@ -140,6 +154,9 @@ final class InfoTextFormat {
                 }
             }
         }
+        if (copyable && command != null) {
+            return broken(new InfoTextMistake("copy_and_run"));
+        }
         boolean typed = typedDecimals != null;
         int decimals = typed ? typedDecimals : defaultDecimals;
         return new InfoTextFormat(
@@ -153,7 +170,18 @@ final class InfoTextFormat {
             roman,
             textCase,
             copyable,
+            command,
             null);
+    }
+
+    /**
+     * Null without a / at the start, which would be a chat message. Leaves out what chat does not let you type, since
+     * servers kick players who send it.
+     */
+    private static String readCommand(String text) {
+        String command = ChatAllowedCharacters.filerAllowedCharacters(text)
+            .trim();
+        return command.startsWith("/") && command.length() > 1 ? command : null;
     }
 
     /** Null unless a whole number from 0 to the most decimals. */
@@ -178,6 +206,11 @@ final class InfoTextFormat {
     /** Whether its value can be copied by clicking it in chat. */
     boolean isCopyable() {
         return copyable;
+    }
+
+    /** The command a click in chat runs, or null. */
+    String getCommand() {
+        return command;
     }
 
     /** Null while there is no value, or the number can not be written, like after dividing by zero. */

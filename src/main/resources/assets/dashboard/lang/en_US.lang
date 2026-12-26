@@ -483,6 +483,7 @@ dashboard.info_text.format.lowercase=In small letters: Creative shows creative
 dashboard.info_text.format.uppercase=In capital letters: Creative shows CREATIVE
 dashboard.info_text.format.capitalize=Starts with a capital letter: rain shows Rain
 dashboard.info_text.format.copy=Underlined while chat is open.\nClick it there to copy it\nShift + click copies the whole line
+dashboard.info_text.format.run=Underlined while chat is open.\nClick it there to run the command, like typing it in chat
 dashboard.info_text.click_copy=Click to copy
 dashboard.info_text.click_copy.shift=Shift + click copies the whole line
 dashboard.info_text.click_copy.line=Click to copy the whole line
@@ -534,6 +535,8 @@ dashboard.info_text.mistake.needs_angelica=Needs Angelica, left out without it: 
 dashboard.info_text.mistake.needs_angelica_color=Needs Angelica, the closest Minecraft color is used without it: %s
 dashboard.info_text.mistake.bad_gradient=A gradient needs two colors, like {gradient #FF0000 #00FF00}
 dashboard.info_text.mistake.bad_decimals=decimals= needs a whole number from 0 to %s
+dashboard.info_text.mistake.bad_command=run= needs a command that starts with /, like run=/home
+dashboard.info_text.mistake.copy_and_run=A value can have copy or run=, not both
 
 ### Presets
 dashboard.info_text.panel.preset_lines.tooltip=Ready-made lines
