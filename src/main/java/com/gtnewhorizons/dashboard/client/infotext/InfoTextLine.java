@@ -240,9 +240,38 @@ final class InfoTextLine {
         out.text.append(
             RESET.matcher(text)
                 .replaceAll("$0" + out.formatting));
-        if (format.isCopyable() && hasVisibleText(text)) {
-            out.copyPlaces.add(new int[] { start, out.text.length() });
+        if ((format.isCopyable() || format.getCommand() != null) && hasVisibleText(text)) {
+            out.clickPlaces.add(new ClickPlace(start, out.text.length(), format.getCommand()));
         }
+    }
+
+    /** An icon's name, and maybe the command a click on it runs, like clock|run=/time set day. */
+    private static Piece readIcon(String typed, List<InfoTextMistake> mistakes) {
+        int formatStart = InfoTextFormat.findStart(typed);
+        if (formatStart < 0) {
+            return readIconName(typed, mistakes);
+        }
+        String formats = typed.substring(formatStart + 1);
+        if (formats.indexOf('|') >= 0 || !formats.replace(" ", "")
+            .startsWith("run=")) {
+            return brokenPiece(mistakes, "icon_format");
+        }
+        InfoTextFormat format = InfoTextFormat.read(formats);
+        if (format.isBroken()) {
+            return brokenPiece(mistakes, format.getMistake());
+        }
+        Piece icon = readIconName(
+            typed.substring(0, formatStart)
+                .trim(),
+            mistakes);
+        return (out, tick, markMistakes) -> {
+            int start = out.text.length();
+            int iconsBefore = out.getIconCount();
+            icon.appendTo(out, tick, markMistakes);
+            if (out.getIconCount() > iconsBefore) {
+                out.clickPlaces.add(new ClickPlace(start, out.text.length(), format.getCommand()));
+            }
+        };
     }
 
     /**
@@ -250,7 +279,7 @@ final class InfoTextLine {
      * like effect_1, or your ping bars, which change as they do. Otherwise an item by its id, like minecraft:clock,
      * with its meta after another colon, like minecraft:wool:14, or an effect by its name or id, like effect:speed.
      */
-    private static Piece readIcon(String name, List<InfoTextMistake> mistakes) {
+    private static Piece readIconName(String name, List<InfoTextMistake> mistakes) {
         if (LIVE_EFFECTS.equals(name)) {
             return (out, tick, markMistakes) -> {
                 EntityPlayer player = Minecraft.getMinecraft().thePlayer;
@@ -451,12 +480,12 @@ final class InfoTextLine {
         private final StringBuilder text = new StringBuilder();
         private final List<InfoTextIcon> icons = new ArrayList<>(0);
         private final List<Integer> iconPlaces = new ArrayList<>(0);
-        private final List<int[]> copyPlaces = new ArrayList<>(0);
+        private final List<ClickPlace> clickPlaces = new ArrayList<>(0);
         private final StringBuilder formatting = new StringBuilder();
         private String finished;
         private int width = -1;
         private int[] iconXs;
-        private List<int[]> copyEdges;
+        private boolean clickPlacesMeasured;
 
         /** Like Minecraft, a color also ends the styles before it. */
         private void addFormatting(InfoTextColors.Code added) {
@@ -527,23 +556,21 @@ final class InfoTextLine {
             return iconXs[index];
         }
 
-        /** The left and right end of each value with |copy, from the line's left edge. */
-        List<int[]> getCopyEdges(FontRenderer font) {
-            if (copyEdges == null) {
-                copyEdges = new ArrayList<>(copyPlaces.size());
-                for (int[] place : copyPlaces) {
-                    copyEdges.add(
-                        new int[] { font.getStringWidth(getText().substring(0, place[0])),
-                            font.getStringWidth(getText().substring(0, place[1])) });
+        /** Each value with |copy or |run=, measured. */
+        List<ClickPlace> getClickPlaces(FontRenderer font) {
+            if (!clickPlacesMeasured) {
+                for (ClickPlace place : clickPlaces) {
+                    place.left = font.getStringWidth(getText().substring(0, place.start));
+                    place.right = font.getStringWidth(getText().substring(0, place.end));
                 }
+                clickPlacesMeasured = true;
             }
-            return copyEdges;
+            return clickPlaces;
         }
 
-        /** The value with |copy, without colors. */
-        String getCopyText(int index) {
-            int[] place = copyPlaces.get(index);
-            return removeFormatting(getText().substring(place[0], place[1]));
+        /** The value without colors. */
+        String getPlainText(ClickPlace place) {
+            return removeFormatting(getText().substring(place.start, place.end));
         }
 
         /** The whole line without colors, and without the room its icons take up. */
@@ -555,6 +582,23 @@ final class InfoTextLine {
         private static String removeFormatting(String text) {
             return FORMATTING.matcher(text)
                 .replaceAll("");
+        }
+    }
+
+    /** A value you can click while chat is open. */
+    static final class ClickPlace {
+
+        private final int start;
+        private final int end;
+        /** Null when a click copies the value. */
+        final String command;
+        int left;
+        int right;
+
+        private ClickPlace(int start, int end, String command) {
+            this.start = start;
+            this.end = end;
+            this.command = command;
         }
     }
 

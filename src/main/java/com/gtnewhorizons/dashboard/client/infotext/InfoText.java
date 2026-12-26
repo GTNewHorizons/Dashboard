@@ -197,7 +197,7 @@ public final class InfoText {
                     .draw(x + shown.getIconX(i, font), y);
             }
             if (inChat) {
-                drawCopyLines(shown, font, x, y);
+                drawClickLines(shown, font, x, y);
             }
             y += LINE_HEIGHT;
         }
@@ -211,11 +211,15 @@ public final class InfoText {
         };
     }
 
-    /** The value with |copy at this spot on the screen, or the whole line it is in. Null when there is none. */
-    public static InfoTextCopySpot findCopySpot(int mouseX, int mouseY, int screenWidth, int screenHeight,
+    /**
+     * The value with |copy or |run= at this spot on the screen. Null when there is none.
+     *
+     * @param wholeLine for a value with |copy, the line it is in instead
+     */
+    public static InfoTextClickSpot findClickSpot(int mouseX, int mouseY, int screenWidth, int screenHeight,
         boolean wholeLine) {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
-        InfoTextCopySpot found = null;
+        InfoTextClickSpot found = null;
         for (Block block : BLOCKS.values()) {
             if (block.text == null || !HudLayout.isVisible(block.element)) {
                 continue;
@@ -234,16 +238,15 @@ public final class InfoText {
                 }
                 int lineWidth = shown.getWidth(font);
                 int x = getLineX(block.text, unscaled, lineWidth);
-                List<int[]> copyEdges = shown.getCopyEdges(font);
-                for (int i = 0; i < copyEdges.size(); i++) {
-                    int[] edges = copyEdges.get(i);
-                    HudBounds value = getScreenBounds(placed, scale, x + edges[0], y, edges[1] - edges[0]);
+                for (InfoTextLine.ClickPlace place : shown.getClickPlaces(font)) {
+                    HudBounds value = getScreenBounds(placed, scale, x + place.left, y, place.right - place.left);
                     if (value.contains(mouseX, mouseY)) {
-                        found = wholeLine
-                            ? new InfoTextCopySpot(
+                        found = wholeLine && place.command == null
+                            ? new InfoTextClickSpot(
                                 shown.getPlainText(),
+                                null,
                                 getScreenBounds(placed, scale, x, y, lineWidth))
-                            : new InfoTextCopySpot(shown.getCopyText(i), value);
+                            : new InfoTextClickSpot(shown.getPlainText(place), place.command, value);
                     }
                 }
                 y += LINE_HEIGHT;
@@ -262,11 +265,12 @@ public final class InfoText {
         return new HudBounds(left, top, right - left, bottom - top);
     }
 
-    /** Under each value with |copy. */
-    private static void drawCopyLines(InfoTextLine.Shown shown, FontRenderer font, int x, int y) {
-        for (int[] edges : shown.getCopyEdges(font)) {
+    /** Under each value with |copy or |run=. */
+    private static void drawClickLines(InfoTextLine.Shown shown, FontRenderer font, int x, int y) {
+        for (InfoTextLine.ClickPlace place : shown.getClickPlaces(font)) {
+            int color = (place.command != null ? ColorUtils.runLine : ColorUtils.copyLine).getColor();
             // Without the gap after the last letter
-            Gui.drawRect(x + edges[0], y + 8, x + edges[1] - 1, y + 9, ColorUtils.copyLine.getColor());
+            Gui.drawRect(x + place.left, y + 8, x + place.right - 1, y + 9, color);
             GL11.glColor4f(1, 1, 1, 1);
         }
     }
