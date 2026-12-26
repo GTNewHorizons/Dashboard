@@ -44,6 +44,9 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:TinkersConstruct:1.15.10-GTNH:dev")
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:witchery-69673:2234410"))
 
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:ForgeMultipart:2.0.3:dev") // GuideNH needs 2.0.0 or newer
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:GuideNH:1.4.16:dev")
+
     testImplementation(platform("org.junit:junit-bom:5.14.1"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
