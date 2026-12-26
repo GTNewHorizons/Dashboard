@@ -506,8 +506,11 @@ there.
 Minecraft's effects use these names: `speed`, `slowness`, `haste`, `mining_fatigue`, `strength`, `instant_health`,
 `instant_damage`, `jump_boost`, `nausea`, `regeneration`, `resistance`, `fire_resistance`, `water_breathing`,
 `invisibility`, `blindness`, `night_vision`, `hunger`, `weakness`, `poison`, `wither`, `health_boost`, `absorption`
-and `saturation`. Effects from other mods get a name from their own, in lower case with `_` between words. If a name
-does not work, use the id from `{potion_ids}`.
+and `saturation`.
+
+Effects from other mods use the name their mod gives them inside, which can differ from the one you see in game. For
+example, Thaumcraft's Warp Ward is `{warpward_time}`, Flux Flu is `{visexhaust_time}` and Unnatural Hunger is
+`{unhunger_time}`. If you don't know the name, use the id from `{potion_ids}`.
 
 ### Nearby players
 
