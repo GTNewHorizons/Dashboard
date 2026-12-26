@@ -83,7 +83,8 @@ class InfoTextLineTest {
             "{1|run=} => bad_command", "{1|run=home} => bad_command", "{1|run=/home|copy} => copy_and_run",
             "{#GG0000} => bad_hex", "{gradient #FF0000} => bad_gradient", "{#FF0000} => needs_angelica_color",
             "{rainbow} => needs_angelica", "{max(1)} => needs_two_values", "{min(1, 2} => missing_bracket",
-            "{1, 2} => unexpected", "{round(1, 2, 3)} => round_values", "{icon:texture:} => unknown_texture" })
+            "{1, 2} => unexpected", "{round(1, 2, 3)} => round_values", "{icon:texture:} => unknown_texture",
+            "{icon:texture:|run=/home} => unknown_texture", "{icon:clock|round} => icon_format" })
     void findsMistake(String line, String expectedKey) {
         List<InfoTextMistake> mistakes = InfoTextLine.read(line)
             .getMistakes();
