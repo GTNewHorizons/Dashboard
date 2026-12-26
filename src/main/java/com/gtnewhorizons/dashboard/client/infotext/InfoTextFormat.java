@@ -118,9 +118,11 @@ final class InfoTextFormat {
         for (String typed : formats.split("\\|", -1)) {
             String name = typed.replace(" ", "");
             if (name.startsWith("run=")) {
-                command = readCommand(typed.substring(typed.indexOf('=') + 1));
-                if (command == null) {
-                    return broken(new InfoTextMistake("bad_command"));
+                command = typed.substring(typed.indexOf('=') + 1)
+                    .trim();
+                String mistake = findCommandMistake(command);
+                if (mistake != null) {
+                    return broken(new InfoTextMistake(mistake));
                 }
                 continue;
             }
@@ -175,13 +177,15 @@ final class InfoTextFormat {
     }
 
     /**
-     * Null without a / at the start, which would be a chat message. Leaves out what chat does not let you type, since
-     * servers kick players who send it.
+     * Without a / at the start it would be a chat message, and servers kick players who send characters chat does not
+     * let you type. Null when the command is fine.
      */
-    private static String readCommand(String text) {
-        String command = ChatAllowedCharacters.filerAllowedCharacters(text)
-            .trim();
-        return command.startsWith("/") && command.length() > 1 ? command : null;
+    private static String findCommandMistake(String command) {
+        if (!command.startsWith("/") || command.length() == 1) {
+            return "bad_command";
+        }
+        return ChatAllowedCharacters.filerAllowedCharacters(command)
+            .equals(command) ? null : "command_character";
     }
 
     /** Null unless a whole number from 0 to the most decimals. */
