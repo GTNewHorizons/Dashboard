@@ -81,10 +81,11 @@ class InfoTextLineTest {
             "{if 1 < 2}a{else}b{else}c{end_if} => after_else", "{if 2 + 2}a{end_if} => not_a_check",
             "{1|bogus} => unknown_format", "{1|} => empty_format", "{1|decimals=11} => bad_decimals",
             "{1|run=} => bad_command", "{1|run=home} => bad_command", "{1|run=/home|copy} => copy_and_run",
-            "{#GG0000} => bad_hex", "{gradient #FF0000} => bad_gradient", "{#FF0000} => needs_angelica_color",
-            "{rainbow} => needs_angelica", "{max(1)} => needs_two_values", "{min(1, 2} => missing_bracket",
-            "{1, 2} => unexpected", "{round(1, 2, 3)} => round_values", "{icon:texture:} => unknown_texture",
-            "{icon:texture:|run=/home} => unknown_texture", "{icon:clock|round} => icon_format" })
+            "{1|run=/say §cRed} => command_character", "{#GG0000} => bad_hex", "{gradient #FF0000} => bad_gradient",
+            "{#FF0000} => needs_angelica_color", "{rainbow} => needs_angelica", "{max(1)} => needs_two_values",
+            "{min(1, 2} => missing_bracket", "{1, 2} => unexpected", "{round(1, 2, 3)} => round_values",
+            "{icon:texture:} => unknown_texture", "{icon:texture:|run=/home} => unknown_texture",
+            "{icon:clock|round} => icon_format" })
     void findsMistake(String line, String expectedKey) {
         List<InfoTextMistake> mistakes = InfoTextLine.read(line)
             .getMistakes();

@@ -538,6 +538,7 @@ dashboard.info_text.mistake.needs_angelica_color=需要 Angelica，否则使用�
 dashboard.info_text.mistake.bad_gradient=渐变需要两种颜色，如 {gradient #FF0000 #00FF00}
 dashboard.info_text.mistake.bad_decimals=decimals= 需要一个 0 到 %s 的整数
 # dashboard.info_text.mistake.bad_command=run= needs a command that starts with /, like run=/home
+# dashboard.info_text.mistake.command_character=A command can't have color codes or other characters that chat doesn't allow
 # dashboard.info_text.mistake.copy_and_run=A value can have copy or run=, not both
 # dashboard.info_text.mistake.icon_format=An icon can only have run=, like {icon:clock|run=/home}
 
