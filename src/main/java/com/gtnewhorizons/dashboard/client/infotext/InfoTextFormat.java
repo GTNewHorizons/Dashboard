@@ -118,6 +118,9 @@ final class InfoTextFormat {
         for (String typed : formats.split("\\|", -1)) {
             String name = typed.replace(" ", "");
             if (name.startsWith("run=")) {
+                if (command != null) {
+                    return broken(new InfoTextMistake("two_commands"));
+                }
                 command = typed.substring(typed.indexOf('=') + 1)
                     .trim();
                 String mistake = findCommandMistake(command);
