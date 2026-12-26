@@ -194,6 +194,15 @@ capital.
 underline: **click** it to copy it, without its colors. **Shift + click** copies the whole line. It works together with
 other formats, like `{x|round|copy}`.
 
+`run=` makes a button that runs a command, like `{"Home"|run=/home}`. Nothing changes while you play. Open chat and it
+gets a green underline: hover it to see the command, **click** it to run it.
+
+- The command runs as if you typed it in chat, so you can only use commands you are allowed to use.
+- It has to start with `/`. Spaces are fine, like `{"Day"|run=/time set day}`, but tags and `|` don't work inside it.
+- A command longer than chat allows doesn't run.
+- It works together with other formats, like `{"home"|uppercase|run=/home}`, but not with `copy`.
+- Icons can be buttons too, see [Icons](#icons).
+
 ## Icons
 
 `{icon:...}` draws a small item, effect or picture icon in the line:
@@ -214,6 +223,10 @@ other formats, like `{x|round|copy}`.
 
 To find an item's id, hold it and show `{held_id}`, or look at a block and show `{look_block_id}`. Empty slots draw
 nothing, and so does `{icon:look_block}` while you look at air or a mob.
+
+Add `|run=` to run a command when you click the icon in chat, like `{icon:clock|run=/time set day}`. It is the only
+format icons take, see [Formats](#formats). `{icon:effects|run=...}` is one button for all its icons, and an icon that
+draws nothing can't be clicked.
 
 ## Importing from InGame Info XML
 
