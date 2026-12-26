@@ -245,12 +245,41 @@ final class InfoTextLine {
         }
     }
 
+    /** An icon's name, and maybe the command a click on it runs, like clock|run=/time set day. */
+    private static Piece readIcon(String typed, List<InfoTextMistake> mistakes) {
+        int formatStart = InfoTextFormat.findStart(typed);
+        if (formatStart < 0) {
+            return readIconName(typed, mistakes);
+        }
+        String formats = typed.substring(formatStart + 1);
+        if (formats.indexOf('|') >= 0 || !formats.replace(" ", "")
+            .startsWith("run=")) {
+            return brokenPiece(mistakes, "icon_format");
+        }
+        InfoTextFormat format = InfoTextFormat.read(formats);
+        if (format.isBroken()) {
+            return brokenPiece(mistakes, format.getMistake());
+        }
+        Piece icon = readIconName(
+            typed.substring(0, formatStart)
+                .trim(),
+            mistakes);
+        return (out, tick, markMistakes) -> {
+            int start = out.text.length();
+            int iconsBefore = out.getIconCount();
+            icon.appendTo(out, tick, markMistakes);
+            if (out.getIconCount() > iconsBefore) {
+                out.clickPlaces.add(new ClickPlace(start, out.text.length(), format.getCommand()));
+            }
+        };
+    }
+
     /**
      * One of your own items, like held or hotbar_1, the block you look at, the effects on you, all or one by its place
      * like effect_1, or your ping bars, which change as they do. Otherwise an item by its id, like minecraft:clock,
      * with its meta after another colon, like minecraft:wool:14, or an effect by its name or id, like effect:speed.
      */
-    private static Piece readIcon(String name, List<InfoTextMistake> mistakes) {
+    private static Piece readIconName(String name, List<InfoTextMistake> mistakes) {
         if (LIVE_EFFECTS.equals(name)) {
             return (out, tick, markMistakes) -> {
                 EntityPlayer player = Minecraft.getMinecraft().thePlayer;

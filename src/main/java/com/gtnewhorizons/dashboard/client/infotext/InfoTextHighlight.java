@@ -75,14 +75,16 @@ public final class InfoTextHighlight {
             markExpression(kinds, part.substring(wordEnd), partStart + wordEnd);
         } else if ("else".equals(part) || "end_if".equals(part)) {
             Arrays.fill(kinds, partStart, partStart + part.length(), Kind.KEYWORD);
-        } else if (part.startsWith("icon:")) {
-            Arrays.fill(kinds, partStart, partStart + part.length(), Kind.ICON);
         } else if (InfoTextColors.read(part) != null) {
             markColor(kinds, colors, part, partStart);
         } else {
             int formatStart = InfoTextFormat.findStart(part);
-            String expression = formatStart < 0 ? part : part.substring(0, formatStart);
-            markExpression(kinds, expression, partStart);
+            String value = formatStart < 0 ? part : part.substring(0, formatStart);
+            if (part.startsWith("icon:")) {
+                Arrays.fill(kinds, partStart, partStart + value.length(), Kind.ICON);
+            } else {
+                markExpression(kinds, value, partStart);
+            }
             if (formatStart >= 0) {
                 markFormats(kinds, part, partStart, formatStart);
             }
