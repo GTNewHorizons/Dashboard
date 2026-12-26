@@ -488,6 +488,8 @@ dashboard.info_text.click_copy=Click to copy
 dashboard.info_text.click_copy.shift=Shift + click copies the whole line
 dashboard.info_text.click_copy.line=Click to copy the whole line
 dashboard.info_text.click_copy.done=Copied: %s
+dashboard.info_text.click_run=Click to run
+dashboard.info_text.click_run.too_long=Too long for chat, which takes up to %s characters
 
 ### Tags API
 #### Blood Magic
