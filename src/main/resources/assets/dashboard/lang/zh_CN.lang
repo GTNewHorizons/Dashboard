@@ -177,7 +177,7 @@ dashboard.info_text.panel.preset_lines=预设文本行
 dashboard.info_text.empty=创建一个文本块以开始编写
 dashboard.info_text.import=导入 IGI
 dashboard.info_text.import.tooltip=从 InGame Info XML 导入
-dashboard.info_text.import.tooltip.content=将其中的文本行作为新文本块添加，每个屏幕区域一个\n读取 config/InGameInfoXML.cfg\n对于 config/InGameInfoXML/ 目录，优先使用你所用语言的文件，\n如果没有，则使用另一种语言的文件\n它的第二个文件（如 InGameInfo2.xml）会导入到下一个布局\n你现有的文本块保持不变
+dashboard.info_text.import.tooltip.content=将文件中的文本行添加为新文本块，每个屏幕区域一个\n文件名由 config/InGameInfoXML.cfg 指定，文件位于 config/InGameInfoXML/\n优先使用当前游戏语言的版本，其次是无语言后缀的原文件\n都没有时先用 en_US 版本，再按名称取其他语言的版本\n其第二个文件（如 InGameInfo2.xml）会导入到下一个布局\n你现有的文本块保持不变
 dashboard.info_text.import.done=已导入 %s 个来自 %s 的文本块
 dashboard.info_text.import.done_second=已导入 %s 个来自 %s 的文本块，并将 %s 个来自 %s 的文本块导入布局 %s
 dashboard.info_text.import.second_failed=已导入 %s 个来自 %s 的文本块，但未能将 %s 导入布局 %s：%s
@@ -222,7 +222,7 @@ dashboard.info_text.group.potions=药水效果
 dashboard.info_text.group.nearby_players=附近玩家
 dashboard.info_text.group.colors=颜色
 dashboard.info_text.group.icons=图标
-dashboard.info_text.group.formats=数字格式
+dashboard.info_text.group.formats=格式
 
 ### Tags
 dashboard.info_text.panel.tags.tooltip=文本行中可用的实时数值
@@ -491,7 +491,7 @@ dashboard.info_text.click_copy.done=已复制：%s
 ### Tags API
 #### Blood Magic
 dashboard.info_text.group.bloodmagic=血魔法
-dashboard.info_text.tag.bloodmagic.lp=你灵魂网络中的生命点（LP）。\n需要血魔法
+dashboard.info_text.tag.bloodmagic.lp=你灵魂网络中的生命本质（LP）。\n需要血魔法
 dashboard.info_text.tag.bloodmagic.max_lp=你灵魂网络能容纳的最大 LP，由你绑定的最高级气血宝珠决定。\n需要血魔法
 
 #### GregTech
