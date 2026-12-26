@@ -67,7 +67,7 @@ class InfoTextLineTest {
             "{#FF0000}A => §4A", "{rainbow}A => A", "{max(2, hp, 5)} => 7", "{min(3, 1 + 1) * 2} => 4",
             "{max(1, \"a\")} => {?}", "{round(3.456, 2)} => 3.46", "{round(2.5)} => 3", "{2|roman} => II",
             "{name|lowercase} => steve", "{name|uppercase} => STEVE", "{name|lowercase|capitalize} => Steve",
-            "{3.6|round|copy} => 4" })
+            "{3.6|round|copy} => 4", "{\"Day\"|run=/time set day|uppercase} => DAY" })
     void showsLine(String line, String expected) {
         assertEquals(expected, show(line));
     }
@@ -80,6 +80,7 @@ class InfoTextLineTest {
             "{end_if} => end_if_without_if", "{if 1 < 2}a => unclosed_if",
             "{if 1 < 2}a{else}b{else}c{end_if} => after_else", "{if 2 + 2}a{end_if} => not_a_check",
             "{1|bogus} => unknown_format", "{1|} => empty_format", "{1|decimals=11} => bad_decimals",
+            "{1|run=} => bad_command", "{1|run=home} => bad_command", "{1|run=/home|copy} => copy_and_run",
             "{#GG0000} => bad_hex", "{gradient #FF0000} => bad_gradient", "{#FF0000} => needs_angelica_color",
             "{rainbow} => needs_angelica", "{max(1)} => needs_two_values", "{min(1, 2} => missing_bracket",
             "{1, 2} => unexpected", "{round(1, 2, 3)} => round_values", "{icon:texture:} => unknown_texture" })

@@ -197,7 +197,7 @@ public final class InfoText {
                     .draw(x + shown.getIconX(i, font), y);
             }
             if (inChat) {
-                drawCopyLines(shown, font, x, y);
+                drawClickLines(shown, font, x, y);
             }
             y += LINE_HEIGHT;
         }
@@ -234,16 +234,14 @@ public final class InfoText {
                 }
                 int lineWidth = shown.getWidth(font);
                 int x = getLineX(block.text, unscaled, lineWidth);
-                List<int[]> copyEdges = shown.getCopyEdges(font);
-                for (int i = 0; i < copyEdges.size(); i++) {
-                    int[] edges = copyEdges.get(i);
-                    HudBounds value = getScreenBounds(placed, scale, x + edges[0], y, edges[1] - edges[0]);
-                    if (value.contains(mouseX, mouseY)) {
+                for (InfoTextLine.ClickPlace place : shown.getClickPlaces(font)) {
+                    HudBounds value = getScreenBounds(placed, scale, x + place.left, y, place.right - place.left);
+                    if (place.command == null && value.contains(mouseX, mouseY)) {
                         found = wholeLine
                             ? new InfoTextCopySpot(
                                 shown.getPlainText(),
                                 getScreenBounds(placed, scale, x, y, lineWidth))
-                            : new InfoTextCopySpot(shown.getCopyText(i), value);
+                            : new InfoTextCopySpot(shown.getPlainText(place), value);
                     }
                 }
                 y += LINE_HEIGHT;
@@ -262,11 +260,12 @@ public final class InfoText {
         return new HudBounds(left, top, right - left, bottom - top);
     }
 
-    /** Under each value with |copy. */
-    private static void drawCopyLines(InfoTextLine.Shown shown, FontRenderer font, int x, int y) {
-        for (int[] edges : shown.getCopyEdges(font)) {
+    /** Under each value with |copy or |run=. */
+    private static void drawClickLines(InfoTextLine.Shown shown, FontRenderer font, int x, int y) {
+        for (InfoTextLine.ClickPlace place : shown.getClickPlaces(font)) {
+            int color = (place.command != null ? ColorUtils.runLine : ColorUtils.copyLine).getColor();
             // Without the gap after the last letter
-            Gui.drawRect(x + edges[0], y + 8, x + edges[1] - 1, y + 9, ColorUtils.copyLine.getColor());
+            Gui.drawRect(x + place.left, y + 8, x + place.right - 1, y + 9, color);
             GL11.glColor4f(1, 1, 1, 1);
         }
     }
