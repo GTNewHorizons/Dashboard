@@ -29,6 +29,7 @@ public final class ChatClickControls {
     private static final int LEFT_BUTTON = 0;
     private static final int COPIED_MILLIS = 1500;
     private static final int MAX_COPIED_WIDTH = 200;
+    private static final int TYPING_BAR_HEIGHT = 14;
 
     private static String copied;
     private static long copiedAt;
@@ -44,11 +45,10 @@ public final class ChatClickControls {
         if (!Mouse.getEventButtonState() || Mouse.getEventButton() != LEFT_BUTTON) {
             return false;
         }
-        InfoTextClickSpot spot = InfoText.findClickSpot(
+        InfoTextClickSpot spot = findSpot(
+            chat,
             GuiHelpers.getEventMouseX(chat.width),
             GuiHelpers.getEventMouseY(chat.height),
-            chat.width,
-            chat.height,
             GuiScreen.isShiftKeyDown());
         if (spot == null) {
             return false;
@@ -66,10 +66,24 @@ public final class ChatClickControls {
         return true;
     }
 
+    /** Null over chat messages and the typing bar too, so a click meant for chat never runs a command. */
+    private static InfoTextClickSpot findSpot(GuiChat chat, int mouseX, int mouseY, boolean wholeLine) {
+        if (mouseY >= chat.height - TYPING_BAR_HEIGHT) {
+            return null;
+        }
+        InfoTextClickSpot spot = InfoText.findClickSpot(mouseX, mouseY, chat.width, chat.height, wholeLine);
+        return spot != null && isOverChatMessage() ? null : spot;
+    }
+
+    private static boolean isOverChatMessage() {
+        return Minecraft.getMinecraft().ingameGUI.getChatGUI()
+            .func_146236_a(Mouse.getX(), Mouse.getY()) != null;
+    }
+
     /** Outlines what a click would copy or run. Returns its tooltip, or null when the mouse is not over a value. */
     public static List<String> drawHovered(GuiChat chat, int maxLength, int mouseX, int mouseY) {
         boolean wholeLine = GuiScreen.isShiftKeyDown();
-        InfoTextClickSpot spot = InfoText.findClickSpot(mouseX, mouseY, chat.width, chat.height, wholeLine);
+        InfoTextClickSpot spot = findSpot(chat, mouseX, mouseY, wholeLine);
         if (spot == null) {
             return null;
         }
