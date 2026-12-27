@@ -30,8 +30,9 @@ three layouts can have its own blocks.
 The top half lists the lines of the picked block, one text box per line. The bottom half shows a live preview and the
 **Tags** and **Preset Lines** boxes.
 
-- **Blocks**: pick a block at the top, **Add new block** makes another (up to 20), **Remove block** deletes it. Click
-  the rename button to give it a name (up to 32 characters). **Import IGI** brings in your InGame Info XML lines, see
+- **Blocks**: pick a block at the top, **Add new block** makes another (up to 20). Hold **Remove block** until it fills
+  up to delete the block and all its lines, which can't be undone. Click the rename button to give it a name (up to 32
+  characters). **Import IGI** brings in your InGame Info XML lines, see
   [Importing from InGame Info XML](#importing-from-ingame-info-xml). **Copy from layout** lists the blocks of your
   other layouts: click one to add a copy with the same place, size, and look (**Cancel** goes back). The **Layout**
   button at the top switches to your next layout like the layout key does, **Shift + click** goes back.

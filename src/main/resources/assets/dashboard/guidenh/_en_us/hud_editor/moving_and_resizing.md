@@ -53,7 +53,7 @@ element.
 Happy with an element? Press <Color color="#FFAA00"><KeyBind id="key.dashboard.lock" /></Color> to lock it, so you can't
 change it by accident. Press it again to unlock it.
 
-A locked element also stays the same when you click **Reset** in the menu.
+A locked element also stays the same when you use **Reset** in the menu.
 
 ## Put it back
 

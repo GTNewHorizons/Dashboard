@@ -48,6 +48,8 @@ HUD editor to put the block where you want it.
 - **Expanded view:** splits long lines with ifs over several rows, so they are easier to read.
 - **Copy from layout:** copies a block from one of your other [layouts](/hud_editor/layouts.md). Each layout has its own
   blocks.
+- **Remove block:** <Color color="#FFAA00">hold</Color> it until it fills up to remove the block and all its lines. You
+  can't undo this.
 
 A line with a red frame has a mistake in it. Hold your mouse over it to see what is wrong.
 
