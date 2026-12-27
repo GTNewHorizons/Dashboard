@@ -169,7 +169,8 @@ Besides Minecraft's own HUD, Dashboard can move the HUD of these mods:
 - **IndustrialCraft 2**: the Nano and Quantum helmet HUD (armor charge and held item info)
 - **JourneyMap**: the minimap (needs JourneyMap 5.2.24 or newer)
 - **Overloaded Armor Bar**: its armor bar moves, resizes and hides like the vanilla one
-- **Thaumcraft**: wand vis dial, warp meter, runic shielding, hover harness and research notifications
+- **Thaumcraft**: wand vis dial, warp meter, runic shielding, hover harness and research notifications. Dashboard also
+  adds Info Text tags for your warp
 - **Tinkers' Construct**: its crosshair setting, and its hearts move with the health bar. Dashboard also adds a
   **Belt Hotbar** that shows the items in your Traveller's Belt (hidden by default, turn it on in the editor)
 - **Witchery**: vampire blood meter, the blood of the creature you look at, infusion energy and creature power bars,
@@ -179,7 +180,9 @@ More mods are on the way.
 
 ### Mods using the Dashboard API
 
-These mods use Dashboard's API to make their own HUD movable. This needs a recent version of both the mod and Dashboard:
+These mods add their own HUD or Info Text tags to Dashboard. This needs a recent version of both the mod and Dashboard.
+
+#### Movable elements:
 
 - **Adventure Backpack**: potion icons and tanks
 - **Akashic Tome**: the book hint next to the crosshair
@@ -206,6 +209,11 @@ These mods use Dashboard's API to make their own HUD movable. This needs a recen
 - **Thaumic Tinkerer**: Dislocation focus box, Kami tool mode text, and soul hearts
 - **Waila**: the block info box (also when drawn by ChromaticTooltips, with a recent ChromaticTooltipsCompat)
 <!-- **Botania**: ??? -->
+
+#### Info Text tags:
+
+- **Blood Magic**: your LP, incense and Omega armor
+<!-- **GregTech**: ore vein chunks -->
 
 ## Settings
 
