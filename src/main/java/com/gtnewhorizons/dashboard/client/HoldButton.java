@@ -12,7 +12,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 /** A button that only works when held down. */
 @SideOnly(Side.CLIENT)
 final class HoldButton extends GuiButton {
-    
+
     private static final int HOLD_MILLIS = 750;
     private static final int LEFT_BUTTON = 0;
 
