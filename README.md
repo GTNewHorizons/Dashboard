@@ -201,7 +201,7 @@ These mods use Dashboard's API to make their own HUD movable. This needs a recen
 - **TaskNH**: the pinned task list
 - **Thaumic Tinkerer**: Dislocation focus box, Kami tool mode text and soul hearts
 - **Waila**: the block info box (also when drawn by ChromaticTooltips, with a recent ChromaticTooltipsCompat)
-<!--Bogo/Draconic - **Botania**: ??? -->
+<!-- **Botania**: ??? -->
 
 ## Settings
 
@@ -244,6 +244,7 @@ https://www.youtube.com/watch?v=rp25bB1iAa8
 
 #### Bar themes:
 - **Vanilla+** and **Neon Dreams** by [Embri](https://github.com/Graymare)
+- **Lathe** by [Ender Non](https://github.com/EnderNon)
 
 ## License
 
