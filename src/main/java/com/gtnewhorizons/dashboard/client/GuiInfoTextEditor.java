@@ -83,6 +83,12 @@ public class GuiInfoTextEditor extends GuiScreen {
     private final List<RowField> rowFields = new ArrayList<>();
     private final List<List<String>> lineRows = new ArrayList<>();
     private final Map<String, InfoTextHistory> histories = new HashMap<>();
+    /** Kept through rebuilds, since the click that starts the hold causes one. */
+    private final HoldButton removeBlockButton = new HoldButton(
+        BUTTON_REMOVE_BLOCK,
+        BLOCK_LIST_WIDTH,
+        translate("remove_block"),
+        this::removeBlock);
     private boolean typedSinceSplit;
     private Map<String, InfoTextBlock> blocks;
     private List<String> blockIds = new ArrayList<>();
@@ -199,12 +205,10 @@ public class GuiInfoTextEditor extends GuiScreen {
         addButton(BUTTON_IMPORT, MARGIN, importY, BLOCK_LIST_WIDTH, translate("import")).enabled = hasRoom && !copying;
         addButton(BUTTON_NEW_BLOCK, MARGIN, newBlockY, BLOCK_LIST_WIDTH, translate("new_block")).enabled = hasRoom
             && !copying;
-        addButton(
-            BUTTON_REMOVE_BLOCK,
-            MARGIN,
-            removeBlockY,
-            BLOCK_LIST_WIDTH,
-            translate("remove_block")).enabled = selectedId != null && !copying;
+        removeBlockButton.xPosition = MARGIN;
+        removeBlockButton.yPosition = removeBlockY;
+        removeBlockButton.enabled = selectedId != null && !copying;
+        buttonList.add(removeBlockButton);
         String done = StatCollector.translateToLocal("dashboard.editor.button.done");
         int doneWidth = ButtonFit.getWidth(done, BOTTOM_BUTTON_WIDTH);
         addButton(
@@ -550,11 +554,8 @@ public class GuiInfoTextEditor extends GuiScreen {
                 "dashboard.info_text.block_name",
                 selectedId.substring(InfoText.ID_PREFIX.length()));
             linesScrollbar.scrollToTop();
-        } else if (button.id == BUTTON_REMOVE_BLOCK && selectedId != null) {
-            // A later block can get the same id
-            histories.remove(selectedId);
-            HudLayout.removeInfoTextBlock(selectedId);
-            selectedId = null;
+        } else if (button.id == BUTTON_REMOVE_BLOCK) {
+            removeBlockButton.startHold();
         } else if (button.id >= BUTTON_LINE && block != null) {
             int line = (button.id - BUTTON_LINE) / 3;
             getHistory().beforeChange(block.lines, line);
@@ -584,6 +585,14 @@ public class GuiInfoTextEditor extends GuiScreen {
             switchLayout();
         }
         // Rebuilt on the next frame, since the clicked button list is still being looped over
+        rebuildNeeded = true;
+    }
+
+    private void removeBlock() {
+        // A later block can get the same id
+        histories.remove(selectedId);
+        HudLayout.removeInfoTextBlock(selectedId);
+        selectedId = null;
         rebuildNeeded = true;
     }
 
@@ -838,6 +847,7 @@ public class GuiInfoTextEditor extends GuiScreen {
 
     @Override
     public void updateScreen() {
+        removeBlockButton.update();
         if (renaming && nameField != null) {
             nameField.updateCursorCounter();
         }
@@ -941,6 +951,10 @@ public class GuiInfoTextEditor extends GuiScreen {
             }
             if (button.id == BUTTON_ADD_LINE) {
                 return GuiHelpers.getTooltip("dashboard.info_text.add_line");
+            }
+            // Not while held, since it would cover the button filling up
+            if (button.id == BUTTON_REMOVE_BLOCK && !removeBlockButton.isHeld()) {
+                return getTooltip("remove_block");
             }
             if (button.id == BUTTON_IMPORT) {
                 return getTooltip("import");
