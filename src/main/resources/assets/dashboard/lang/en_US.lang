@@ -500,6 +500,12 @@ dashboard.info_text.click_run.too_long=Too long for chat, which takes up to %s c
 dashboard.info_text.group.bloodmagic=Blood Magic
 dashboard.info_text.tag.bloodmagic.lp=Life Points (LP) in your Soul Network.\nNeeds Blood Magic
 dashboard.info_text.tag.bloodmagic.max_lp=The most LP your Soul Network can hold, set by the best Blood Orb you bound.\nNeeds Blood Magic
+dashboard.info_text.tag.bloodmagic.incense=Your incense from an Incense Crucible, up to 3500.\nEvery 10 gives 1% more LP when you sacrifice, which uses it all up.\nNeeds Blood Magic
+dashboard.info_text.tag.bloodmagic.reagent=The reagent powering your Omega armor, like aquasalus.\nEmpty when there is none.\nNeeds Blood Magic
+dashboard.info_text.tag.bloodmagic.reagent_amount=How much reagent your Omega armor has left.\nThe armor turns back when it runs out.\nNeeds Blood Magic
+dashboard.info_text.tag.bloodmagic.max_reagent_amount=How much reagent your Omega armor started with.\nNeeds Blood Magic
+dashboard.info_text.tag.bloodmagic.extra_health=The extra health your Omega armor gives you right now.\nNeeds Blood Magic
+dashboard.info_text.tag.bloodmagic.max_extra_health=The most extra health your Omega armor can give you.\nNeeds Blood Magic
 
 #### GregTech
 dashboard.info_text.group.gregtech=GregTech

@@ -694,7 +694,7 @@ Most servers keep their seed secret. Then `{seed}` and `{slime_chunk}` only work
 
 Some mods add tags of their own. They only work with that mod installed, in a version that has them.
 
-<table width="340" widths="155,185" cellpadding="4">
+<table width="340" widths="175,165" cellpadding="4">
   <tr>
     <th>Tag</th>
     <th>Value</th>
@@ -706,6 +706,30 @@ Some mods add tags of their own. They only work with that mod installed, in a ve
   <tr>
     <td><code>bloodmagic:max_lp</code></td>
     <td>The most LP it can hold, from your best Blood Orb</td>
+  </tr>
+  <tr>
+    <td><code>bloodmagic:incense</code></td>
+    <td>Your incense, up to 3500. Every 10 gives 1% more LP when you sacrifice</td>
+  </tr>
+  <tr>
+    <td><code>bloodmagic:reagent</code></td>
+    <td>The reagent powering your Omega armor, empty when none</td>
+  </tr>
+  <tr>
+    <td><code>bloodmagic:reagent_amount</code></td>
+    <td>How much reagent the armor has left</td>
+  </tr>
+  <tr>
+    <td><code>bloodmagic:max_reagent_amount</code></td>
+    <td>How much reagent the armor started with</td>
+  </tr>
+  <tr>
+    <td><code>bloodmagic:extra_health</code></td>
+    <td>The extra health the armor gives you right now</td>
+  </tr>
+  <tr>
+    <td><code>bloodmagic:max_extra_health</code></td>
+    <td>The most extra health the armor can give you</td>
   </tr>
   <tr>
     <td><code>gregtech:ore_chunk</code></td>
