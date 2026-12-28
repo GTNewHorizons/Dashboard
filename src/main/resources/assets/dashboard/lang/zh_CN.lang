@@ -29,8 +29,8 @@ dashboard.editor.title=Dashboard HUD 编辑器
 ## Buttons
 dashboard.editor.button.done=完成
 dashboard.editor.button.reset=重置
-# dashboard.editor.reset_tooltip=Hold to reset every element shown in the editor
-# dashboard.editor.reset_tooltip.locked=Locked elements stay as they are
+dashboard.editor.reset_tooltip=按住可重置编辑器中显示的所有元素
+dashboard.editor.reset_tooltip.locked=已锁定的元素保持不变
 dashboard.editor.button.customize=自定义
 dashboard.editor.customize_tooltip=更改 HUD 的外观
 dashboard.editor.button.info_text=信息文本
@@ -158,8 +158,8 @@ dashboard.element.info_text=信息文本：%s
 dashboard.info_text.title=信息文本
 dashboard.info_text.new_block=添加新文本块
 dashboard.info_text.remove_block=删除文本块
-# dashboard.info_text.remove_block.tooltip=Hold to remove this block and all its lines
-# dashboard.info_text.remove_block.tooltip.content=This can't be undone
+dashboard.info_text.remove_block.tooltip=按住可删除此文本块及其所有文本行
+dashboard.info_text.remove_block.tooltip.content=此操作无法撤销
 dashboard.info_text.block_name=文本块 %s
 dashboard.info_text.align=对齐
 dashboard.info_text.align.left=左
@@ -487,25 +487,22 @@ dashboard.info_text.format.lowercase=显示为小写字母：Creative 显示为 
 dashboard.info_text.format.uppercase=显示为大写字母：Creative 显示为 CREATIVE
 dashboard.info_text.format.capitalize=首字母大写：rain 显示为 Rain
 dashboard.info_text.format.copy=打开聊天栏时显示下划线。\n在聊天栏中点击即可复制该值\nShift + 点击可复制整行
-# dashboard.info_text.format.run=Underlined while chat is open.\nClick it there to run the command, like typing it in chat\nAlso for icons: {icon:clock|run=/home}
 dashboard.info_text.click_copy=点击复制
 dashboard.info_text.click_copy.shift=Shift + 点击可复制整行
 dashboard.info_text.click_copy.line=点击复制整行
 dashboard.info_text.click_copy.done=已复制：%s
-# dashboard.info_text.click_run=Click to run
-# dashboard.info_text.click_run.too_long=Too long for chat, which takes up to %s characters
 
 ### Tags API
 #### Blood Magic
 dashboard.info_text.group.bloodmagic=血魔法
 dashboard.info_text.tag.bloodmagic.lp=你灵魂网络中的生命本质（LP）。\n需要血魔法
 dashboard.info_text.tag.bloodmagic.max_lp=你灵魂网络能容纳的最大 LP，由你绑定的最高级气血宝珠决定。\n需要血魔法
-# dashboard.info_text.tag.bloodmagic.incense=Your incense from an Incense Crucible, up to 3500.\nEvery 10 gives 1% more LP when you sacrifice, which uses it all up.\nNeeds Blood Magic
-# dashboard.info_text.tag.bloodmagic.reagent=The reagent powering your Omega armor, like aquasalus.\nEmpty when there is none.\nNeeds Blood Magic
-# dashboard.info_text.tag.bloodmagic.reagent_amount=How much reagent your Omega armor has left.\nThe armor turns back when it runs out.\nNeeds Blood Magic
-# dashboard.info_text.tag.bloodmagic.max_reagent_amount=How much reagent your Omega armor started with.\nNeeds Blood Magic
-# dashboard.info_text.tag.bloodmagic.extra_health=The extra health your Omega armor gives you right now.\nNeeds Blood Magic
-# dashboard.info_text.tag.bloodmagic.max_extra_health=The most extra health your Omega armor can give you.\nNeeds Blood Magic
+dashboard.info_text.tag.bloodmagic.incense=你从香炉获得的熏香，最高 3500。\n每 10 点使你在献祭时多获得 1% 的 LP，献祭会将其全部消耗。\n需要血魔法
+dashboard.info_text.tag.bloodmagic.reagent=为欧米伽盔甲供能的试剂，如 aquasalus。\n没有时为空。\n需要血魔法
+dashboard.info_text.tag.bloodmagic.reagent_amount=欧米伽盔甲剩余的试剂量。\n耗尽时盔甲会变回原样。\n需要血魔法
+dashboard.info_text.tag.bloodmagic.max_reagent_amount=欧米伽盔甲初始拥有的试剂量。\n需要血魔法
+dashboard.info_text.tag.bloodmagic.extra_health=欧米伽盔甲当前提供的额外生命值。\n需要血魔法
+dashboard.info_text.tag.bloodmagic.max_extra_health=欧米伽盔甲能提供的最大额外生命值。\n需要血魔法
 
 #### GregTech
 dashboard.info_text.group.gregtech=格雷科技
@@ -547,11 +544,6 @@ dashboard.info_text.mistake.needs_angelica=需要 Angelica，否则会忽略：%
 dashboard.info_text.mistake.needs_angelica_color=需要 Angelica，否则使用最接近的 Minecraft 颜色：%s
 dashboard.info_text.mistake.bad_gradient=渐变需要两种颜色，如 {gradient #FF0000 #00FF00}
 dashboard.info_text.mistake.bad_decimals=decimals= 需要一个 0 到 %s 的整数
-# dashboard.info_text.mistake.bad_command=run= needs a command that starts with /, like run=/home
-# dashboard.info_text.mistake.command_character=A command can't have color codes or other characters that chat doesn't allow
-# dashboard.info_text.mistake.two_commands=A value can have only one run=
-# dashboard.info_text.mistake.copy_and_run=A value can have copy or run=, not both
-# dashboard.info_text.mistake.icon_format=An icon can only have run=, like {icon:clock|run=/home}
 
 ### Presets
 dashboard.info_text.panel.preset_lines.tooltip=预制的文本行
@@ -931,6 +923,11 @@ dashboard.status_effects.level_size=大小
 dashboard.status_effects.level_one=等级 I
 dashboard.status_effects.level_outline=等级描边
 
+# Counting sheep in bed; don't ask
+dashboard.counting_sheep.sleep=去睡觉
+dashboard.counting_sheep.counter=%s 只羊
+dashboard.counting_sheep.enough=够了！
+
 # Bar themes
 dashboard.theme.vanilla=原版
 
@@ -1050,6 +1047,12 @@ dashboard.config.editor.status_effect_pulse_seconds.tooltip=状态效果剩余�
 dashboard.config.other=其他
 dashboard.config.other.tooltip=只能在此处更改的设置
 
+dashboard.config.other.esc_menu_button=Esc 菜单按钮
+dashboard.config.other.esc_menu_button.tooltip=在 Esc 菜单中显示一个打开 HUD 编辑器的按钮
+dashboard.config.other.counting_sheep=数羊
+dashboard.config.other.counting_sheep.tooltip=当你睡不着时
+dashboard.config.other.counting_sheep_chance=数羊概率
+dashboard.config.other.counting_sheep_chance.tooltip=发生的频率，以百分比计
 dashboard.config.other.show_images=显示图片
 dashboard.config.other.show_images.tooltip=显示来自资源包和 config/dashboard/images 文件夹的图片，可用按键切换
 dashboard.config.other.pickup_feed_seconds=物品拾取显示时间
@@ -1060,8 +1063,6 @@ dashboard.config.other.extra_utilities_tps_with_hud=Extra Utilities 的 TPS 随 
 dashboard.config.other.extra_utilities_tps_with_hud.tooltip=将 Extra Utilities 的 /xu_tps 行随 HUD 一起绘制在打开的界面之后\n关闭：像 Extra Utilities 原本那样显示在最上层
 dashboard.config.other.active_layout=当前布局
 dashboard.config.other.active_layout.tooltip=使用哪一个 HUD 布局。每个布局都会记住各自元素的坐标、大小和外观
-# dashboard.config.other.esc_menu_button=Esc Menu Button
-# dashboard.config.other.esc_menu_button.tooltip=Show a button in the Esc menu that opens the HUD editor
 
 dashboard.config.server=服务器
 dashboard.config.server.tooltip=由服务端读取；单人游戏中服务端就是你自己的世界
