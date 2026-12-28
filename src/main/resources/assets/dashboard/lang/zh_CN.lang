@@ -487,10 +487,13 @@ dashboard.info_text.format.lowercase=显示为小写字母：Creative 显示为 
 dashboard.info_text.format.uppercase=显示为大写字母：Creative 显示为 CREATIVE
 dashboard.info_text.format.capitalize=首字母大写：rain 显示为 Rain
 dashboard.info_text.format.copy=打开聊天栏时显示下划线。\n在聊天栏中点击即可复制该值\nShift + 点击可复制整行
+dashboard.info_text.format.run=打开聊天栏时显示下划线。\n在聊天栏中点击即可运行该命令，如同在聊天中输入一样\n也适用于图标：{icon:clock|run=/home}
 dashboard.info_text.click_copy=点击复制
 dashboard.info_text.click_copy.shift=Shift + 点击可复制整行
 dashboard.info_text.click_copy.line=点击复制整行
 dashboard.info_text.click_copy.done=已复制：%s
+dashboard.info_text.click_run=点击运行
+dashboard.info_text.click_run.too_long=对聊天栏来说太长，聊天栏最多支持 %s 个字符
 
 ### Tags API
 #### Blood Magic
@@ -544,6 +547,11 @@ dashboard.info_text.mistake.needs_angelica=需要 Angelica，否则会忽略：%
 dashboard.info_text.mistake.needs_angelica_color=需要 Angelica，否则使用最接近的 Minecraft 颜色：%s
 dashboard.info_text.mistake.bad_gradient=渐变需要两种颜色，如 {gradient #FF0000 #00FF00}
 dashboard.info_text.mistake.bad_decimals=decimals= 需要一个 0 到 %s 的整数
+dashboard.info_text.mistake.bad_command=run= 需要一个以 / 开头的命令，如 run=/home
+dashboard.info_text.mistake.command_character=命令不能包含颜色代码或聊天不允许的其他字符
+dashboard.info_text.mistake.two_commands=一个值只能有一个 run=
+dashboard.info_text.mistake.copy_and_run=一个值只能有 copy 或 run= 之一
+dashboard.info_text.mistake.icon_format=图标只能有 run=，如 {icon:clock|run=/home}
 
 ### Presets
 dashboard.info_text.panel.preset_lines.tooltip=预制的文本行
