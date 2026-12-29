@@ -97,7 +97,8 @@ never moves.
   for elements that are tiny or covered by others.
 - **Mods**: a list of mods with tick boxes. Only Minecraft and Dashboard are ticked at first, so the editor starts
   tidy. Tick a mod to arrange its elements too. Unticked mods still show in game.
-- **Reset**: puts every element shown in the editor back where it started.
+- **Reset**: hold it until it fills up to put every element shown in the editor back where it started. Locked elements
+  stay as they are.
 - **Customize**: opens the styling options below.
 - **Done**: saves and closes the editor.
 

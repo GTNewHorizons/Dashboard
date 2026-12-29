@@ -42,7 +42,7 @@ Hold your mouse over a box to see its name, size, and the mod it comes from.
   </tr>
   <tr>
     <td>Reset</td>
-    <td>Puts every element in the editor back to how it was at first, except the locked ones.</td>
+    <td><Color color="#FFAA00">Hold</Color> it until it fills up to put every element in the editor back to how it was at first, except the locked ones.</td>
   </tr>
   <tr>
     <td>Customize</td>
@@ -82,9 +82,9 @@ Hold your mouse over a box to see its name, size, and the mod it comes from.
 > Is the menu in your way? <Color color="#FFAA00">Drag</Color> it somewhere else, or press
 > <Color color="#FFAA00"><KeyBind id="key.dashboard.hide_menu" /></Color> to hide it. Press it again to bring it back.
 
-> [!WARNING]
-> The **Reset** button does not ask first. To put back just one element, move your mouse over it and press
-> <Color color="#FFAA00"><KeyBind id="key.dashboard.reset" /></Color> instead.
+> [!TIP]
+> Want to put back just one element? Move your mouse over it and press
+> <Color color="#FFAA00"><KeyBind id="key.dashboard.reset" /></Color> instead of using the **Reset** button.
 
 The keys shown here are your current ones. Change them in **Options > Controls**, under **Dashboard Editor**.
 

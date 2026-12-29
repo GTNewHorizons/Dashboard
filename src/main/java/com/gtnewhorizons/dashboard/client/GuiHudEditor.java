@@ -72,6 +72,7 @@ public class GuiHudEditor extends GuiScreen {
     private final Map<HudElement, HudBounds> boxBounds = new IdentityHashMap<>();
     private final List<List<GuiButton>> buttonRows = new ArrayList<>();
     private final List<ToggleButton> toggleButtons = new ArrayList<>();
+    private HoldButton resetButton;
     private GuiButton customizeButton;
     private GuiButton infoTextButton;
     private GuiButton modsButton;
@@ -124,7 +125,9 @@ public class GuiHudEditor extends GuiScreen {
 
         List<GuiButton> actionButtons = new ArrayList<>();
         actionButtons.add(createButton(BUTTON_DONE, StatCollector.translateToLocal("dashboard.editor.button.done")));
-        actionButtons.add(createButton(BUTTON_RESET, StatCollector.translateToLocal("dashboard.editor.button.reset")));
+        String reset = StatCollector.translateToLocal("dashboard.editor.button.reset");
+        resetButton = new HoldButton(BUTTON_RESET, getButtonWidth(reset), reset, GuiHudEditor::resetShownMods);
+        actionButtons.add(resetButton);
         elementsButton = createButton(
             BUTTON_ELEMENTS,
             StatCollector.translateToLocal("dashboard.editor.button.elements"));
@@ -520,6 +523,11 @@ public class GuiHudEditor extends GuiScreen {
             if (button.mousePressed(mc, mouseX, mouseY)) {
                 lines.add(getToggleStateText(button.id));
             }
+        }
+        // Not while held, since it would cover the button filling up
+        if (!resetButton.isHeld() && resetButton.mousePressed(mc, mouseX, mouseY)) {
+            lines.add(translate("reset_tooltip"));
+            lines.add(noteLine("reset_tooltip.locked"));
         }
         if (customizeButton.mousePressed(mc, mouseX, mouseY)) {
             lines.add(translate("customize_tooltip"));
@@ -1344,7 +1352,7 @@ public class GuiHudEditor extends GuiScreen {
     protected void actionPerformed(GuiButton button) {
         switch (button.id) {
             case BUTTON_DONE -> mc.displayGuiScreen(null);
-            case BUTTON_RESET -> resetShownMods();
+            case BUTTON_RESET -> resetButton.startHold();
             case BUTTON_CUSTOMIZE -> mc.displayGuiScreen(new GuiBarCustomize(this));
             case BUTTON_INFO_TEXT -> mc.displayGuiScreen(new GuiInfoTextEditor(this));
             case BUTTON_MODS -> modFilter.toggle();
@@ -1367,6 +1375,7 @@ public class GuiHudEditor extends GuiScreen {
 
     @Override
     public void updateScreen() {
+        resetButton.update();
         elementList.updateCursor();
     }
 

@@ -29,6 +29,8 @@ dashboard.editor.title=Dashboard HUD Editor
 ## Buttons
 dashboard.editor.button.done=Done
 dashboard.editor.button.reset=Reset
+dashboard.editor.reset_tooltip=Hold to reset every element shown in the editor
+dashboard.editor.reset_tooltip.locked=Locked elements stay as they are
 dashboard.editor.button.customize=Customize
 dashboard.editor.customize_tooltip=Change how the HUD looks
 dashboard.editor.button.info_text=Info Text
@@ -156,6 +158,8 @@ dashboard.element.info_text=Info Text: %s
 dashboard.info_text.title=Info Text
 dashboard.info_text.new_block=Add new block
 dashboard.info_text.remove_block=Remove block
+dashboard.info_text.remove_block.tooltip=Hold to remove this block and all its lines
+dashboard.info_text.remove_block.tooltip.content=This can't be undone
 dashboard.info_text.block_name=Block %s
 dashboard.info_text.align=Align
 dashboard.info_text.align.left=Left

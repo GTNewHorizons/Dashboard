@@ -29,6 +29,8 @@ dashboard.editor.title=Dashboard HUD 编辑器
 ## Buttons
 dashboard.editor.button.done=完成
 dashboard.editor.button.reset=重置
+# dashboard.editor.reset_tooltip=Hold to reset every element shown in the editor
+# dashboard.editor.reset_tooltip.locked=Locked elements stay as they are
 dashboard.editor.button.customize=自定义
 dashboard.editor.customize_tooltip=更改 HUD 的外观
 dashboard.editor.button.info_text=信息文本
@@ -156,6 +158,8 @@ dashboard.element.info_text=信息文本：%s
 dashboard.info_text.title=信息文本
 dashboard.info_text.new_block=添加新文本块
 dashboard.info_text.remove_block=删除文本块
+# dashboard.info_text.remove_block.tooltip=Hold to remove this block and all its lines
+# dashboard.info_text.remove_block.tooltip.content=This can't be undone
 dashboard.info_text.block_name=文本块 %s
 dashboard.info_text.align=对齐
 dashboard.info_text.align.left=左
