@@ -49,7 +49,7 @@ You can use the 16 chat colors: black, <Color color="#0000AA">dark_blue</Color>,
 <Color color="#FFFF55">yellow</Color> and <Color color="#FFFFFF">white</Color>.
 
 The styles are `{bold}`, `{italic}`, `{underline}`, `{strikethrough}` and `{obfuscated}`. With `{reset}` you go back to
-normal white text.
+default white text.
 
 A color also ends the styles before it. So write the color first, then the style: `{red}{bold}Danger`.
 
@@ -105,7 +105,7 @@ instead:
 
 When nothing is left to show in a line, the whole line is hidden and the ones below move up.
 
-These are the checks you can use:
+These are the comparison operators that you can use:
 
 - `<` smaller, `>` bigger, `<=` smaller or the same, `>=` bigger or the same
 - `==` the same, `!=` not the same. This works for text too, in quotes: `{if biome == "Plains"}`

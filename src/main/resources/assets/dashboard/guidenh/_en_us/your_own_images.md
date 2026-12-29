@@ -13,7 +13,7 @@ navigation:
 
 # Your Own Images
 
-Put any picture on your screen: a crafting plan, a map, a photo of your cat.
+Put any picture on your screen: a crafting plan, a map, a photo of your cat, etc.
 
 ## Add a picture
 
@@ -60,5 +60,5 @@ default.
 
 ## More settings
 
-You can also make a picture see-through, or make it move. That takes a small settings file, which the
+You can also make a picture transparent, or make it move. That takes a small settings file, which the
 [Texture Guide](https://github.com/GTNewHorizons/Dashboard/blob/master/docs/TextureGuide.md) on GitHub explains.

@@ -13,7 +13,7 @@ navigation:
 # Status Effects
 
 Dashboard shows your potion effects on the screen, so you don't have to open your inventory to see how long they last.
-Like any element, you can move, resize or hide them in the HUD editor.
+Like any element, you can move, resize, or hide them in the HUD editor.
 
 To change how they look, open **Customize**, then **Status Effects**. The samples at the end of the section show every
 change right away.

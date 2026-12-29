@@ -72,7 +72,7 @@ These are all the formats:
   </tr>
   <tr>
     <td><code>roman</code></td>
-    <td>As a Roman number</td>
+    <td>As a roman numeral</td>
     <td>2 shows II</td>
   </tr>
   <tr>
@@ -114,7 +114,7 @@ Add `|run=` and a command to make a button:
 Open the chat and it gets a green underline. Hold your mouse over it to see the command, and
 <Color color="#FFAA00">click</Color> to run it.
 
-It works as if you typed the command yourself, so it only works for commands you are allowed to use.
+It works as if you typed the command yourself, so it only works for commands that you are allowed to use.
 
 ## Icons
 
@@ -149,7 +149,7 @@ There are more kinds of icons:
   </tr>
   <tr>
     <td><code>{icon:helmet}</code></td>
-    <td>The armor you wear, also chestplate, leggings and boots</td>
+    <td>The armor you wear, also chestplate, leggings, and boots</td>
   </tr>
   <tr>
     <td><code>{icon:hotbar_1}</code></td>

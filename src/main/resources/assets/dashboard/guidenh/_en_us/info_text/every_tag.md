@@ -21,7 +21,7 @@ All the values you can show with [Info Text](./info_text.md). Write them in brac
 > Looking for just one? The **Tags** list in the editor has a search box. <Color color="#FFAA00">Click</Color> a tag
 > there to add it to your line.
 
-Tags that are `true` or `false` are made for ifs, like `{if raining}`. See [Writing Lines](./writing_lines.md).
+Tags that are `true` or `false` are made for if statements, like `{if raining}`. See [Writing Lines](./writing_lines.md).
 
 ## Position
 
@@ -52,7 +52,7 @@ Tags that are `true` or `false` are made for ifs, like `{if raining}`. See [Writ
   </tr>
   <tr>
     <td><code>facing_name</code></td>
-    <td>The way you look, like North</td>
+    <td>The direction you are facing, like North</td>
   </tr>
   <tr>
     <td><code>fine_facing_name</code></td>
@@ -109,7 +109,7 @@ Tags that are `true` or `false` are made for ifs, like `{if raining}`. See [Writ
   </tr>
   <tr>
     <td><code>difficulty</code> <code>difficulty_id</code></td>
-    <td>peaceful, easy, normal or hard, and the same as 0 to 3</td>
+    <td>peaceful, easy, normal, or hard and the same as 0 to 3</td>
   </tr>
   <tr>
     <td><code>hardcore</code></td>
@@ -137,7 +137,7 @@ Tags that are `true` or `false` are made for ifs, like `{if raining}`. See [Writ
   </tr>
   <tr>
     <td><code>weather</code></td>
-    <td>clear, rain or thunder</td>
+    <td>clear, rain, or thunder</td>
   </tr>
   <tr>
     <td><code>raining</code></td>
@@ -292,7 +292,7 @@ Use the time format for seconds, so `{play_time|time}` shows 1:02:05.
   </tr>
   <tr>
     <td><code>saturation</code></td>
-    <td>Your hidden saturation, used up before food</td>
+    <td>Your saturation, used up before food</td>
   </tr>
   <tr>
     <td><code>exhaustion</code></td>
@@ -336,7 +336,7 @@ Use the time format for seconds, so `{play_time|time}` shows 1:02:05.
   </tr>
   <tr>
     <td><code>gamemode</code> <code>gamemode_id</code></td>
-    <td>Survival, Creative, Adventure or Spectator, and the same as 0 to 3. Spectator needs Et Futurum Requiem.</td>
+    <td>Survival, Creative, Adventure, or Spectator and the same as 0 to 3. Spectator needs Et Futurum Requiem.</td>
   </tr>
   <tr>
     <td><code>username</code></td>
@@ -377,7 +377,7 @@ Use the time format for seconds, so `{play_time|time}` shows 1:02:05.
   </tr>
   <tr>
     <td><code>sneaking</code> <code>sprinting</code> <code>flying</code></td>
-    <td><code>true</code> while you sneak, sprint or fly</td>
+    <td><code>true</code> while you sneak, sprint, or fly</td>
   </tr>
   <tr>
     <td><code>on_ground</code> <code>in_water</code></td>
@@ -385,7 +385,7 @@ Use the time format for seconds, so `{play_time|time}` shows 1:02:05.
   </tr>
   <tr>
     <td><code>riding</code> <code>riding_horse</code></td>
-    <td><code>true</code> while you ride anything, or a horse, donkey or mule</td>
+    <td><code>true</code> while you ride a horse, donkey, mule, or anything else</td>
   </tr>
   <tr>
     <td><code>mount_name</code></td>
@@ -434,7 +434,7 @@ Use the time format for seconds, so `{play_time|time}` shows 1:02:05.
   </tr>
   <tr>
     <td><code>held_durability</code> <code>held_max_durability</code></td>
-    <td>Uses left on your tool, and the uses it has when new</td>
+    <td>Uses left on your tool, and its original amount</td>
   </tr>
 </table>
 
@@ -479,11 +479,11 @@ These are for the helmet. For the other pieces, start with `chestplate`, `leggin
   </tr>
   <tr>
     <td><code>free_slots</code></td>
-    <td>How many slots are empty in your inventory and hotbar together. 36 when you carry nothing, 0 when it is full.</td>
+    <td>How many slots are empty in your inventory and hotbar together. 36 when you carry nothing, 0 when full.</td>
   </tr>
   <tr>
     <td><code>hotbar_slot</code></td>
-    <td>The number of the hotbar slot you have picked. 1 is the left one, 9 the right one.</td>
+    <td>The number of the currently active hotbar slot. Ranges from 1 to 9, left to right.</td>
   </tr>
 </table>
 
@@ -581,7 +581,7 @@ Players who sneak are left out.
   </tr>
   <tr>
     <td><code>entities</code> <code>entities_rendered</code></td>
-    <td>Mobs, items and players around you, and how many of them are drawn</td>
+    <td>Mobs, items, and players around you, and how many of them are drawn</td>
   </tr>
   <tr>
     <td><code>loaded_chunks</code></td>
@@ -660,7 +660,7 @@ installed there too, and the owner can turn them off. If the server doesn't send
   </tr>
   <tr>
     <td><code>server_tile_entities</code></td>
-    <td>Machines, chests and other blocks like that in your dimension</td>
+    <td>Machines, chests, and other complex blocks in your dimension</td>
   </tr>
   <tr>
     <td><code>server_memory_used</code> <code>server_memory_max</code></td>
@@ -733,6 +733,6 @@ Some mods add tags of their own. They only work with that mod installed, in a ve
   </tr>
   <tr>
     <td><code>thaumcraft:warp_equipped</code></td>
-    <td>Warp from the item in your hand, your armor and your Baubles</td>
+    <td>Warp from the item in your hand, your armor, and your Baubles</td>
   </tr>
 </table>

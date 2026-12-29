@@ -15,13 +15,13 @@ navigation:
 
 # Armor
 
-See the armor you wear next to your hotbar, and how much durability is left.
+See your equipped armor next to the hotbar, and how much durability is left.
 
 The keys shown here are your current ones. Change them in **Options > Controls**, under **Dashboard Editor**.
 
 ## Turn it on
 
-Each piece is its own element, so you can show only the ones you want.
+Each piece is its own element, so you can pick and choose which ones to show.
 
 1. Open the HUD editor and click **Elements** in the menu.
 2. Type "armor" in the search box.

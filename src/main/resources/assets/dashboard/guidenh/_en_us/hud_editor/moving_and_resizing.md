@@ -10,6 +10,7 @@ navigation:
     - hide
     - lock
     - see-through
+    - transparent
     - opacity
     - reset
 ---
@@ -41,7 +42,7 @@ Hold <Color color="#FFAA00"><KeyBind id="key.dashboard.size_modifier" /></Color>
 An element can get up to 5 steps bigger or smaller. It changes in whole steps, so it always stays sharp and never gets
 blurry. How small it can get depends on your **GUI Scale** in the video settings.
 
-## See-through background
+## Transparent Background
 
 Hold <Color color="#FFAA00"><KeyBind id="key.dashboard.opacity_modifier" /></Color> and
 <Color color="#FFAA00">scroll</Color>. This only works for elements with a background of their own, like the Inventory
@@ -71,7 +72,7 @@ A locked element also stays the same when you click **Reset** in the menu.
   </tr>
   <tr>
     <td><Color color="#FFAA00"><KeyBind id="key.dashboard.opacity_modifier" /> + <KeyBind id="key.dashboard.reset" /></Color></td>
-    <td>Its see-through background</td>
+    <td>Its transparent background</td>
   </tr>
 </table>
 

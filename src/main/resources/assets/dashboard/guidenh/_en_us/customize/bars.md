@@ -18,12 +18,12 @@ navigation:
 
 Give your bars a new look, and see exactly how much health or food you have. Open **Customize**, then **Bars**.
 
-You can change health, armor, food, air, mount health, the experience bar, the horse jump bar and boss health.
+You can change health, armor, food, air, mount health, horse jump bar, the experience bar, and boss health.
 
 ## Pick a theme
 
-A theme is a new look for a bar. <Color color="#FFAA00">Click</Color> the button next to a bar to go through the themes.
-The preview shows you what each one looks like.
+A theme is a new look for a bar. <Color color="#FFAA00">Click</Color> the button next to a bar to cycle through the
+available options. The preview shows you what each one looks like.
 
 To change all of them at once, use **All Bars** at the top. When your bars have different themes, it says **Mixed**.
 

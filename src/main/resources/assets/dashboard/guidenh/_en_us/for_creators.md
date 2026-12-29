@@ -18,7 +18,7 @@ This guide is for players. If you want to build something for Dashboard, these p
 
 A resource pack can change how Dashboard looks and add to it:
 
-- **Bar themes:** new looks for the health, food, armor, XP and other bars
+- **Bar themes:** new looks for the health, food, armor, XP, and other bars
 - **Crosshairs:** extra crosshair styles
 - **Pack images:** pictures on the HUD, like a logo or a frame around the hotbar
 

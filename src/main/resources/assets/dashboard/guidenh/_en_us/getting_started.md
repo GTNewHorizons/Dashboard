@@ -26,7 +26,7 @@ Every part of the HUD has its own box in the editor. These parts are called **el
 2. Drag it where you want it.
 3. Click **Done** to save and close the editor.
 
-That's it, your element stays there from now on.
+That's it, the element stays there from now on.
 
 > [!NOTE]
 > The editor also shows elements you don't see right now, like the air bubbles. That way you can place everything

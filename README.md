@@ -19,7 +19,7 @@ Dashboard is optional on servers: players with it can join servers without it, a
 the server too, it sends a few values only the server knows, like TPS or the next rain, for
 [Info Text](#info-text).
 
-Want to read all of this in game? Install [GuideNH](https://github.com/GTNewHorizons/GuideNH), press **G** (the default
+Want to read all of this in-game? Install [GuideNH](https://github.com/GTNewHorizons/GuideNH), press **G** (the default
 key) and pick **Dashboard** in the list.
 
 ## The HUD Editor

@@ -20,7 +20,7 @@ yourself.
 
 ## Your first block
 
-A **block** is a group of lines that belong together. Each block is an element, so you can move, resize and hide it like
+A **block** is a group of lines that belong together. Each block is an element, so you can move, resize, and hide it like
 any other.
 
 1. Open the HUD editor and click **Info Text** in the menu.
@@ -44,7 +44,7 @@ HUD editor to put the block where you want it.
 - **Preset Lines:** ready-made lines, also with a search box.
 - **Colored squares, B, I, U and R:** add a color, bold, italic, underline, or go back to normal.
 - **Arrows and cross next to a line:** move the line up or down, or remove it.
-- **Align:** lines up the text on the left, in the center or on the right.
+- **Align:** lines up the text on the left, in the center, or on the right.
 - **Expanded view:** splits long lines with ifs over several rows, so they are easier to read.
 - **Copy from layout:** copies a block from one of your other [layouts](/hud_editor/layouts.md). Each layout has its own
   blocks.

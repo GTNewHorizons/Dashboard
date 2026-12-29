@@ -47,7 +47,7 @@ FPS: {if fps < 30}{red}{else_if fps < 60}{yellow}{else}{green}{end_if}{fps}
 
 ## The item in your hand
 
-With how many you have in total:
+And how many you have in total:
 
 ```text
 {icon:held} {held_name} x{held_count} ({held_total} in total)

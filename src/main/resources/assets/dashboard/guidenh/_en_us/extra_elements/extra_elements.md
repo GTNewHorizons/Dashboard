@@ -13,7 +13,7 @@ navigation:
 
 # Extra Elements
 
-Dashboard also adds elements of its own: your inventory, the items you pick up, the armor you wear and more.
+Dashboard also adds elements of its own: your inventory, the items you pick up, the armor you wear, and more.
 
 They are all hidden at first. To turn one on:
 
@@ -31,7 +31,7 @@ See what you carry without opening your inventory. It shows your 27 inventory sl
 
 Hold your mouse over it in the editor, then hold
 <Color color="#FFAA00"><KeyBind id="key.dashboard.opacity_modifier" /></Color> and
-<Color color="#FFAA00">scroll</Color> to make its background more or less see-through.
+<Color color="#FFAA00">scroll</Color> to make its background more or less transparent.
 
 ## Item Pickups
 
@@ -43,7 +43,7 @@ main screen, and look under **Other**.
 ## Belt Hotbar
 
 Only there with Tinkers' Construct. It shows the items in your Traveller's Belt, so you know what you get before you
-swap. You can make its background see-through, just like the Inventory.
+swap. You can make its background transparent, just like the Inventory.
 
 ## Armor
 

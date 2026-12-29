@@ -13,20 +13,20 @@ navigation:
 
 # Avoid Overlap
 
-Elements can make room for each other. When two of them would cover each other, one moves aside. It moves back once the
+Elements can make room for each other. When two of them would overlap, one moves aside until the
 other is gone.
 
-For example, Waila's box at the top of the screen can move below the boss bar while a boss is near.
+For example, WAILA's box at the top of the screen could automatically move below the boss bar while a boss is near.
 
 The keys shown here are your current ones. Change them in **Options > Controls**, under **Dashboard Editor**.
 
 ## Turn it on
 
-It is off by default. In the editor, click **Customize** and open **Placement**:
+Avoid Overlap is off by default. In the editor, click **Customize** and open **Placement**:
 
 - **Avoid Overlap:** only elements that are set up for it move, by their mod or by you.
-- **All Elements:** every element can move. The one that shows up last makes room. If both show up together, the smaller
-  one does.
+- **All Elements:** every element can move. The one that shows up last makes room. If both show up together, then the
+  smaller one does.
 
 With **All Elements**, Minecraft's own elements stay where they are, and the others move around them.
 

@@ -18,13 +18,13 @@ Open **Customize**, then the **Crosshair** or **Hotbar** section.
 
 - **Style:** <Color color="#FFAA00">click</Color> to go through more than 30 shapes. The preview shows each one on a few
   different backgrounds.
-- **Size:** the small button next to it, from x1 to x5.
+- **Size:** the small button next to it, ranges from x1 to x5.
 - **Tinkers Crosshair:** only there with Tinkers' Construct. Its bows and other ranged weapons have a crosshair of their
   own. Turn this off to always use yours.
 
 ## Hotbar
 
-Never look down to count slots again. Turn on **Slot Numbers** to see on each slot which key to press.
+Never look down to count slots again. Turn on **Slot Numbers** to see which key to press for each slot.
 
 <table width="340" widths="90,250" cellpadding="4">
   <tr>

@@ -21,7 +21,7 @@ Turn down the things that cover or shake your screen, hide an item in your hand,
 
 ## Screen Overlays
 
-Open **Customize**, then **Screen Overlays**. Everything starts at 100%, which is normal Minecraft. At 0% it is gone.
+Open **Customize**, then **Screen Overlays**. Everything starts at 100%, which is default Minecraft. At 0% it is gone.
 
 <table width="340" widths="130,210" cellpadding="4">
   <tr>
@@ -86,5 +86,5 @@ To see the item again, click the remove button next to it in the list.
 
 ## Scoreboard numbers
 
-Some servers show a scoreboard at the side of your screen, with a red number after each line. Open **Customize**, then
+Some servers show a scoreboard on the side of your screen, with a red number after each line. Open **Customize**, then
 **Scoreboard**, and set **Numbers** to **Hidden** to remove them. The scoreboard gets a bit smaller too.

@@ -17,8 +17,8 @@ the menu.
 
 ## How it works
 
-Every topic has its own section. They all start folded: <Color color="#FFAA00">click</Color> a title to open it, click it
-again to fold it.
+Every topic has its own section. They all start collapsed: <Color color="#FFAA00">click</Color> a title to open it. Click it
+again to re-collapse it.
 
 Many buttons go through a list of choices, one per click:
 
@@ -37,7 +37,7 @@ Many buttons go through a list of choices, one per click:
   </tr>
   <tr>
     <td><Color color="#FFAA00">Ctrl + click</Color></td>
-    <td>Go back to the normal look, for bars and the crosshair</td>
+    <td>Go back to the default look for bars and the crosshair</td>
   </tr>
 </table>
 
@@ -53,7 +53,7 @@ resets that section.
   </tr>
   <tr>
     <td>Bars</td>
-    <td>Themes and numbers for health, food, armor and the other bars</td>
+    <td>Themes and numbers for health, food, armor, and the other bars</td>
   </tr>
   <tr>
     <td>Crosshair</td>
@@ -69,7 +69,7 @@ resets that section.
   </tr>
   <tr>
     <td>Screen Overlays</td>
-    <td>The pumpkin, fire, water and other things that cover your screen</td>
+    <td>The pumpkin, fire, water, and other things that cover your screen</td>
   </tr>
   <tr>
     <td>Rendering</td>

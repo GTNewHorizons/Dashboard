@@ -27,7 +27,7 @@ Never opened it before? See [Getting Started](/getting_started.md) first.
 
 Small icons in the corner of a box show that it is locked, attached to another element, or making room for one.
 
-Hold your mouse over a box to see its name, size and the mod it comes from.
+Hold your mouse over a box to see its name, size, and the mod it comes from.
 
 ## Menu buttons
 

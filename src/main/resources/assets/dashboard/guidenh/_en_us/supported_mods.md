@@ -13,7 +13,7 @@ navigation:
 
 # Supported Mods
 
-You can move, resize and hide parts of these mods in the HUD editor. The editor only shows mods you have installed.
+You can move, resize, and hide parts of these mods in the HUD editor. The editor only shows mods you have installed.
 
 Don't see a mod in the editor? Click **Mods** in the menu and tick it. Still not there? Update Dashboard and that mod,
 because older versions may not work together yet.
@@ -65,7 +65,7 @@ because older versions may not work together yet.
   </tr>
   <tr>
     <td>Galacticraft</td>
-    <td>Oxygen tanks, oxygen warning, launch countdown, lander warning and rocket altitude</td>
+    <td>Oxygen tanks, oxygen warning, launch countdown, lander warning, and rocket altitude</td>
   </tr>
   <tr>
     <td>GalaxySpace</td>
@@ -137,11 +137,11 @@ because older versions may not work together yet.
   </tr>
   <tr>
     <td>Thaumcraft</td>
-    <td>Wand vis dial, warp meter, runic shielding, hover harness and research notifications</td>
+    <td>Wand vis dial, warp meter, runic shielding, hover harness, and research notifications</td>
   </tr>
   <tr>
     <td>Thaumic Tinkerer</td>
-    <td>Dislocation focus box, Kami tool mode and soul hearts</td>
+    <td>Dislocation focus box, Kami tool mode, and soul hearts</td>
   </tr>
   <tr>
     <td>Tinkers' Construct</td>
@@ -153,7 +153,7 @@ because older versions may not work together yet.
   </tr>
   <tr>
     <td>Witchery</td>
-    <td>Blood meters, infusion energy, creature power, infused brew and bark belt charges</td>
+    <td>Blood meters, infusion energy, creature power, infused brew, and bark belt charges</td>
   </tr>
 </table>
 
