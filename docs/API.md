@@ -1,9 +1,9 @@
 # Dashboard API
 
-How a mod makes its own HUD movable, resizable and hideable in Dashboard's HUD editor, and adds its own
+How a mod makes its own HUD movable, resizable, and hideable in Dashboard's HUD editor, and adds its own
 [Info Text tags](#info-text-tags), without depending on Dashboard.
 
-Up to date with **Dashboard 1.0.37**. The [version table](#2-minimum-dashboard-version) shows which release added
+Up to date with **Dashboard 1.0.40**. The [version table](#2-minimum-dashboard-version) shows which release added
 what.
 
 The whole API is six classes in
@@ -11,7 +11,7 @@ The whole API is six classes in
 
 | Class | What it is |
 |---|---|
-| [`HudElement`](../src/main/java/com/gtnewhorizons/dashboard/api/HudElement.java) | One thing on the HUD: its id, its default box and optional extras like a preview |
+| [`HudElement`](../src/main/java/com/gtnewhorizons/dashboard/api/HudElement.java) | One thing on the HUD: its id, its default box, and optional extras like a preview |
 | [`HudRegistry`](../src/main/java/com/gtnewhorizons/dashboard/api/HudRegistry.java) | Registering elements and wrapping their drawing |
 | [`HudBounds`](../src/main/java/com/gtnewhorizons/dashboard/api/HudBounds.java) | A rectangle in GUI scaled pixels |
 | [`HudShift`](../src/main/java/com/gtnewhorizons/dashboard/api/HudShift.java) | Remembers a started move, for code that starts and ends it in different places, like two mixin hooks |
@@ -79,9 +79,9 @@ Compiling against that same minimum makes it impossible to use newer API by acci
 | 1.0.14 | Lang keys for Random Things |
 | 1.0.15 to 1.0.18 | No API changes |
 | 1.0.19 | Lang keys for EnderIO |
-| 1.0.20 | Lang keys for TaskNH, Akashic Tome and LootGames |
+| 1.0.20 | Lang keys for TaskNH, Akashic Tome, and LootGames |
 | 1.0.21 to 1.0.22 | No API changes |
-| 1.0.23 | [Avoid Overlap](#avoid-overlap): `setAvoid`, `setAvoidSides`, `AvoidSide` and `setNeverMove` |
+| 1.0.23 | [Avoid Overlap](#avoid-overlap): `setAvoid`, `setAvoidSides`, `AvoidSide`, and `setNeverMove` |
 | 1.0.24 to 1.0.29 | No API changes |
 | 1.0.30 | `setDisplayName`: a name worked out each time it is shown, for elements the player names |
 | 1.0.31 | `setAttachedByDefault` and `setLockedByDefault`. Botania's element names removed |
@@ -89,7 +89,8 @@ Compiling against that same minimum makes it impossible to use newer API by acci
 | 1.0.34 | [Info Text tags](#info-text-tags): `InfoTagRegistry`. Tag lang keys for Blood Magic |
 | 1.0.35 | No API changes |
 | 1.0.36 | Tag lang keys for GregTech and Thaumcraft |
-| 1.0.37 | No API changes |
+| 1.0.37 to 1.0.39 | No API changes |
+| 1.0.40 | Tag lang keys for Blood Magic's incense and Omega armor |
 
 ### 3. One helper class
 
@@ -158,7 +159,7 @@ if (dashboard) {
 ```
 
 When the element is hidden, skip the draw calls, but keep any state updates the drawing code does, like timers or
-fading messages. Otherwise those freeze while hidden. `HudRegistry.render(element, () -> ...)` does begin, draw and end
+fading messages. Otherwise those freeze while hidden. `HudRegistry.render(element, () -> ...)` does begin, draw, and end
 in one call, when nothing needs to happen in between.
 
 ## A real example: Hardcore Ender Expansion
@@ -322,8 +323,8 @@ like only while the player has an effect for an effect icon. Otherwise an empty 
 
 ## Avoid Overlap
 
-Players can turn on **Avoid Overlap** in Customize, so elements make room for each other: while two elements would
-cover each other, one moves aside, and it moves back once the other is gone. Both settings are off by default.
+Players can turn on **Avoid Overlap** in Customize, so elements make room for each other: when two elements would
+overlap, one moves aside until the other is gone. Both settings are off by default.
 
 - **Avoid Overlap** alone: only elements whose mod set them up make room.
 - **All Elements** as well: every element makes room. The one that shows up last moves. Elements that show up in the
@@ -350,7 +351,7 @@ their own spots there.
 
 Players write their own HUD text with **Info Text**, using tags for live values like `{health}` or `{biome}`, see the
 [Info Text guide](InfoText.md). A mod can add its own tags, like `{mymod:mana}`. They work like Dashboard's: listed in
-the Tags box with a tooltip, and usable in maths, ifs and formats.
+the Tags box with a tooltip, and usable in maths, if statements, and formats.
 
 Set up the dependency and minimum version like for elements (steps [1](#1-dependency) and
 [2](#2-minimum-dashboard-version)), with at least 1.0.34. Register from the same helper class, behind the same loaded
@@ -384,8 +385,8 @@ public final class DashboardTags {
   time, like a position, 20 for most, more for values that hardly change. Values are only read while a shown line uses
   the tag, so unused tags cost nothing.
 - **Value:** a number, `true` or `false`, or text. Numbers work with maths and formats like `{mymod:mana|short}`, and
-  `true` or `false` with ifs. Null means not known right now and shows `{?}`, and so does a value that throws, so one
-  broken tag never breaks the HUD.
+  `true` or `false` with if statements. Null means not known right now and shows `{?}`, and so does a value that throws,
+  so one broken tag never breaks the HUD.
 - **Lang keys:** the tooltip is `dashboard.info_text.tag.<id with ':' as '.'>`, like
   `dashboard.info_text.tag.mymod.mana`, and the heading `dashboard.info_text.group.<group>`. They follow the same rule
   as [element names](#element-ids-and-names): usually in Dashboard's `en_US.lang`, or in the mod's own.
@@ -423,7 +424,7 @@ it returns true, so Dashboard can run it at the right time.
 one per element. Its `beginOrHide` draws a hidden element invisibly instead of skipping it. Only use that when the
 drawing can not be skipped, like one of several things in the same method.
 
-**Remembering positions.** Code that caches where something is drawn can be told when the player moves, resizes, hides
+**Remembering positions.** Code that caches where something is drawn can be told when the player moves, resizes, hides,
 or resets elements, with `HudRegistry.addLayoutListener`.
 
 ## Testing
@@ -434,7 +435,7 @@ Test in the mod's dev game with a temporary line, not committed:
 runtimeOnlyNonPublishable("com.github.GTNewHorizons:Dashboard:<version>:dev")
 ```
 
-1. **The minimum version:** the element moves, resizes, hides and previews. If Dashboard ever had its own hook for the
+1. **The minimum version:** the element moves, resizes, hides, and previews. If Dashboard ever had its own hook for the
    mod, check nothing moves twice.
 2. **The newest Dashboard:** the same checks.
 3. **Without Dashboard:** the HUD looks and works as before.

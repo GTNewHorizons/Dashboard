@@ -40,12 +40,14 @@ public final class ColorUtils {
         avoidLine               = color.argb("avoidLine",               "0xFF68AFE2"),
         mistakeBorder           = color.argb("mistakeBorder",           "0xFFFF5555"),
         copyLine                = color.argb("copyLine",                "0xFF55FFFF"),
+        runLine                 = color.argb("runLine",                 "0xFF55FF55"),
 
         menuBackground          = color.argb("menuBackground",          "0xA0202020"),
         grid                    = color.argb("grid",                    "0x20FFFFFF"),
         gridCenter              = color.argb("gridCenter",              "0x50FFFFFF"),
         sectionHeader           = color.argb("sectionHeader",           "0x50A0A0A0"),
         barSettings             = color.argb("barSettings",             "0x40000000"),
+        resetHoldFill           = color.argb("resetHoldFill",           "0x40EEEEEE"),
         
         scrollbarTrack          = color.argb("scrollbarTrack",          "0x50A0A0A0"),
         scrollbarHandle         = color.argb("scrollbarHandle",         "0xFFE0E0E0"),
