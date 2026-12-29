@@ -532,12 +532,19 @@ can leave out while no other tag has the same name. They need a version of the m
 
 ### Blood Magic
 
-| Tag                 | Value                                                            |
-|---------------------|------------------------------------------------------------------|
-| `bloodmagic:lp`     | Life Points (LP) in your Soul Network                            |
-| `bloodmagic:max_lp` | The most LP your Soul Network can hold, from your best Blood Orb |
+| Tag                             | Value                                                                   |
+|---------------------------------|-------------------------------------------------------------------------|
+| `bloodmagic:lp`                 | Life Points (LP) in your Soul Network                                   |
+| `bloodmagic:max_lp`             | The most LP your Soul Network can hold, from your best Blood Orb        |
+| `bloodmagic:incense`            | Your incense, up to 3500. Every 10 gives 1% more LP when you sacrifice  |
+| `bloodmagic:reagent`            | The reagent powering your Omega armor, like `aquasalus`, or empty       |
+| `bloodmagic:reagent_amount`     | How much reagent your Omega armor has left                              |
+| `bloodmagic:max_reagent_amount` | How much reagent your Omega armor started with                          |
+| `bloodmagic:extra_health`       | The extra health your Omega armor gives you right now                   |
+| `bloodmagic:max_extra_health`   | The most extra health your Omega armor can give you                     |
 
-Use `{bloodmagic:lp|separators}` for 12,345 instead of 12345.
+Use `{bloodmagic:lp|separators}` for 12,345 instead of 12345, and `{bloodmagic:incense / 1000|percent}` for the LP bonus
+from your incense, like 40%.
 
 ### GregTech
 
