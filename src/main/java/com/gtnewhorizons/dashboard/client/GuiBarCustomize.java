@@ -787,7 +787,7 @@ public class GuiBarCustomize extends GuiScreen {
                 updateCrosshairButtons();
             }
             case BUTTON_TINKERS_CROSSHAIR -> {
-                DashboardConfig.tinkersCrosshair = !isCtrlKeyDown() && !DashboardConfig.tinkersCrosshair;
+                DashboardConfig.tinkersCrosshair = isCtrlKeyDown() || !DashboardConfig.tinkersCrosshair;
                 ConfigurationManager.save(DashboardConfig.class);
                 updateCrosshairButtons();
             }

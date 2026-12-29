@@ -1,7 +1,7 @@
 # Info Text
 
-Info Text puts your own text on the HUD: plain words, live values like your position, FPS or health, colors, icons
-and lines that only show when something is true. Each block of text is a normal HUD element, so you can move, resize
+Info Text puts your own text on the HUD: plain words, live values like your position, FPS, or health, colors, icons,
+and lines that only show when something is true. Each block of text is a normal HUD element, so you can move, resize,
 and hide it in the editor like any other.
 
 - [Opening the editor](#opening-the-editor)
@@ -33,25 +33,25 @@ The top half lists the lines of the picked block, one text box per line. The bot
 - **Blocks**: pick a block at the top, **Add new block** makes another (up to 20), **Remove block** deletes it. Click
   the rename button to give it a name (up to 32 characters). **Import IGI** brings in your InGame Info XML lines, see
   [Importing from InGame Info XML](#importing-from-ingame-info-xml). **Copy from layout** lists the blocks of your
-  other layouts: click one to add a copy with the same place, size and look (**Cancel** goes back). The **Layout**
+  other layouts: click one to add a copy with the same place, size, and look (**Cancel** goes back). The **Layout**
   button at the top switches to your next layout like the layout key does, **Shift + click** goes back.
 - **Lines**: **Add a line** adds one (up to 100 per block). The arrows next to each line move it up or down, the cross
   removes it.
-- **Align**: lines in a block line up on the left, in the center or on the right.
-- **Preview box**: shows the lines exactly as they look in game, with real values. Mistakes show here as a red `{?}`.
-- **Tags**: every tag, color, format and icon, in groups. Hover one to see what it does. **Click** it to add it where
+- **Align**: lines in a block line up on the left, in the center, or on the right.
+- **Preview box**: shows the lines exactly as they look in-game, with real values. Mistakes show here as a red `{?}`.
+- **Tags**: every tag, color, format, and icon, in groups. Hover one to see what it does. **Click** it to add it where
   you are typing, **Shift + click** to copy it.
 - **Preset Lines**: ready-made lines. **Click** one to add it below the line you are typing in, **Shift + click** to
   copy it.
-- **Search**: the box at the top of Tags and Preset Lines. Type to find tags by their name, what they do or their
+- **Search**: the box at the top of Tags and Preset Lines. Type to find tags by their name, what they do, or their
   group, and preset lines by their text or group. **Right-click** it to empty it, **Esc** stops typing in it.
-- **Color buttons**: the colored squares next to the Tags button add a color, and **B**, **I**, **U** and **R** add
-  bold, italic, underline and reset. **Shift + click** copies them.
-- **Expanded view**: lays out lines with ifs like code, each `{if}`, `{else_if}`, `{else}` and `{end_if}` on its own
+- **Color buttons**: the colored squares next to the Tags button add a color, and **B**, **I**, **U**, and **R** add
+  bold, italic, underline, and reset. **Shift + click** copies them.
+- **Expanded view**: lays out lines with ifs like code, each `{if}`, `{else_if}`, `{else}`, and `{end_if}` on its own
   row. It is only for reading and writing, the line is still saved as one line.
-- **Syntax highlight**: colors tags, ifs, numbers, text, formats and icons in the text boxes. Color names like `{red}`
+- **Syntax highlight**: colors tags, ifs, numbers, text, formats, and icons in the text boxes. Color names like `{red}`
   show in their own color. Broken parts turn red.
-- **Preview button**: hides the preview, Tags and Preset Lines, so the lines get the whole height.
+- **Preview button**: hides the preview, Tags, and Preset Lines, so the lines get the whole height.
 
 Typing in a line:
 
@@ -64,8 +64,8 @@ Typing in a line:
 | Put braces around selected text  | Type `{`                                             |
 | Scroll a long line sideways      | **Shift + scroll** over it                           |
 
-Typing `{` also adds the `}` for you. Undo covers everything in the block: typing, adding, removing and moving lines,
-tags and preset lines.
+Typing `{` also adds the `}` for you. Undo covers everything in the block: typing, adding, removing, and moving
+lines, tags, and preset lines.
 
 A line with a mistake gets a red frame. Hover it to see what is wrong.
 
@@ -97,7 +97,7 @@ A color or style changes the text after it, until the next color or `{reset}`:
 |--------|--------------------------------------------------------------------|
 | Colors | `{black}` `{dark_blue}` `{dark_green}` `{dark_aqua}` `{dark_red}` `{dark_purple}` `{gold}` `{gray}` `{dark_gray}` `{blue}` `{green}` `{aqua}` `{red}` `{light_purple}` `{yellow}` `{white}` |
 | Styles | `{bold}` `{italic}` `{underline}` `{strikethrough}` `{obfuscated}` |
-| Reset  | `{reset}`: back to plain white text                                |
+| Reset  | `{reset}`: back to default white text                              |
 
 A color also ends styles, so write the style after the color: `{red}{bold}Danger`.
 
@@ -131,7 +131,7 @@ Inside `{ }` you can also do maths with tags and numbers:
 | `min( , )` | The smallest of two or more values: `{min(food, 6)}`                        |
 | `round( )` | Rounds inside maths: `{round(day / 365) + 1}`, `round(x, 2)` for 2 decimals |
 
-Checks give `true` or `false`, mostly for [ifs](#ifs):
+Checks give `true` or `false`, mostly for [if statements](#ifs):
 
 | Write            | Does                                                        |
 |------------------|-------------------------------------------------------------|
@@ -174,7 +174,7 @@ Write formats after a `|` inside the `{ }`. Join more than one with another `|`:
 | `separators` | Splits big numbers                       | 12345 shows 12,345        |
 | `percent`    | As a percent                             | 0.25 shows 25%            |
 | `time`       | Seconds as a time                        | 90 shows 1:30             |
-| `roman`      | As a Roman number                        | 2 shows II                |
+| `roman`      | As a roman numeral                       | 2 shows II                |
 
 Without a format, numbers show up to 2 digits after the dot, leaving out zeros at the end. With `short` or
 `separators`, zeros at the end are left out too.
@@ -197,7 +197,7 @@ other formats, like `{x|round|copy}`.
 `run=` makes a button that runs a command, like `{"Home"|run=/home}`. Nothing changes while you play. Open chat and it
 gets a green underline: hover it to see the command, **click** it to run it.
 
-- The command runs as if you typed it in chat, so you can only use commands you are allowed to use.
+- The command runs as if you typed it in chat, so you can only use commands that you are allowed to use.
 - It has to start with `/`. Spaces are fine, like `{"Day"|run=/time set day}`, but tags and `|` don't work inside it.
 - A command longer than chat allows doesn't run.
 - It works together with other formats, like `{"home"|uppercase|run=/home}`, but not with `copy`.
@@ -205,7 +205,7 @@ gets a green underline: hover it to see the command, **click** it to run it.
 
 ## Icons
 
-`{icon:...}` draws a small item, effect or picture icon in the line:
+`{icon:...}` draws a small item, effect, or picture icon in the line:
 
 | Write                    | Draws                                                                  |
 |--------------------------|------------------------------------------------------------------------|
@@ -244,9 +244,9 @@ need to be installed, only its files.
 - **Second file**: `InGameInfo2.xml`, which its toggle key switches to, goes into the next layout, so your layout key
   switches between the two.
 - **What converts**: tags, colors and `$` codes, ifs, `op`, `max`, `min`, checks like `equal` and `greater`, maths,
-  item icons and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
+  item icons, and picture icons (as `{icon:texture:...}`, at the usual icon size even when InGame Info XML drew them
   bigger). Lines that could never show are left out.
-- **Mod tags**: Blood Magic's LP tags, GregTech's `{gtnewore}` and Thaumcraft's warp tags become
+- **Mod tags**: Blood Magic's LP tags, GregTech's `{gtnewore}`, and Thaumcraft's warp tags become
   [their tags](#mod-tags).
 - **What does not**: other parts it cannot convert, like icons cut
   out of a bigger picture or `<file>`, become `{igi:...}`. Hover a line with a red frame to see them.
@@ -254,7 +254,7 @@ need to be installed, only its files.
 ## On servers
 
 Info Text works on every server, Dashboard does not need to be installed there. A few tags only the server knows, like
-`{tps}`, `{rain_time}` or `{seed}`. They need Dashboard on the server too, and show `{?}` until it sends them. The
+`{tps}`, `{rain_time}`, or `{seed}`. They need Dashboard on the server too, and show `{?}` until it sends them. The
 server only sends the ones your shown blocks use, at most once a second.
 
 The server's owner picks what it sends in `config/dashboard/server.cfg`:
@@ -271,7 +271,8 @@ singleplayer, your world runs its own server with the same settings, in the Dash
 
 ## Every tag
 
-All tags below start with `minecraft:`, which you can leave out. Values that are `true` or `false` work well in ifs.
+All tags below start with `minecraft:`, which you can leave out. Values that are `true` or `false` work well in if
+statements.
 
 ### Position
 
@@ -282,7 +283,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `eye_y`                            | The exact height of your eyes, like 65.62                       |
 | `chunk_x` `chunk_z`                | The chunk you are in                                            |
 | `in_chunk_x` `in_chunk_z`          | Where you are inside your chunk, 0 to 15                        |
-| `facing`                           | The way you look: north, south, east or west                    |
+| `facing`                           | The direction you are facing: north, south, east, or west       |
 | `fine_facing`                      | The same in 8 directions, like north_west                       |
 | `facing_name` `fine_facing_name`   | The same to read, like North or North-West                      |
 | `facing_short` `fine_facing_short` | The same in short, like N or NW                                 |
@@ -301,7 +302,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `biome_id`          | The biome's id                                                           |
 | `dimension`         | The dimension you are in                                                 |
 | `dimension_id`      | The dimension's id (0 is the Overworld)                                  |
-| `difficulty`        | peaceful, easy, normal or hard                                           |
+| `difficulty`        | peaceful, easy, normal, or hard                                          |
 | `difficulty_id`     | The difficulty as a number: 0 (peaceful) to 3 (hard)                     |
 | `hardcore`          | `true` in a hardcore world                                               |
 | `light`             | Block light at your feet, 0 to 15 (torches, not the sun)                 |
@@ -311,7 +312,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `head_light`        | Block light at your head, 0 to 15                                        |
 | `head_sun_light`    | Sky light at your head right now, 0 to 15                                |
 | `head_total_light`  | The brighter of `head_light` and `head_sun_light`                        |
-| `weather`           | clear, rain or thunder                                                   |
+| `weather`           | clear, rain, or thunder                                                  |
 | `raining`           | `true` while rain falls where you are (not snow, not in deserts)         |
 | `snowing`           | `true` while snow falls where you are                                    |
 | `thundering`        | `true` during a thunderstorm where you are (not in deserts)              |
@@ -325,7 +326,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `seed`              | The world seed. On servers for ops, or when the server shares it *       |
 | `rain_time`         | Seconds until rain starts, or stops when it rains. `{?}` in the Nether * |
 | `thunder_time`      | Seconds until a thunderstorm starts or stops. `{?}` in the Nether *      |
-| `next_rain`         | `rain_time` like InGame Info XML writes it: 45s, 12m, 2h, none or ? *    |
+| `next_rain`         | `rain_time` like InGame Info XML writes it: 45s, 12m, 2h, none, or ? *   |
 
 \* Needs Dashboard on the server, see [On servers](#on-servers). The `time` format shows seconds as 1:02:05.
 
@@ -373,8 +374,8 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `health` `max_health` | Your health and most health, 2 per heart                   |
 | `absorption`          | Your extra golden hearts, 2 per heart                      |
 | `food`                | Your food, 0 to 20                                         |
-| `saturation`          | Your hidden saturation, used up before food                |
-| `exhaustion`          | Hidden, uses up saturation as it fills. Needs AppleCore    |
+| `saturation`          | Your saturation, used up before food                       |
+| `exhaustion`          | Uses up saturation as it fills. Needs AppleCore            |
 | `air`                 | Your air bubbles, 10 when full                             |
 | `air_ticks`           | Your air counted exactly, 300 when full                    |
 | `armor`               | Your armor points, 0 to 20                                 |
@@ -385,7 +386,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `xp_until_next`       | Experience you still need for the next level               |
 | `xp_cap`              | Experience this level takes from start to end              |
 | `score`               | Your score, the one shown when you die                     |
-| `gamemode`            | Survival, Creative, Adventure or Spectator *               |
+| `gamemode`            | Survival, Creative, Adventure, or Spectator *              |
 | `gamemode_id`         | 0 (Survival), 1 (Creative), 2 (Adventure), 3 (Spectator) * |
 | `username`            | Your player name                                           |
 | `alive`               | `true` unless you are on the death screen                  |
@@ -407,7 +408,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 | `riding`                          | `true` while you ride something, like a horse or a minecart |
 | `mount_name`                      | The name of what you ride, empty when on foot               |
 | `mount_health` `mount_max_health` | Its health, 2 per heart. 0 on foot or in a minecart or boat |
-| `riding_horse`                    | `true` while you ride a horse, donkey or mule               |
+| `riding_horse`                    | `true` while you ride a horse, donkey, or mule              |
 | `mount_speed`                     | How fast your horse can run, in blocks per second, or 0     |
 | `mount_jump`                      | How high your horse can jump, in blocks, or 0               |
 
@@ -426,7 +427,7 @@ All tags below start with `minecraft:`, which you can leave out. Values that are
 
 ### Armor
 
-Each piece has the same tags, starting with `helmet`, `chestplate`, `leggings` or `boots`:
+Each piece has the same tags, starting with `helmet`, `chestplate`, `leggings`, or `boots`:
 
 | Tag                     | Value                                                     |
 |-------------------------|-----------------------------------------------------------|
@@ -442,7 +443,7 @@ Each piece has the same tags, starting with `helmet`, `chestplate`, `leggings` o
 | Tag           | Value                                             |
 |---------------|---------------------------------------------------|
 | `free_slots`  | Empty slots in your inventory and hotbar, 0 to 36 |
-| `hotbar_slot` | The hotbar slot you have picked, 1 to 9           |
+| `hotbar_slot` | The currently active hotbar slot, 1 to 9          |
 
 ### Debug
 
@@ -505,9 +506,12 @@ there.
 
 Minecraft's effects use these names: `speed`, `slowness`, `haste`, `mining_fatigue`, `strength`, `instant_health`,
 `instant_damage`, `jump_boost`, `nausea`, `regeneration`, `resistance`, `fire_resistance`, `water_breathing`,
-`invisibility`, `blindness`, `night_vision`, `hunger`, `weakness`, `poison`, `wither`, `health_boost`, `absorption`
-and `saturation`. Effects from other mods get a name from their own, in lower case with `_` between words. If a name
-does not work, use the id from `{potion_ids}`.
+`invisibility`, `blindness`, `night_vision`, `hunger`, `weakness`, `poison`, `wither`, `health_boost`, `absorption`,
+and `saturation`.
+
+Effects from other mods use the name their mod gives them inside, which can differ from the one you see in-game. For
+example, Thaumcraft's Warp Ward is `{warpward_time}`, Flux Flu is `{visexhaust_time}`, and Unnatural Hunger is
+`{unhunger_time}`. If you don't know the name, use the id from `{potion_ids}`.
 
 ### Nearby players
 
@@ -547,11 +551,11 @@ Use `{if gregtech:ore_chunk}Ore vein here{end_if}` to see when you stand in an o
 
 | Tag                         | Value                                                         |
 |-----------------------------|---------------------------------------------------------------|
-| `thaumcraft:warp_total`     | All your warp: permanent, sticky and temporary                |
+| `thaumcraft:warp_total`     | All your warp: permanent, sticky, and temporary               |
 | `thaumcraft:warp_permanent` | Your permanent warp, which never goes away                    |
 | `thaumcraft:warp_sticky`    | Your sticky warp, which Sanitizing Soap can remove            |
 | `thaumcraft:warp_temporary` | Your temporary warp, which goes away over time                |
-| `thaumcraft:warp_equipped`  | Warp from the item in your hand, your armor and your Baubles  |
+| `thaumcraft:warp_equipped`  | Warp from the item in your hand, your armor, and your Baubles |
 
 ## Example lines
 
