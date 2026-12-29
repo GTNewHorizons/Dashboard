@@ -2,9 +2,9 @@
 
 **One HUD config manager to rule them all.**
 
-Dashboard lets you rearrange your whole HUD in an in-game editor: move, resize and hide the parts of the screen you
-see while playing, both from Minecraft and from other mods. It also lets you restyle bars, the crosshair, the hotbar and
-more.
+Dashboard lets you rearrange your whole HUD in an in-game editor: move, resize, and hide the parts of the screen you
+see while playing, both from Minecraft and from other mods. It also lets you restyle bars, the crosshair, the hotbar,
+and more.
 
 > Dashboard is still a work in progress. Things may change, and more mods will be supported over time.
 
@@ -41,8 +41,8 @@ Hover over an element, then:
 | Reset its position             | **R**                                                    |
 | Resize it                      | **Alt + scroll**                                         |
 | Reset its size                 | **Alt + R**                                              |
-| Make its background see-through | **Ctrl + scroll** (some elements)                       |
-| Reset the see-through background | **Ctrl + R**                                           |
+| Make its background transparent | **Ctrl + scroll** (some elements)                       |
+| Reset the transparent background | **Ctrl + R**                                           |
 | Lock it, so it can't be changed by accident | **L** (again to unlock)                     |
 | Attach it to another element   | **A**, then click the other element (**A** again to detach) |
 | Snap it to other elements      | Hold **S** while dragging                                |
@@ -53,7 +53,7 @@ Hover over an element, then:
 The keys in bold are the defaults. Change them in **Controls**, under **Dashboard Editor**. Hover the **?** in the editor
 menu to see the controls with your own keys.
 
-Hover an element to see its name, its size and which mod it belongs to. If that mod has its own position setting for
+Hover an element to see its name, its size, and which mod it belongs to. If that mod has its own position setting for
 the element, the tooltip also tells you where to find it. Once you move the element in the editor, Dashboard's position
 is used instead, until you reset it.
 
@@ -69,14 +69,13 @@ The XP level number is attached to the XP bar from the start. Detach it with **A
 ### Snapping
 
 While you drag an element, it snaps to the screen edges and the middle of the screen (hold **Shift** to stop that).
-Hold **S** to also snap it to other elements: it lines up with their edges or middles, or sits right next to them. A
-line shows which element it snapped to.
+Hold **S** to also align it to the center or edges of other elements. A line shows what it is snapped to.
 
 ### Avoid Overlap
 
-Elements can make room for each other: while two of them would cover each other, one moves aside, and it moves back
-once the other is gone. For example, a box at the top of the screen can move below the boss bar while a boss is near.
-Turn it on in **Customize**, under **Placement**:
+Elements can make room for each other: when two of them would overlap, one moves aside until the other is gone. For
+example, a box at the top of the screen could automatically move below the boss bar while a boss is near. Turn it on in
+**Customize**, under **Placement**:
 
 - **Avoid Overlap**: only elements set up for it make room, by their mod or by you.
 - **All Elements**: every element makes room. The one that shows up last moves, or the smaller one if both show up
@@ -107,32 +106,32 @@ You can also drag the editor menu itself out of the way, or hide it with **D** t
 ### Layouts
 
 Dashboard keeps three separate layouts. Each remembers its own
-element positions, sizes, hidden elements, bar themes and bar numbers. To switch, bind **Next HUD Layout** in
-**Controls**, under **Dashboard**, then press it in game. The editor always changes the layout you are on, and its **?**
-tooltip tells you which one that is. The crosshair, hotbar, status effect, screen overlay and held item settings from
+element positions, sizes, hidden elements, bar themes, and bar numbers. To switch, bind **Next HUD Layout** in
+**Controls**, under **Dashboard**, then press it in-game. The editor always changes the layout you are on, and its **?**
+tooltip tells you which one that is. The crosshair, hotbar, status effect, screen overlay, and held item settings from
 Customize are shared by all three.
 
 ## Customize
 
-- **Bars**: change how health, food, armor, air, XP and other bars look, pick a theme, flip which way they fill, and
+- **Bars**: change how health, food, armor, air, XP, and other bars look, pick a theme, flip which way they fill, and
   add a number next to them (like `18/20` or a percent).
 - **Crosshair**: choose a crosshair style and size. With Tinkers' Construct, you can keep its own crosshair for bows
   and other ranged weapons.
-- **Hotbar**: show the slot number or bound key on each hotbar slot, and choose where, how big and in which color.
-- **Status Effects**: change how potion effects are shown: background, icon, name, time, layout and sorting.
-- **Screen Overlays**: turn down the pumpkin, portal, fire and underwater overlays, the vignette, the sleep fade, the
-  hurt shake, the nausea wobble and the night vision flicker.
+- **Hotbar**: show the slot number or bound key on each hotbar slot, and choose where, how big, and in which color.
+- **Status Effects**: change how potion effects are shown: background, icon, name, time, layout, and sorting.
+- **Screen Overlays**: turn down the pumpkin, portal, fire, and underwater overlays, the vignette, the sleep fade, the
+  hurt shake, the nausea wobble, and the night vision flicker.
 - **Rendering**: pick items that should look like an empty hand when held in first person.
 - **Scoreboard**: show or hide the red score numbers. Without them, the scoreboard only fits the names.
-- **Armor**: turn the armor slots' background, empty slot icons and damage bars on or off, show the durability
-  numbers of each piece and choose how they are written.
+- **Armor**: turn the armor slots' background, empty slot icons, and damage bars on or off, show the durability
+  numbers of each piece, and choose how they are written.
 - **Placement**: let elements make room for each other, see [Avoid Overlap](#avoid-overlap).
 
-Dashboard also adds an **Inventory** element: your 27 inventory slots on a see-through background, so you can see
+Dashboard also adds an **Inventory** element: your 27 inventory slots on a transparent background, so you can see
 what you carry without opening the inventory. It uses the inventory screen's look, so resource packs change it too.
-It is hidden by default, turn it on in the editor, and **Ctrl + scroll** over it to change how see-through it is.
+It is hidden by default, turn it on in the editor, and **Ctrl + scroll** over it to change how transparent it is.
 
-There is also an **Item Pickups** element: the items you pick up show for a moment at the side of the screen, like
+There is also an **Item Pickups** element: the items you pick up show for a moment on the side of the screen, like
 `+12 Cobblestone`, and more of the same item adds to its row. It works on servers too, and is hidden by default.
 
 The **Armor** elements show the armor you wear, one slot per piece, in the hotbar's look. The four pieces follow the
@@ -145,10 +144,10 @@ them.
 
 ## Info Text
 
-Add your own text to the HUD: plain words, live values like your position, FPS, biome or held item, colors, icons and
+Add your own text to the HUD: plain words, live values like your position, FPS, biome, or held item, colors, icons, and
 lines that only show when something is true, like `{if health < 10}{red}Low health!{end_if}`. Click **Info Text** in
-the editor menu to start. Each block of text is an element you can move, resize and hide like any other, and comes
-with a live preview, a list of every tag and ready-made lines to click in. Coming from InGame Info XML? **Import IGI**
+the editor menu to start. Each block of text is an element you can move, resize, and hide like any other, and comes
+with a live preview, a list of every tag, and ready-made lines to click in. Coming from InGame Info XML? **Import IGI**
 turns its file into Info Text blocks, placed and sized like before. Add `|copy` to a value, like `{held_id|copy}`, and
 you can click it in chat to copy it. Add `|run=` to a word or an icon to make it a button that runs a command, like
 `{"Home"|run=/home}`.
@@ -160,7 +159,7 @@ and their [server settings](docs/InfoText.md#on-servers).
 
 Besides Minecraft's own HUD, Dashboard can move the HUD of these mods:
 
-- **Angelica**: hex colors, gradients, rainbow, wave and upside down text and shadow colors in Info Text (needs
+- **Angelica**: hex colors, gradients, rainbow, wave, and upside down text, and shadow colors in Info Text (needs
   Angelica 2.2.53 or newer)
 - **AppleCore**: saturation and exhaustion on the food bar
 - **Extra Utilities**: the server TPS line from `/xu_tps` command
@@ -173,7 +172,7 @@ Besides Minecraft's own HUD, Dashboard can move the HUD of these mods:
 - **Tinkers' Construct**: its crosshair setting, and its hearts move with the health bar. Dashboard also adds a
   **Belt Hotbar** that shows the items in your Traveller's Belt (hidden by default, turn it on in the editor)
 - **Witchery**: vampire blood meter, the blood of the creature you look at, infusion energy and creature power bars,
-  infused brew and bark belt charges (the vampire power bar moves with the hotbar)
+  infused brew, and bark belt charges (the vampire power bar moves with the hotbar)
 
 More mods are on the way.
 
@@ -186,11 +185,11 @@ These mods use Dashboard's API to make their own HUD movable. This needs a recen
 - **Backhand**: the off-hand slot, separate from the hotbar
 - **Battlegear 2**: shield block bar and quiver slots
 - **Bogosorter**: the usage ticker (the hotbar swap column moves with the hotbar)
-- **Draconic Evolution**: the tool and block info box, the armor HUD and the magnet icon
+- **Draconic Evolution**: the tool and block info box, the armor HUD, and the magnet icon
 - **Dynamic Surroundings**: the potion HUD
 - **EnderIO**: the Conduit Probe modes and the Yeta Wrench mode (its selector and its icons in the corner)
 - **Et Futurum**: subtitles, the sound captions (when turned on in Et Futurum's config)
-- **Galacticraft**: oxygen tanks, oxygen warning, launch countdown, lander warning and rocket altitude
+- **Galacticraft**: oxygen tanks, oxygen warning, launch countdown, lander warning, and rocket altitude
 - **GalaxySpace**: the atmospheric pressure bar
 - **GregTech**: the Power Goggles HUD
 - **GTNHLib**: the text above the hotbar and titles, which other GTNH mods use
@@ -203,7 +202,7 @@ These mods use Dashboard's API to make their own HUD movable. This needs a recen
 - **ServerUtilities**: its notifications, which move with the GTNHLib text above the hotbar
 - **Tainted Magic**: Katana charge runes and Thaumic Disassembler mode text
 - **TaskNH**: the pinned task list
-- **Thaumic Tinkerer**: Dislocation focus box, Kami tool mode text and soul hearts
+- **Thaumic Tinkerer**: Dislocation focus box, Kami tool mode text, and soul hearts
 - **Waila**: the block info box (also when drawn by ChromaticTooltips, with a recent ChromaticTooltipsCompat)
 <!-- **Botania**: ??? -->
 
@@ -215,12 +214,12 @@ Dashboard config, in the **Mods** menu of the main screen.
 ## Your Own Images
 
 Put PNG pictures in `config/dashboard/images/` (the folder is made on the first start), then restart or press
-**F3 + T**. Each picture becomes an element named after its file, which you can move, resize and hide in the editor.
+**F3 + T**. Each picture becomes an element named after its file, which you can move, resize, and hide in the editor.
 To hide or show all pictures at once, for example for screenshots, bind **Show/Hide Pictures** in **Controls**,
-under **Dashboard**. While chat is open, you can also zoom into a picture: **scroll** to zoom, **drag** to move around in it and
+under **Dashboard**. While chat is open, you can also zoom into a picture: **scroll** to zoom, **drag** to move around in it, and
 **middle-click** to see the whole picture again. Moving and resizing pictures stays in the editor.
 
-To change a picture's starting size, see-through look or animation, add an `images.json` to the same folder, using
+To change a picture's starting size, transparency, or animation, add an `images.json` to the same folder, using
 the file names without `.png`. It takes the same settings as pack images, see the
 [Texture Guide](docs/TextureGuide.md).
 
@@ -228,17 +227,17 @@ the file names without `.png`. It takes the same settings as pack images, see th
 
 A resource pack can change how Dashboard looks and add to it, all from `assets/dashboard/textures/gui/`:
 
-- **Bar themes**: new looks for the health, food, armor, XP and other bars, listed in `themes.json`.
+- **Bar themes**: new looks for the health, food, armor, XP, and other bars, listed in `themes.json`.
 - **Crosshairs**: extra crosshair styles in `crosshairs.png`.
 - **Pack images**: pictures shown on the HUD, like a logo or a frame around the hotbar, listed in `images.json`. Each
-  one is an element players can move, resize and hide in the editor. Images can be see-through and animated.
+  one is an element players can move, resize, and hide in the editor. Images can be transparent and animated.
 
 The [Texture Guide](docs/TextureGuide.md) explains each one: file names,
-sheet layouts and every setting.
+sheet layouts, and every setting.
 
 ## For Mod Developers
 
-Mods can make their own HUD movable, resizable and hideable in the editor, without depending on Dashboard. The
+Mods can make their own HUD movable, resizable, and hideable in the editor, without depending on Dashboard. The
 [API guide](docs/API.md) explains how.
 
 ## Preview
