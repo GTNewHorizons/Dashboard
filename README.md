@@ -256,7 +256,7 @@ https://www.youtube.com/watch?v=rp25bB1iAa8
 
 #### Bar themes:
 - **Vanilla+** and **Neon Dreams** by [Embri](https://github.com/Graymare)
-- **Lathe**, **Neonite**, **Neonite (Alt)** by [Ender Non](https://github.com/EnderNon)
+- **Lathe**, **Neonite** and **Neonite (alt)**, **Pressurized Gas** by [Ender Non](https://github.com/EnderNon)
 
 ## License
 
