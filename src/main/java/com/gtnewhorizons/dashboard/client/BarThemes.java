@@ -182,8 +182,7 @@ public final class BarThemes {
     /**
      * Health in its state, with the flash row and the health just lost while flashing (flash null when not), the
      * hardcore overlay and the regen shine (step -1 for none). In hardcore, the hardcore decoration replaces the
-     * state's. Every layerHealth fills the bar once, over the ones before, or it is maxHealth for a single bar. Only
-     * the top two of these layers are drawn.
+     * state's. Every layerHealth fills the bar once, over the ones before, or it is maxHealth for a single bar.
      */
     public static void drawHealth(String theme, BarSlot state, BarSlot flash, int x, int y, float health,
         float lastHealth, float maxHealth, float layerHealth, boolean hardcore, int regenStep, boolean fromRight,
@@ -202,8 +201,8 @@ public final class BarThemes {
         if (hardcore) {
             drawWhole(theme, BarSlot.HEALTH_HARDCORE, Layer.EMPTY, x, y, fromRight);
         }
-        if (top > 0) {
-            drawHealthLayer(theme, BarSlot.HEALTH, colors, top - 1, x, y, 1, fromRight);
+        for (int layer = getLowestVisibleLayer(colors, top); layer < top; layer++) {
+            drawHealthLayer(theme, BarSlot.HEALTH, colors, layer, x, y, 1, fromRight);
         }
         if (showsLost) {
             drawFillRange(theme, flash, x, y, fill - top, lastFill - top, fromRight);
@@ -219,14 +218,28 @@ public final class BarThemes {
         }
     }
 
-    /** States like poison keep their painted colors. After the last color, it goes on with the second. */
+    /** The last solid layer below the top one, which hides the ones before it. */
+    private static int getLowestVisibleLayer(List<ImmutableColor> colors, int top) {
+        // Deeper transparent layers barely show, and huge health would draw a lot of them
+        int lowest = Math.max(0, top - MAX_HEALTH_COLORS);
+        int layer = top - 1;
+        while (layer > lowest && getLayerColor(colors, layer).getAlpha() < 255) {
+            layer--;
+        }
+        return Math.max(0, layer);
+    }
+
+    /** After the last color, it cycles from the second. */
+    private static ImmutableColor getLayerColor(List<ImmutableColor> colors, int layer) {
+        return colors.get(layer < colors.size() ? layer : 1 + (layer - 1) % (colors.size() - 1));
+    }
+
+    /** States like poison keep their painted colors. */
     private static void drawHealthLayer(String theme, BarSlot state, List<ImmutableColor> colors, int layer, int x,
         int y, float fill, boolean fromRight) {
         bindTexture(theme);
         if (state == BarSlot.HEALTH && !colors.isEmpty()) {
-            int index = layer < colors.size() ? layer : 1 + (layer - 1) % (colors.size() - 1);
-            colors.get(index)
-                .makeActive();
+            getLayerColor(colors, layer).makeActive();
         }
         drawFill(state, x, y, 0, fill, fromRight);
         GL11.glColor4f(1, 1, 1, 1);
