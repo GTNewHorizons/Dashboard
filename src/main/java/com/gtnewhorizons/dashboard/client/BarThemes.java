@@ -20,7 +20,10 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.gtnewhorizon.gtnhlib.color.ImmutableColor;
+import com.gtnewhorizon.gtnhlib.color.RGBColor;
 import com.gtnewhorizon.gtnhlib.util.ResourceUtil;
 import com.gtnewhorizons.dashboard.Dashboard;
 import com.gtnewhorizons.dashboard.api.HudElement;
@@ -39,8 +42,12 @@ public final class BarThemes {
     private static final int SHEET_SIZE = 512;
     private static final String FOLDER = "textures/gui/";
     private static final String CROSSHAIRS_KEY = "crosshairs";
+    private static final String HEALTH_LAYERS_KEY = "health_layers";
+    /** The most colors a theme can list. */
+    private static final int MAX_HEALTH_COLORS = 10;
     private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
     private static final Map<String, String> THEMES = new LinkedHashMap<>();
+    private static final Map<String, List<ImmutableColor>> HEALTH_LAYERS = new HashMap<>();
     private static final List<String> THEME_IDS = new ArrayList<>();
 
     private BarThemes() {}
@@ -61,6 +68,7 @@ public final class BarThemes {
     /** Called again whenever resource packs change. */
     public static void load(IResourceManager resources) {
         THEMES.clear();
+        HEALTH_LAYERS.clear();
         Crosshairs.setStyleCount(0);
         List<?> lists;
         try {
@@ -81,10 +89,7 @@ public final class BarThemes {
                             theme.getValue()
                                 .getAsInt());
                     } else if (ResourceUtil.resourceExists(getTexture(theme.getKey()))) {
-                        THEMES.put(
-                            theme.getKey(),
-                            theme.getValue()
-                                .getAsString());
+                        addTheme(theme.getKey(), theme.getValue());
                     } else {
                         Dashboard.LOG.warn("Bar theme {} has no texture, skipping it", theme.getKey());
                     }
@@ -95,6 +100,43 @@ public final class BarThemes {
         }
         THEME_IDS.clear();
         THEME_IDS.addAll(THEMES.keySet());
+    }
+
+    /** The value is only the theme's name, or an object with its name and health colors. */
+    private static void addTheme(String theme, JsonElement value) {
+        HEALTH_LAYERS.remove(theme);
+        if (!value.isJsonObject()) {
+            THEMES.put(theme, value.getAsString());
+            return;
+        }
+        JsonObject settings = value.getAsJsonObject();
+        THEMES.put(
+            theme,
+            settings.has("name") ? settings.get("name")
+                .getAsString() : theme);
+        if (settings.has(HEALTH_LAYERS_KEY)) {
+            try {
+                List<ImmutableColor> colors = new ArrayList<>();
+                for (JsonElement color : settings.getAsJsonArray(HEALTH_LAYERS_KEY)) {
+                    if (colors.size() == MAX_HEALTH_COLORS) {
+                        Dashboard.LOG.warn("Bar theme {} has over {} health colors", theme, MAX_HEALTH_COLORS);
+                        break;
+                    }
+                    colors.add(parseColor(color.getAsString()));
+                }
+                HEALTH_LAYERS.put(theme, colors);
+            } catch (RuntimeException e) {
+                Dashboard.LOG.warn("Could not read the health colors of bar theme {}", theme, e);
+            }
+        }
+    }
+
+    /** Always ARGB. */
+    private static ImmutableColor parseColor(String hex) {
+        if (hex.length() != 8) {
+            throw new IllegalArgumentException("Not an ARGB color: " + hex);
+        }
+        return RGBColor.fromARGB(Integer.parseUnsignedInt(hex, 16));
     }
 
     private static ResourceLocation getTexture(String theme) {
@@ -126,25 +168,55 @@ public final class BarThemes {
     /**
      * Health in its state, with the flash row and the health just lost while flashing (flash null when not), the
      * hardcore overlay and the regen shine (step -1 for none). In hardcore, the hardcore decoration replaces the
-     * state's.
+     * state's. With health colors, every 10 hearts fill the bar once, over the ones before. Only the top two of these
+     * layers are drawn.
      */
-    public static void drawHealth(String theme, BarSlot state, BarSlot flash, int x, int y, float fill, float lastFill,
-        boolean hardcore, int regenStep, boolean fromRight, boolean decorated) {
+    public static void drawHealth(String theme, BarSlot state, BarSlot flash, int x, int y, float health,
+        float lastHealth, float maxHealth, boolean hardcore, int regenStep, boolean fromRight, boolean decorated) {
+        List<ImmutableColor> colors = HEALTH_LAYERS.getOrDefault(theme, Collections.emptyList());
+        boolean layered = colors.size() > 1;
+        float layerHealth = layered ? Math.min(maxHealth, 20) : maxHealth;
+        float fill = health / layerHealth;
+        float lastFill = lastHealth / layerHealth;
+        boolean showsLost = flash != null && lastFill > fill;
+        int top = 0;
+        if (layered) {
+            // Exactly full, the health just lost was on the layer above
+            top = showsLost ? (int) fill : Math.max(0, MathHelper.ceiling_float_int(fill) - 1);
+        }
+
         drawWhole(theme, flash != null ? BarSlot.HEALTH_FLASH : state, Layer.EMPTY, x, y, fromRight);
         if (hardcore) {
             drawWhole(theme, BarSlot.HEALTH_HARDCORE, Layer.EMPTY, x, y, fromRight);
         }
-        if (flash != null) {
-            drawFillRange(theme, flash, x, y, fill, lastFill, fromRight);
+        if (top > 0) {
+            drawHealthLayer(theme, BarSlot.HEALTH, colors, top - 1, x, y, 1, fromRight);
         }
-        drawFillRange(theme, state, x, y, 0, fill, fromRight);
+        if (showsLost) {
+            drawFillRange(theme, flash, x, y, fill - top, lastFill - top, fromRight);
+        }
+        drawHealthLayer(theme, state, colors, top, x, y, fill - top, fromRight);
         if (hardcore) {
             drawFillRange(theme, BarSlot.HEALTH_HARDCORE, x, y, 0, fill, fromRight);
         }
         drawRegenShine(theme, x, y, regenStep, fromRight);
         if (decorated) {
-            drawDecoration(theme, hardcore ? BarSlot.HEALTH_HARDCORE : state, x, y, isFull(state, fill), fromRight);
+            boolean full = isFull(state, health / maxHealth);
+            drawDecoration(theme, hardcore ? BarSlot.HEALTH_HARDCORE : state, x, y, full, fromRight);
         }
+    }
+
+    /** States like poison keep their painted colors. After the last color, it goes on with the second. */
+    private static void drawHealthLayer(String theme, BarSlot state, List<ImmutableColor> colors, int layer, int x,
+        int y, float fill, boolean fromRight) {
+        bindTexture(theme);
+        if (state == BarSlot.HEALTH && !colors.isEmpty()) {
+            int index = layer < colors.size() ? layer : 1 + (layer - 1) % (colors.size() - 1);
+            colors.get(index)
+                .makeActive();
+        }
+        drawFill(state, x, y, 0, fill, fromRight);
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     /** A layer drawn with its 8 px space, like the empty bar or a single piece. */
@@ -172,6 +244,7 @@ public final class BarThemes {
     /** Overlays like the regen shine sit on a health bar, since on their own they would mean nothing. */
     public static void drawSample(String theme, BarSlot slot, int x, int y, boolean fromRight, boolean decorated) {
         switch (slot) {
+            case HEALTH -> drawHealthSample(theme, slot, null, 0, false, -1, x, y, fromRight, decorated);
             case HEALTH_REGEN -> drawHealthSample(
                 theme,
                 BarSlot.HEALTH,
@@ -220,7 +293,7 @@ public final class BarThemes {
 
     private static void drawHealthSample(String theme, BarSlot state, BarSlot flash, float lastFill, boolean hardcore,
         int regenStep, int x, int y, boolean fromRight, boolean decorated) {
-        drawHealth(theme, state, flash, x, y, PREVIEW_FILL, lastFill, hardcore, regenStep, fromRight, decorated);
+        drawHealth(theme, state, flash, x, y, PREVIEW_FILL, lastFill, 1, hardcore, regenStep, fromRight, decorated);
     }
 
     /** From the clock, since samples have no game ticks. */

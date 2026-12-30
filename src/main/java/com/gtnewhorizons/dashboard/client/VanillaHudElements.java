@@ -700,7 +700,7 @@ public final class VanillaHudElements {
             int barY = bounds.getBottom() - slot.height;
             boolean decorated = !HudLayout.isDecorationHidden(element);
             if (event.type == ElementType.HEALTH) {
-                drawThemedHealth(mc, theme, bounds.x, barY, fill, absorption, fromRight, decorated);
+                drawThemedHealth(mc, theme, bounds.x, barY, absorption, fromRight, decorated);
             } else {
                 if (event.type == ElementType.FOOD) {
                     barY += getHungerShake(mc);
@@ -732,7 +732,7 @@ public final class VanillaHudElements {
     }
 
     /** With its shake, flash, regeneration and the absorption bar above it. */
-    private static void drawThemedHealth(Minecraft mc, String theme, int x, int barY, float fill, float absorption,
+    private static void drawThemedHealth(Minecraft mc, String theme, int x, int barY, float absorption,
         boolean fromRight, boolean decorated) {
         EntityPlayer player = mc.thePlayer;
         if (player.getHealth() <= 4) {
@@ -745,8 +745,9 @@ public final class VanillaHudElements {
             isHealthFlashing(player) ? stateSlot.getFlashFill() : null,
             x,
             barY,
-            fill,
-            player.prevHealth / player.getMaxHealth(),
+            player.getHealth(),
+            player.prevHealth,
+            player.getMaxHealth(),
             mc.theWorld.getWorldInfo()
                 .isHardcoreModeEnabled(),
             player.isPotionActive(Potion.regeneration) ? BarThemes.getRegenStep(mc.ingameGUI.getUpdateCounter()) : -1,
