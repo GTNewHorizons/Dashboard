@@ -96,7 +96,7 @@ never moves.
   up its element, click it to pick the element up (click again to drop it), right-click it to hide or show it. Handy
   for elements that are tiny or covered by others.
 - **Mods**: a list of mods with tick boxes. Only Minecraft and Dashboard are ticked at first, so the editor starts
-  tidy. Tick a mod to arrange its elements too. Unticked mods still show in game.
+  tidy. Tick a mod to arrange its elements too. Unticked mods still show in-game.
 - **Reset**: hold it until it fills up to put every element shown in the editor back where it started. Locked elements
   stay as they are.
 - **Customize**: opens the styling options below.
@@ -168,8 +168,8 @@ Besides Minecraft's own HUD, Dashboard can move the HUD of these mods:
 - **Hunger Overhaul**: the health and hunger status text (like Hurt or Hungry)
 - **IndustrialCraft 2**: the Nano and Quantum helmet HUD (armor charge and held item info)
 - **JourneyMap**: the minimap (needs JourneyMap 5.2.24 or newer)
-- **Overloaded Armor Bar**: its armor bar moves, resizes and hides like the vanilla one
-- **Thaumcraft**: wand vis dial, warp meter, runic shielding, hover harness and research notifications. Dashboard also
+- **Overloaded Armor Bar**: its armor bar moves, resizes, and hides like the vanilla one
+- **Thaumcraft**: wand vis dial, warp meter, runic shielding, hover harness, and research notifications. Dashboard also
   adds Info Text tags for your warp
 - **Tinkers' Construct**: its crosshair setting, and its hearts move with the health bar. Dashboard also adds a
   **Belt Hotbar** that shows the items in your Traveller's Belt (hidden by default, turn it on in the editor)
@@ -212,7 +212,7 @@ These mods add their own HUD or Info Text tags to Dashboard. This needs a recent
 
 #### Info Text tags:
 
-- **Blood Magic**: your LP, incense and Omega armor
+- **Blood Magic**: your LP, incense, and Omega armor
 <!-- **GregTech**: ore vein chunks -->
 
 ## Settings
@@ -236,7 +236,8 @@ the file names without `.png`. It takes the same settings as pack images, see th
 
 A resource pack can change how Dashboard looks and add to it, all from `assets/dashboard/textures/gui/`:
 
-- **Bar themes**: new looks for the health, food, armor, XP, and other bars, listed in `themes.json`.
+- **Bar themes**: new looks for the health, food, armor, XP, and other bars, listed in `themes.json`. A theme can also
+  give every 10 hearts their own color, which is a design choice of each theme. Players can turn it off.
 - **Crosshairs**: extra crosshair styles in `crosshairs.png`.
 - **Pack images**: pictures shown on the HUD, like a logo or a frame around the hotbar, listed in `images.json`. Each
   one is an element players can move, resize, and hide in the editor. Images can be transparent and animated.
