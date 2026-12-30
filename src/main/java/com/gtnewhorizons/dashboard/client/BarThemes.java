@@ -20,7 +20,10 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.gtnewhorizon.gtnhlib.color.ImmutableColor;
+import com.gtnewhorizon.gtnhlib.color.RGBColor;
 import com.gtnewhorizon.gtnhlib.util.ResourceUtil;
 import com.gtnewhorizons.dashboard.Dashboard;
 import com.gtnewhorizons.dashboard.api.HudElement;
@@ -39,8 +42,12 @@ public final class BarThemes {
     private static final int SHEET_SIZE = 512;
     private static final String FOLDER = "textures/gui/";
     private static final String CROSSHAIRS_KEY = "crosshairs";
+    private static final String HEALTH_LAYERS_KEY = "health_layers";
+    /** The most colors a theme can list. */
+    private static final int MAX_HEALTH_COLORS = 10;
     private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
     private static final Map<String, String> THEMES = new LinkedHashMap<>();
+    private static final Map<String, List<ImmutableColor>> HEALTH_LAYERS = new HashMap<>();
     private static final List<String> THEME_IDS = new ArrayList<>();
 
     private BarThemes() {}
@@ -61,6 +68,7 @@ public final class BarThemes {
     /** Called again whenever resource packs change. */
     public static void load(IResourceManager resources) {
         THEMES.clear();
+        HEALTH_LAYERS.clear();
         Crosshairs.setStyleCount(0);
         List<?> lists;
         try {
@@ -81,10 +89,7 @@ public final class BarThemes {
                             theme.getValue()
                                 .getAsInt());
                     } else if (ResourceUtil.resourceExists(getTexture(theme.getKey()))) {
-                        THEMES.put(
-                            theme.getKey(),
-                            theme.getValue()
-                                .getAsString());
+                        addTheme(theme.getKey(), theme.getValue());
                     } else {
                         Dashboard.LOG.warn("Bar theme {} has no texture, skipping it", theme.getKey());
                     }
@@ -95,6 +100,43 @@ public final class BarThemes {
         }
         THEME_IDS.clear();
         THEME_IDS.addAll(THEMES.keySet());
+    }
+
+    /** The value is only the theme's name, or an object with its name and health colors. */
+    private static void addTheme(String theme, JsonElement value) {
+        HEALTH_LAYERS.remove(theme);
+        if (!value.isJsonObject()) {
+            THEMES.put(theme, value.getAsString());
+            return;
+        }
+        JsonObject settings = value.getAsJsonObject();
+        THEMES.put(
+            theme,
+            settings.has("name") ? settings.get("name")
+                .getAsString() : theme);
+        if (settings.has(HEALTH_LAYERS_KEY)) {
+            try {
+                List<ImmutableColor> colors = new ArrayList<>();
+                for (JsonElement color : settings.getAsJsonArray(HEALTH_LAYERS_KEY)) {
+                    if (colors.size() == MAX_HEALTH_COLORS) {
+                        Dashboard.LOG.warn("Bar theme {} has over {} health colors", theme, MAX_HEALTH_COLORS);
+                        break;
+                    }
+                    colors.add(parseColor(color.getAsString()));
+                }
+                HEALTH_LAYERS.put(theme, colors);
+            } catch (RuntimeException e) {
+                Dashboard.LOG.warn("Could not read the health colors of bar theme {}", theme, e);
+            }
+        }
+    }
+
+    /** Always ARGB. */
+    private static ImmutableColor parseColor(String hex) {
+        if (hex.length() != 8) {
+            throw new IllegalArgumentException("Not an ARGB color: " + hex);
+        }
+        return RGBColor.fromARGB(Integer.parseUnsignedInt(hex, 16));
     }
 
     private static ResourceLocation getTexture(String theme) {
@@ -123,28 +165,84 @@ public final class BarThemes {
         drawFillRange(theme, slot, x, y, 0, fraction, fromRight);
     }
 
+    /** With only one color, all layers would look the same. */
+    public static boolean hasHealthLayers(String theme) {
+        return getHealthColors(theme).size() > 1;
+    }
+
+    /** Whether the theme has health layers and the player left them on. */
+    public static boolean showsHealthLayers(HudElement element, String theme) {
+        return hasHealthLayers(theme) && !HudLayout.isHealthLayersOff(element);
+    }
+
+    private static List<ImmutableColor> getHealthColors(String theme) {
+        return HEALTH_LAYERS.getOrDefault(theme, Collections.emptyList());
+    }
+
     /**
      * Health in its state, with the flash row and the health just lost while flashing (flash null when not), the
      * hardcore overlay and the regen shine (step -1 for none). In hardcore, the hardcore decoration replaces the
-     * state's.
+     * state's. Every layerHealth fills the bar once, over the ones before, or it is maxHealth for a single bar.
      */
-    public static void drawHealth(String theme, BarSlot state, BarSlot flash, int x, int y, float fill, float lastFill,
-        boolean hardcore, int regenStep, boolean fromRight, boolean decorated) {
+    public static void drawHealth(String theme, BarSlot state, BarSlot flash, int x, int y, float health,
+        float lastHealth, float maxHealth, float layerHealth, boolean hardcore, int regenStep, boolean fromRight,
+        boolean decorated) {
+        List<ImmutableColor> colors = getHealthColors(theme);
+        float fill = health / layerHealth;
+        float lastFill = lastHealth / layerHealth;
+        boolean showsLost = flash != null && lastFill > fill;
+        int top = 0;
+        if (layerHealth < maxHealth) {
+            // Exactly full, the health just lost was on the layer above
+            top = showsLost ? (int) fill : Math.max(0, MathHelper.ceiling_float_int(fill) - 1);
+        }
+
         drawWhole(theme, flash != null ? BarSlot.HEALTH_FLASH : state, Layer.EMPTY, x, y, fromRight);
         if (hardcore) {
             drawWhole(theme, BarSlot.HEALTH_HARDCORE, Layer.EMPTY, x, y, fromRight);
         }
-        if (flash != null) {
-            drawFillRange(theme, flash, x, y, fill, lastFill, fromRight);
+        for (int layer = getLowestVisibleLayer(colors, top); layer < top; layer++) {
+            drawHealthLayer(theme, BarSlot.HEALTH, colors, layer, x, y, 1, fromRight);
         }
-        drawFillRange(theme, state, x, y, 0, fill, fromRight);
+        if (showsLost) {
+            drawFillRange(theme, flash, x, y, fill - top, lastFill - top, fromRight);
+        }
+        drawHealthLayer(theme, state, colors, top, x, y, fill - top, fromRight);
         if (hardcore) {
             drawFillRange(theme, BarSlot.HEALTH_HARDCORE, x, y, 0, fill, fromRight);
         }
         drawRegenShine(theme, x, y, regenStep, fromRight);
         if (decorated) {
-            drawDecoration(theme, hardcore ? BarSlot.HEALTH_HARDCORE : state, x, y, isFull(state, fill), fromRight);
+            boolean full = isFull(state, health / maxHealth);
+            drawDecoration(theme, hardcore ? BarSlot.HEALTH_HARDCORE : state, x, y, full, fromRight);
         }
+    }
+
+    /** The last solid layer below the top one, which hides the ones before it. */
+    private static int getLowestVisibleLayer(List<ImmutableColor> colors, int top) {
+        // Deeper transparent layers barely show, and huge health would draw a lot of them
+        int lowest = Math.max(0, top - MAX_HEALTH_COLORS);
+        int layer = top - 1;
+        while (layer > lowest && getLayerColor(colors, layer).getAlpha() < 255) {
+            layer--;
+        }
+        return Math.max(0, layer);
+    }
+
+    /** After the last color, it cycles from the second. */
+    private static ImmutableColor getLayerColor(List<ImmutableColor> colors, int layer) {
+        return colors.get(layer < colors.size() ? layer : 1 + (layer - 1) % (colors.size() - 1));
+    }
+
+    /** States like poison keep their painted colors. */
+    private static void drawHealthLayer(String theme, BarSlot state, List<ImmutableColor> colors, int layer, int x,
+        int y, float fill, boolean fromRight) {
+        bindTexture(theme);
+        if (state == BarSlot.HEALTH && !colors.isEmpty()) {
+            getLayerColor(colors, layer).makeActive();
+        }
+        drawFill(state, x, y, 0, fill, fromRight);
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     /** A layer drawn with its 8 px space, like the empty bar or a single piece. */
@@ -170,8 +268,10 @@ public final class BarThemes {
     }
 
     /** Overlays like the regen shine sit on a health bar, since on their own they would mean nothing. */
-    public static void drawSample(String theme, BarSlot slot, int x, int y, boolean fromRight, boolean decorated) {
+    public static void drawSample(String theme, BarSlot slot, int x, int y, boolean fromRight, boolean decorated,
+        boolean layered) {
         switch (slot) {
+            case HEALTH -> drawHealthSample(theme, slot, null, 0, false, -1, x, y, fromRight, decorated, layered);
             case HEALTH_REGEN -> drawHealthSample(
                 theme,
                 BarSlot.HEALTH,
@@ -182,7 +282,8 @@ public final class BarThemes {
                 x,
                 y,
                 fromRight,
-                decorated);
+                decorated,
+                layered);
             case HEALTH_HARDCORE -> drawHealthSample(
                 theme,
                 BarSlot.HEALTH,
@@ -193,12 +294,13 @@ public final class BarThemes {
                 x,
                 y,
                 fromRight,
-                decorated);
+                decorated,
+                layered);
             case HEALTH_FLASH, HEALTH_FLASH_POISONED, HEALTH_FLASH_WITHERED -> {
                 // The rest of the bar shows as just lost
                 BarSlot state = slot == BarSlot.HEALTH_FLASH ? BarSlot.HEALTH
                     : slot == BarSlot.HEALTH_FLASH_POISONED ? BarSlot.HEALTH_POISONED : BarSlot.HEALTH_WITHERED;
-                drawHealthSample(theme, state, slot, 1, false, -1, x, y, fromRight, decorated);
+                drawHealthSample(theme, state, slot, 1, false, -1, x, y, fromRight, decorated, layered);
             }
             case AIR_POP -> {
                 drawBarBase(theme, BarSlot.AIR, x, y, PREVIEW_FILL, fromRight);
@@ -218,9 +320,24 @@ public final class BarThemes {
         }
     }
 
+    /** Layered shows the sample over a full first layer. */
     private static void drawHealthSample(String theme, BarSlot state, BarSlot flash, float lastFill, boolean hardcore,
-        int regenStep, int x, int y, boolean fromRight, boolean decorated) {
-        drawHealth(theme, state, flash, x, y, PREVIEW_FILL, lastFill, hardcore, regenStep, fromRight, decorated);
+        int regenStep, int x, int y, boolean fromRight, boolean decorated, boolean layered) {
+        int below = layered ? 1 : 0;
+        drawHealth(
+            theme,
+            state,
+            flash,
+            x,
+            y,
+            below + PREVIEW_FILL,
+            below + lastFill,
+            below + 1,
+            1,
+            hardcore,
+            regenStep,
+            fromRight,
+            decorated);
     }
 
     /** From the clock, since samples have no game ticks. */

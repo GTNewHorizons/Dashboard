@@ -481,7 +481,8 @@ public final class VanillaHudElements {
                 x,
                 y,
                 BarThemes.fillsFromRight(element, slot),
-                !HudLayout.isDecorationHidden(element));
+                !HudLayout.isDecorationHidden(element),
+                BarThemes.showsHealthLayers(element, theme));
         }
     }
 
@@ -700,7 +701,8 @@ public final class VanillaHudElements {
             int barY = bounds.getBottom() - slot.height;
             boolean decorated = !HudLayout.isDecorationHidden(element);
             if (event.type == ElementType.HEALTH) {
-                drawThemedHealth(mc, theme, bounds.x, barY, fill, absorption, fromRight, decorated);
+                boolean layered = BarThemes.showsHealthLayers(element, theme);
+                drawThemedHealth(mc, theme, bounds.x, barY, absorption, fromRight, decorated, layered);
             } else {
                 if (event.type == ElementType.FOOD) {
                     barY += getHungerShake(mc);
@@ -732,12 +734,14 @@ public final class VanillaHudElements {
     }
 
     /** With its shake, flash, regeneration and the absorption bar above it. */
-    private static void drawThemedHealth(Minecraft mc, String theme, int x, int barY, float fill, float absorption,
-        boolean fromRight, boolean decorated) {
+    private static void drawThemedHealth(Minecraft mc, String theme, int x, int barY, float absorption,
+        boolean fromRight, boolean decorated, boolean layered) {
         EntityPlayer player = mc.thePlayer;
         if (player.getHealth() <= 4) {
             barY += getLowHealthShake(mc);
         }
+        float maxHealth = player.getMaxHealth();
+        float layerHealth = layered ? Math.min(maxHealth, 20) : maxHealth;
         BarSlot stateSlot = getStateSlot(BarSlot.HEALTH, player);
         BarThemes.drawHealth(
             theme,
@@ -745,15 +749,17 @@ public final class VanillaHudElements {
             isHealthFlashing(player) ? stateSlot.getFlashFill() : null,
             x,
             barY,
-            fill,
-            player.prevHealth / player.getMaxHealth(),
+            player.getHealth(),
+            player.prevHealth,
+            maxHealth,
+            layerHealth,
             mc.theWorld.getWorldInfo()
                 .isHardcoreModeEnabled(),
             player.isPotionActive(Potion.regeneration) ? BarThemes.getRegenStep(mc.ingameGUI.getUpdateCounter()) : -1,
             fromRight,
             decorated);
         if (absorption > 0) {
-            float absorptionFill = Math.min(1, absorption / player.getMaxHealth());
+            float absorptionFill = Math.min(1, absorption / layerHealth);
             BarThemes
                 .drawBar(theme, BarSlot.HEALTH_ABSORPTION, x, barY - ROW_HEIGHT, absorptionFill, fromRight, decorated);
         }

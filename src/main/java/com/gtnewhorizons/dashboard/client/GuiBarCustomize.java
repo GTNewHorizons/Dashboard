@@ -345,6 +345,9 @@ public class GuiBarCustomize extends GuiScreen {
         }
         lines.add(new SettingLine(barIndex, Setting.FILL_DIRECTION, null));
         lines.add(new SettingLine(barIndex, Setting.DECORATIONS, null));
+        if (barIndex != ALL_BARS && slots.get(barIndex) == BarSlot.HEALTH) {
+            lines.add(new SettingLine(barIndex, Setting.HEALTH_LAYERS, null));
+        }
         List<HudElement> own = barIndex == ALL_BARS ? Collections.singletonList(null) : barNumbers.get(barIndex);
         for (HudElement number : own) {
             lines.add(new SettingLine(barIndex, Setting.NUMBER, number));
@@ -368,12 +371,13 @@ public class GuiBarCustomize extends GuiScreen {
         return barIndex == ALL_BARS ? numbers : barNumbers.get(barIndex);
     }
 
-    /** Theme, fill direction, decorations and its numbers back to how they start. */
+    /** Theme, fill direction, decorations, health layers and its numbers back to how they start. */
     private void resetBars(int barIndex) {
         for (HudElement bar : getBars(barIndex)) {
             HudLayout.setTheme(bar, null);
             HudLayout.setFlipped(bar, false);
             HudLayout.setDecorationHidden(bar, false);
+            HudLayout.setHealthLayersOff(bar, false);
         }
         for (HudElement number : getNumbers(barIndex)) {
             HudLayout.setNumberOn(number, false);
@@ -384,7 +388,9 @@ public class GuiBarCustomize extends GuiScreen {
 
     private boolean isChanged(int barIndex) {
         for (HudElement bar : getBars(barIndex)) {
-            if (HudLayout.getTheme(bar) != null || HudLayout.isFlipped(bar) || HudLayout.isDecorationHidden(bar)) {
+            if (HudLayout.getTheme(bar) != null || HudLayout.isFlipped(bar)
+                || HudLayout.isDecorationHidden(bar)
+                || HudLayout.isHealthLayersOff(bar)) {
                 return true;
             }
         }
@@ -747,7 +753,14 @@ public class GuiBarCustomize extends GuiScreen {
             VanillaHudElements.drawVanillaSample(slot, x, y);
         } else {
             boolean fromRight = BarThemes.fillsFromRight(bar, slots.get(barIndex));
-            BarThemes.drawSample(theme, slot, x, y, fromRight, !HudLayout.isDecorationHidden(bar));
+            BarThemes.drawSample(
+                theme,
+                slot,
+                x,
+                y,
+                fromRight,
+                !HudLayout.isDecorationHidden(bar),
+                BarThemes.showsHealthLayers(bar, theme));
         }
         if (slot == BarSlot.EXPERIENCE) {
             HudBounds bounds = new HudBounds(x, y - 6, slot.width, slot.height);
@@ -1305,8 +1318,12 @@ public class GuiBarCustomize extends GuiScreen {
                 settingButton,
                 value != null ? value : StatCollector.translateToLocal("dashboard.customize.mixed"),
                 false);
-            settingButton.enabled = setting == Setting.DECORATIONS ? themed
-                : setting == Setting.NUMBER || countNumbersOn(getTargetNumbers()) > 0;
+            settingButton.enabled = switch (setting) {
+                case DECORATIONS -> themed;
+                case HEALTH_LAYERS -> BarThemes.hasHealthLayers(HudLayout.getTheme(targets.get(0)));
+                case NUMBER -> true;
+                default -> countNumbersOn(getTargetNumbers()) > 0;
+            };
         }
 
         /** Null when the bars differ. */
@@ -1314,6 +1331,10 @@ public class GuiBarCustomize extends GuiScreen {
             List<HudElement> numbers = getTargetNumbers();
             return switch (setting) {
                 case DECORATIONS -> getAllOrNone(getBars(barIndex), bar -> !HudLayout.isDecorationHidden(bar), true);
+                case HEALTH_LAYERS -> {
+                    HudElement bar = bars.get(barIndex);
+                    yield GuiHelpers.getOnOff(BarThemes.showsHealthLayers(bar, HudLayout.getTheme(bar)));
+                }
                 case NUMBER -> getAllOrNone(numbers, HudLayout::isNumberOn, true);
                 case NUMBER_STYLE -> {
                     NumberStyle style = getCommonNumberStyle(numbers);
@@ -1345,6 +1366,7 @@ public class GuiBarCustomize extends GuiScreen {
                 case DECORATIONS -> getValueTooltip(
                     title,
                     getAllOrNone(targets, bar -> !HudLayout.isDecorationHidden(bar), false));
+                case HEALTH_LAYERS -> getValueTooltip(title, setting.getDescription());
                 case NUMBER -> getValueTooltip(title, getAllOrNone(getTargetNumbers(), HudLayout::isNumberOn, false));
                 case NUMBER_STYLE -> getStyleTooltip(getCommonNumberStyle(getTargetNumbers()));
                 default -> getDecimalsTooltip(getCommonDecimals(getTargetNumbers()));
@@ -1390,6 +1412,10 @@ public class GuiBarCustomize extends GuiScreen {
                         HudLayout.setDecorationHidden(bar, hide);
                     }
                 }
+                case HEALTH_LAYERS -> {
+                    HudElement bar = targets.get(0);
+                    HudLayout.setHealthLayersOff(bar, !isCtrlKeyDown() && !HudLayout.isHealthLayersOff(bar));
+                }
                 case NUMBER -> toggleNumbers(getTargetNumbers());
                 case NUMBER_STYLE -> stepNumberStyles(getTargetNumbers());
                 default -> stepDecimals(getTargetNumbers());
@@ -1402,6 +1428,7 @@ public class GuiBarCustomize extends GuiScreen {
 
         FILL_DIRECTION("dashboard.customize.fill_direction", null),
         DECORATIONS("dashboard.customize.decorations", null),
+        HEALTH_LAYERS("dashboard.customize.health_layers", null),
         NUMBER("dashboard.customize.number", "dashboard.customize.saturation"),
         NUMBER_STYLE("dashboard.customize.number_style", "dashboard.customize.saturation_style"),
         DECIMALS("dashboard.customize.number_decimals", "dashboard.customize.saturation_decimals");

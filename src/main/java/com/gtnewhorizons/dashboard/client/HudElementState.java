@@ -34,6 +34,7 @@ public class HudElementState {
     public String theme;
     public boolean flipped;
     public boolean decorationHidden;
+    public boolean healthLayersOff;
     public boolean numberOn;
     public NumberStyle numberStyle;
     public Integer numberDecimals;
@@ -56,6 +57,7 @@ public class HudElementState {
             && theme == null
             && !flipped
             && !decorationHidden
+            && !healthLayersOff
             && !numberOn
             && numberStyle == null
             && numberDecimals == null
