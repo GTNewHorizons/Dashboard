@@ -22,6 +22,51 @@ Themes are listed in `themes.json`, next to the PNGs: theme id on the left, the 
 - A theme whose PNG is missing is skipped (and noted in the log).
 - Use lowercase file names without spaces.
 
+### Health layers
+
+A theme can give every 10 hearts their own color, like Tinkers' Construct does. Paint the **Health full** slot in white,
+gray, and black, then list the colors with the theme's name:
+
+```json
+{
+  "simple": "Simple",
+  "super_funky": {
+    "name": "Super Funky Theme",
+    "health_layers": [
+      "FFFF1313",
+      "FFEE8100",
+      "FFE5CE00",
+      "FF00DA00",
+      "FF0C9DF1",
+      "FF9859FF",
+      "FFEE98FB",
+      "FFFBD78B",
+      "FF03EFEC",
+      "FFEDEDED"
+    ]
+  }
+}
+```
+
+- This is a design choice of each theme. Without `health_layers`, the bar shows all health at once.
+- The layers are on by default. Players can turn them off in **Customize**, then the bar shows all health at once in
+  your first color.
+- The first color is for hearts 1 to 10, the second for hearts 11 to 20, and so on. Each layer is drawn over the one
+  before it, so a transparent color shows the ones under it. Keep the first color solid, or the empty bar shows
+  through.
+- Colors are ARGB, always 8 digits: two for the opacity (`FF` is solid, `80` is half transparent, `00` is invisible),
+  then two each for red, green, and blue.
+- The color tints what you painted: white becomes exactly that color, gray a darker shade of it, and black stays black.
+- List up to 10 colors. If the player has more hearts than your list covers, the colors cycle, starting again from the
+  second one.
+- With only one color, the bar is tinted but shows all your health at once, like a theme without `health_layers`.
+- Only **Health full** is tinted, every other slot is drawn as painted. While poisoned or withered, the top layer uses
+  the **Poisoned full** or **Withered full** slot.
+- With the layers on, the **Absorption** bar is full at 10 golden hearts. Without them, it is full at the player's max
+  health.
+- If a color is written wrong, the whole list is ignored (and noted in the log), so the bar stays gray.
+- This needs Dashboard 1.0.40 or newer. Older versions can not read the theme, or the ones listed after it.
+
 ## Crosshairs
 
 The `"crosshairs": 34` entry in `themes.json` is not a theme: it says how many crosshairs `crosshairs.png` holds.

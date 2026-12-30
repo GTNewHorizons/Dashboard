@@ -27,6 +27,12 @@ available options. The preview shows you what each one looks like.
 
 To change all of them at once, use **All Bars** at the top. When your bars have different themes, it says **Mixed**.
 
+A theme can also show your health in layers: every 10 hearts fill the bar again in a new color, over the one before.
+
+> [!NOTE]
+> Health layers are a design choice of each theme, so not every theme has them. If you prefer one bar for all your
+> health, turn them off in **More settings**.
+
 > [!TIP]
 > **Show States** at the end of the section also shows the special looks of a bar, like when you are poisoned.
 
@@ -48,6 +54,10 @@ Each bar has two small buttons after its theme. The first one opens **More setti
     <td>Shows or hides the extra art around the bar. Not every theme has it.</td>
   </tr>
   <tr>
+    <td>Health layers</td>
+    <td>A new color for every 10 hearts, or one bar for all your health. Only for the health bar.</td>
+  </tr>
+  <tr>
     <td>Number next to the bar</td>
     <td>Shows the exact value</td>
   </tr>
@@ -61,7 +71,8 @@ Each bar has two small buttons after its theme. The first one opens **More setti
   </tr>
 </table>
 
-**Fill direction** and **Decorations** only work with a theme. With the Vanilla look, their buttons are gray.
+**Fill direction** and **Decorations** only work with a theme. With the Vanilla look, their buttons are disabled.
+**Health layers** is also disabled when the theme has none.
 
 ## Numbers
 
