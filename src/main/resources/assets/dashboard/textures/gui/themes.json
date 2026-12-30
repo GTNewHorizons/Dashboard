@@ -49,7 +49,7 @@
 		]
 	},
 	"pressurized-gas": {
-		"name": "Pressurized Gas",
+		"name": "Pressurized Gas by Ender Non",
 		"health_layers": [
 		"FFFF1313",
 		"FFEE8100",
