@@ -1,0 +1,23 @@
+---
+navigation:
+  title: Dashboard
+  icon: minecraft:painting
+  keywords:
+    - HUD
+    - HUD 编辑器
+---
+
+# Dashboard
+
+**一个 HUD 配置管理器，统管所有。**
+
+**Dashboard 是一个模组**，让你可以改动自己的 HUD。HUD 就是游戏时屏幕上绘制的一切：生命值、快捷栏、小地图，等等。
+
+借助游戏内编辑器，你可以移动、缩放和隐藏这些部分，无论是来自 Minecraft 还是来自其他模组的。Dashboard 还会添加一些自己的内容，比如屏幕上的自定义文字和图片。
+
+> [!TIP]
+> 第一次用？从[入门](./getting_started.md)开始，大约一分钟。
+
+## 页面
+
+<SubPages />

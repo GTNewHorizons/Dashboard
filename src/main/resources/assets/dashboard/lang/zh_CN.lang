@@ -71,7 +71,7 @@ dashboard.editor.help_tooltip.title_7=这条帮助和 5 秒前的一样
 dashboard.editor.help_tooltip.give_up=好吧，接下来靠你自己了
 dashboard.editor.help_tooltip.point=将鼠标悬停在元素上，然后：
 dashboard.editor.help_tooltip.move=§6拖动§7 移动（按住 §6[%s]§7 可临时关闭自动对齐）
-dashboard.editor.help_tooltip.nudge=§6方向键§7 每次移动 1 像素
+dashboard.editor.help_tooltip.nudge=§6方向键§7 每次移动 1 个像素
 dashboard.editor.help_tooltip.toggle=§6右键点击§7 显示或隐藏
 dashboard.editor.help_tooltip.reset=§6[%s]§7 重置位置
 dashboard.editor.help_tooltip.resize=§6[%s] + 滚轮§7 调整大小
@@ -139,7 +139,7 @@ dashboard.preview.scoreboard=分数
 
 ## Inventory (added by Dashboard)
 dashboard.element.inventory=物品栏
-dashboard.element.inventory.description=半透明背景上的 27 槽位玩家物品栏。\n§6[%s] + 滚轮§7 调整背景不透明度。\n默认隐藏。
+dashboard.element.inventory.description=半透明背景上的 27 个物品栏槽位。\n§6[%s] + 滚轮§7 调整背景不透明度。\n默认隐藏。
 dashboard.element.armor.helmet=盔甲：头盔
 dashboard.element.armor.chestplate=盔甲：胸甲
 dashboard.element.armor.leggings=盔甲：护腿
@@ -393,11 +393,11 @@ dashboard.info_text.tag.minecraft.mount_speed=你的马奔跑的速度，单位�
 dashboard.info_text.tag.minecraft.mount_jump=你的马跳跃的高度，单位为格。\n未骑乘马时为 0
 dashboard.info_text.tag.minecraft.held_durability=你手持工具的剩余耐久
 dashboard.info_text.tag.minecraft.held_max_durability=你手持工具全新时的耐久
-dashboard.info_text.tag.minecraft.ping=你到服务器的延迟（毫秒），来自 Tab 列表
+dashboard.info_text.tag.minecraft.ping=你到服务器的延迟（ms），来自 Tab 列表
 dashboard.info_text.tag.minecraft.players=在线玩家数量
 dashboard.info_text.tag.minecraft.view_distance=服务器的视距，单位为区块
 dashboard.info_text.tag.minecraft.tps=服务器的每秒刻数（TPS），最高为 20。越低表示越卡顿。\n需要服务端安装 Dashboard
-dashboard.info_text.tag.minecraft.mspt=服务器的每刻耗时，单位 ms。超过 50 表示卡顿。\n需要服务端安装 Dashboard
+dashboard.info_text.tag.minecraft.mspt=服务器的每刻耗时（MSPT），单位 ms。超过 50 表示卡顿。\n需要服务端安装 Dashboard
 dashboard.info_text.tag.minecraft.dimension_tps=你所在维度的每秒刻数。\n需要服务端安装 Dashboard
 dashboard.info_text.tag.minecraft.dimension_mspt=你所在维度的每刻耗时，单位 ms。\n需要服务端安装 Dashboard
 dashboard.info_text.tag.minecraft.server_chunks=服务器在你所在维度的已加载区块数。\n需要服务端安装 Dashboard
@@ -578,7 +578,7 @@ dashboard.element.extrautilities.tps.description=显示服务器的运行速度�
 
 ## Hunger Overhaul
 dashboard.element.hungeroverhaul.health_status=健康状态
-dashboard.element.hungeroverhaul.health_status.description=生命值低时显示受伤、重伤或濒死
+dashboard.element.hungeroverhaul.health_status.description=低生命值时显示受伤、重伤或濒死
 dashboard.element.hungeroverhaul.hunger_status=饥饿状态
 dashboard.element.hungeroverhaul.hunger_status.description=饥饿值低时显示略有饿意、饥肠辘辘或饥不择食
 
@@ -1066,7 +1066,7 @@ dashboard.config.other.show_images.tooltip=显示来自资源包和 config/dashb
 dashboard.config.other.pickup_feed_seconds=物品拾取显示时间
 dashboard.config.other.pickup_feed_seconds.tooltip=物品拾取每一行显示的时间，单位为秒
 dashboard.config.other.pickup_feed_slide_out=物品拾取滑出
-dashboard.config.other.pickup_feed_slide_out.tooltip=物品拾取每一行滑出消失所需的时间，单位为毫秒，0 表示直接消失
+dashboard.config.other.pickup_feed_slide_out.tooltip=物品拾取每一行滑出消失所需的时间，单位为 ms，0 表示直接消失
 dashboard.config.other.extra_utilities_tps_with_hud=Extra Utilities 的 TPS 随 HUD 显示
 dashboard.config.other.extra_utilities_tps_with_hud.tooltip=将 Extra Utilities 的 /xu_tps 行随 HUD 一起绘制在打开的界面之后\n关闭：像 Extra Utilities 原本那样显示在最上层
 dashboard.config.other.active_layout=当前布局
