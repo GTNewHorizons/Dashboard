@@ -3,64 +3,64 @@
   "simple": "Simple",
   "vanilla_plus": "Vanilla+ by Embri",
   "neon_dreams": "Neon Dreams by Embri",
-	"lathe": {
-		"name": "Lathe by Ender Non",
-		"health_layers": [
-		"FFFF1313",
-		"FFEE8100",
-		"FFE5CE00",
-		"FF00DA00",
-		"FF0C9DF1",
-		"FF976AF1",
-		"FFEE98FB",
-		"FFFBD78B",
-		"FF03EFEC",
-		"FFEDEDED"
-		]
-	},
-	"neonite": {
-		"name": "Neonite by Ender Non",
-		"health_layers": [
-		"FFFF1313",
-		"FFEE8100",
-		"FFE5CE00",
-		"FF00DA00",
-		"FF0C9DF1",
-		"FF976AF1",
-		"FFEE98FB",
-		"FFFBD78B",
-		"FF03EFEC",
-		"FFEDEDED"
-		]
-	},
-	"neonite-alt": {
-		"name": "Neonite (Alt) by Ender Non",
-		"health_layers": [
-		"FFFF1313",
-		"FFEE8100",
-		"FFE5CE00",
-		"FF00DA00",
-		"FF0C9DF1",
-		"FF976AF1",
-		"FFEE98FB",
-		"FFFBD78B",
-		"FF03EFEC",
-		"FFEDEDED"
-		]
-	},
-	"pressurized-gas": {
-		"name": "Pressurized Gas by Ender Non",
-		"health_layers": [
-		"FFFF1313",
-		"FFEE8100",
-		"FFE5CE00",
-		"FF00DA00",
-		"FF0C9DF1",
-		"FF976AF1",
-		"FFEE98FB",
-		"FFFBD78B",
-		"FF03EFEC",
-		"FFEDEDED"
-		]
-	}
+  "lathe": {
+    "name": "Lathe by Ender Non",
+    "health_layers": [
+      "FFFF1313",
+      "FFEE8100",
+      "FFE5CE00",
+      "FF00DA00",
+      "FF0C9DF1",
+      "FF976AF1",
+      "FFEE98FB",
+      "FFFBD78B",
+      "FF03EFEC",
+      "FFEDEDED"
+    ]
+  },
+  "neonite": {
+    "name": "Neonite by Ender Non",
+    "health_layers": [
+      "FFFF1313",
+      "FFEE8100",
+      "FFE5CE00",
+      "FF00DA00",
+      "FF0C9DF1",
+      "FF976AF1",
+      "FFEE98FB",
+      "FFFBD78B",
+      "FF03EFEC",
+      "FFEDEDED"
+    ]
+  },
+  "neonite-alt": {
+    "name": "Neonite (Alt) by Ender Non",
+    "health_layers": [
+      "FFFF1313",
+      "FFEE8100",
+      "FFE5CE00",
+      "FF00DA00",
+      "FF0C9DF1",
+      "FF976AF1",
+      "FFEE98FB",
+      "FFFBD78B",
+      "FF03EFEC",
+      "FFEDEDED"
+    ]
+  },
+  "pressurized-gas": {
+    "name": "Pressurized Gas by Ender Non",
+    "health_layers": [
+      "FFFF1313",
+      "FFEE8100",
+      "FFE5CE00",
+      "FF00DA00",
+      "FF0C9DF1",
+      "FF976AF1",
+      "FFEE98FB",
+      "FFFBD78B",
+      "FF03EFEC",
+      "FFEDEDED"
+    ]
+  }
 }
