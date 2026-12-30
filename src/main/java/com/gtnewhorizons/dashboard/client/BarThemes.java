@@ -165,22 +165,35 @@ public final class BarThemes {
         drawFillRange(theme, slot, x, y, 0, fraction, fromRight);
     }
 
+    /** With only one color, all layers would look the same. */
+    public static boolean hasHealthLayers(String theme) {
+        return getHealthColors(theme).size() > 1;
+    }
+
+    /** Whether the theme has health layers and the player left them on. */
+    public static boolean showsHealthLayers(HudElement element, String theme) {
+        return hasHealthLayers(theme) && !HudLayout.isHealthLayersOff(element);
+    }
+
+    private static List<ImmutableColor> getHealthColors(String theme) {
+        return HEALTH_LAYERS.getOrDefault(theme, Collections.emptyList());
+    }
+
     /**
      * Health in its state, with the flash row and the health just lost while flashing (flash null when not), the
      * hardcore overlay and the regen shine (step -1 for none). In hardcore, the hardcore decoration replaces the
-     * state's. With health colors, every 10 hearts fill the bar once, over the ones before. Only the top two of these
-     * layers are drawn.
+     * state's. Every layerHealth fills the bar once, over the ones before, or it is maxHealth for a single bar. Only
+     * the top two of these layers are drawn.
      */
     public static void drawHealth(String theme, BarSlot state, BarSlot flash, int x, int y, float health,
-        float lastHealth, float maxHealth, boolean hardcore, int regenStep, boolean fromRight, boolean decorated) {
-        List<ImmutableColor> colors = HEALTH_LAYERS.getOrDefault(theme, Collections.emptyList());
-        boolean layered = colors.size() > 1;
-        float layerHealth = layered ? Math.min(maxHealth, 20) : maxHealth;
+        float lastHealth, float maxHealth, float layerHealth, boolean hardcore, int regenStep, boolean fromRight,
+        boolean decorated) {
+        List<ImmutableColor> colors = getHealthColors(theme);
         float fill = health / layerHealth;
         float lastFill = lastHealth / layerHealth;
         boolean showsLost = flash != null && lastFill > fill;
         int top = 0;
-        if (layered) {
+        if (layerHealth < maxHealth) {
             // Exactly full, the health just lost was on the layer above
             top = showsLost ? (int) fill : Math.max(0, MathHelper.ceiling_float_int(fill) - 1);
         }
@@ -242,9 +255,10 @@ public final class BarThemes {
     }
 
     /** Overlays like the regen shine sit on a health bar, since on their own they would mean nothing. */
-    public static void drawSample(String theme, BarSlot slot, int x, int y, boolean fromRight, boolean decorated) {
+    public static void drawSample(String theme, BarSlot slot, int x, int y, boolean fromRight, boolean decorated,
+        boolean layered) {
         switch (slot) {
-            case HEALTH -> drawHealthSample(theme, slot, null, 0, false, -1, x, y, fromRight, decorated);
+            case HEALTH -> drawHealthSample(theme, slot, null, 0, false, -1, x, y, fromRight, decorated, layered);
             case HEALTH_REGEN -> drawHealthSample(
                 theme,
                 BarSlot.HEALTH,
@@ -255,7 +269,8 @@ public final class BarThemes {
                 x,
                 y,
                 fromRight,
-                decorated);
+                decorated,
+                layered);
             case HEALTH_HARDCORE -> drawHealthSample(
                 theme,
                 BarSlot.HEALTH,
@@ -266,12 +281,13 @@ public final class BarThemes {
                 x,
                 y,
                 fromRight,
-                decorated);
+                decorated,
+                layered);
             case HEALTH_FLASH, HEALTH_FLASH_POISONED, HEALTH_FLASH_WITHERED -> {
                 // The rest of the bar shows as just lost
                 BarSlot state = slot == BarSlot.HEALTH_FLASH ? BarSlot.HEALTH
                     : slot == BarSlot.HEALTH_FLASH_POISONED ? BarSlot.HEALTH_POISONED : BarSlot.HEALTH_WITHERED;
-                drawHealthSample(theme, state, slot, 1, false, -1, x, y, fromRight, decorated);
+                drawHealthSample(theme, state, slot, 1, false, -1, x, y, fromRight, decorated, layered);
             }
             case AIR_POP -> {
                 drawBarBase(theme, BarSlot.AIR, x, y, PREVIEW_FILL, fromRight);
@@ -291,9 +307,24 @@ public final class BarThemes {
         }
     }
 
+    /** Layered shows the sample over a full first layer. */
     private static void drawHealthSample(String theme, BarSlot state, BarSlot flash, float lastFill, boolean hardcore,
-        int regenStep, int x, int y, boolean fromRight, boolean decorated) {
-        drawHealth(theme, state, flash, x, y, PREVIEW_FILL, lastFill, 1, hardcore, regenStep, fromRight, decorated);
+        int regenStep, int x, int y, boolean fromRight, boolean decorated, boolean layered) {
+        int below = layered ? 1 : 0;
+        drawHealth(
+            theme,
+            state,
+            flash,
+            x,
+            y,
+            below + PREVIEW_FILL,
+            below + lastFill,
+            below + 1,
+            1,
+            hardcore,
+            regenStep,
+            fromRight,
+            decorated);
     }
 
     /** From the clock, since samples have no game ticks. */

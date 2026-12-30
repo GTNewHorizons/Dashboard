@@ -107,6 +107,18 @@ public final class HudLayout {
         changed = true;
     }
 
+    /** For the health bar, see {@link BarThemes#showsHealthLayers}. */
+    public static boolean isHealthLayersOff(HudElement element) {
+        HudElementState state = getStates().get(element.getId());
+        return state != null && state.healthLayersOff;
+    }
+
+    public static void setHealthLayersOff(HudElement element, boolean off) {
+        getOrCreateState(element).healthLayersOff = off;
+        removeIfDefault(element);
+        changed = true;
+    }
+
     public static boolean isNumberOn(HudElement element) {
         HudElementState state = getStates().get(element.getId());
         return state != null && state.numberOn;
