@@ -47,6 +47,7 @@ public final class HudLayout {
     private static final Map<String, Integer> DEFAULT_SIZE_STEPS = new HashMap<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting()
+        .disableHtmlEscaping()
         .create();
     private static final Type STATES_TYPE = new TypeToken<LinkedHashMap<String, HudElementState>>() {}.getType();
 
