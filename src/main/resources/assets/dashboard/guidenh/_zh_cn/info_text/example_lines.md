@@ -19,7 +19,7 @@ navigation:
 ## 我在哪？
 
 ```text
-{icon:compass} {x}, {y}, {z} facing {facing_name}
+{icon:compass} {x}, {y}, {z} 朝向 {facing_name}
 ```
 
 ## 日期与时间

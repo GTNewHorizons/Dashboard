@@ -28,7 +28,7 @@ navigation:
   </tr>
   <tr>
     <td>Akashic Tome</td>
-    <td>准星旁的书本提示</td>
+    <td>准星旁的书籍提示</td>
   </tr>
   <tr>
     <td>Backhand</td>
@@ -132,11 +132,11 @@ navigation:
   </tr>
   <tr>
     <td>TaskNH</td>
-    <td>置顶任务列表</td>
+    <td>固定任务列表</td>
   </tr>
   <tr>
     <td>Thaumcraft</td>
-    <td>法杖 Vis 表盘、扭曲计量条、符文护盾、悬浮缰绳和研究通知</td>
+    <td>法杖 Vis 表盘、扭曲值表、符文护盾、悬浮缰绳和研究通知</td>
   </tr>
   <tr>
     <td>Thaumic Tinkerer</td>
@@ -160,6 +160,6 @@ navigation:
 
 ## 会添加内容的模组
 
-- **Angelica：** 为文本行提供更多颜色和滚动文字，需要 Angelica 2.2.53 或更新版本。见[编写文本行](/info_text/writing_lines.md)。
+- **Angelica：** 为文本行提供更多颜色和动态文字效果，需要 Angelica 2.2.53 或更新版本。见[编写文本行](/info_text/writing_lines.md)。
 - **AppleCore：** 在饥饿条上显示饱和度和消耗度。
 - **Blood Magic、GregTech 和 Thaumcraft：** 各自的标签，见[全部标签](/info_text/every_tag.md)。

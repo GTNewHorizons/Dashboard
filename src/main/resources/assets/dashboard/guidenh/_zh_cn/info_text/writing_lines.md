@@ -65,7 +65,7 @@ Biome: {biome}
   </tr>
   <tr>
     <td><code>{rainbow}</code></td>
-    <td>遍历所有颜色</td>
+    <td>循环变换所有颜色</td>
   </tr>
   <tr>
     <td><code>{wave}</code></td>

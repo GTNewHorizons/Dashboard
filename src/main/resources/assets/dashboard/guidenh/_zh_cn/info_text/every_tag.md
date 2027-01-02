@@ -149,7 +149,7 @@ navigation:
   </tr>
   <tr>
     <td><code>thundering</code></td>
-    <td>你所在位置雷正在暴期间为 <code>true</code>，沙漠中除外</td>
+    <td>你所在位置正在雷暴时为 <code>true</code>，沙漠中除外</td>
   </tr>
   <tr>
     <td><code>moon_name</code> <code>moon_phase</code></td>
@@ -479,7 +479,7 @@ navigation:
   </tr>
   <tr>
     <td><code>free_slots</code></td>
-    <td>物品栏和快捷栏中的空槽位数。空手时为 36，满时为 0。</td>
+    <td>物品栏和快捷栏中的空槽位数。全空时为 36，满时为 0。</td>
   </tr>
   <tr>
     <td><code>hotbar_slot</code></td>
@@ -524,9 +524,9 @@ navigation:
   </tr>
 </table>
 
-可用下列名称代替上表中的 speed：slowness、haste、mining_fatigue、strength、instant_health、instant_damage、
+可用下列名称代替上表中的 speed：slowness, haste, mining_fatigue, strength, instant_health, instant_damage,
 jump_boost, nausea, regeneration, resistance, fire_resistance, water_breathing, invisibility, blindness, night_vision,
-hunger, weakness, poison, wither, health_boost, absorption and saturation.
+hunger, weakness, poison, wither, health_boost, absorption, saturation.
 
 其他模组的效果也可用。它们在标签中的名称可能与游戏内显示的不同。以下是 Thaumcraft 的部分效果：
 
@@ -550,7 +550,7 @@ hunger, weakness, poison, wither, health_boost, absorption and saturation.
   </tr>
   <tr>
     <td><code>nearby_player_1_name</code></td>
-    <td>离你最近的其他玩家的名。最多到 nearby_player_10_name，表示第十近的玩家。</td>
+    <td>离你最近的其他玩家的名称。最多到 nearby_player_10_name，表示第十近的玩家。</td>
   </tr>
   <tr>
     <td><code>nearby_player_1_distance</code></td>
